@@ -29,7 +29,7 @@ function EntryList({
       {entries.map((entry, index) => (
         <li key={`${entry.ruleId}-${String(index)}`} className="finding-item">
           <div>
-            <h4>{ruleTitle(entry.ruleId)}</h4>
+            <h3>{ruleTitle(entry.ruleId)}</h3>
             <p className="badges">
               <span className={`badge badge-${entry.impact}`}>{IMPACT_LABELS[entry.impact]}</span>
               {entry.matchType !== null && (
