@@ -67,6 +67,17 @@ describe("informe por idioma", () => {
     expect(JSON.parse(renderReportJson(model))).toMatchObject({ language: "en" });
   });
 
+  it("dice en qué página y tamaño está cada incidencia, si se sabe", () => {
+    const located = {
+      ...finding,
+      pageUrl: "https://ejemplo.com/a?b=<c>",
+      viewport: "mobile",
+    } as const;
+    const html = renderReportHtml(buildReport(analysis, [located], [], "x", "en"));
+    expect(html).toContain("<p>Where: https://ejemplo.com/a?b=&lt;c&gt; (mobile)</p>");
+    expect(renderReportHtml(buildReport(analysis, [finding], [], "x"))).not.toContain("Dónde:");
+  });
+
   it("conserva la nota de la persona tal cual, escapada, en los dos idiomas", () => {
     for (const language of ["es", "en"] as const) {
       const html = renderReportHtml(buildReport(analysis, [finding], [review], "x", language));

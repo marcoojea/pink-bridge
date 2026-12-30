@@ -21,6 +21,9 @@ export interface ReportFinding {
   readonly kind: Finding["kind"];
   readonly ruleId: string;
   readonly impact: Finding["impact"];
+  /** Página y tamaño donde aparece. `null` en revisiones guardadas antes de registrarlo. */
+  readonly pageUrl: string | null;
+  readonly viewport: Finding["viewport"] | null;
   readonly description: string;
   readonly recommendation: string;
   readonly wcagReferences: readonly string[];
@@ -94,6 +97,8 @@ export function buildReport(
         kind: finding.kind,
         ruleId: finding.ruleId,
         impact: finding.impact,
+        pageUrl: finding.pageUrl ?? null,
+        viewport: finding.viewport ?? null,
         description: text.description,
         recommendation: text.recommendation,
         wcagReferences: finding.wcagReferences,
@@ -154,10 +159,16 @@ function findingSection(finding: ReportFinding, language: Language): string {
       : texts.noWcag;
   const kind = texts.kinds[finding.kind];
 
+  const viewport = finding.viewport ? ` (${texts.viewports[finding.viewport]})` : "";
+  const where =
+    finding.pageUrl === null
+      ? ""
+      : `\n  <p>${texts.where}: ${escapeHtml(finding.pageUrl)}${viewport}</p>`;
+
   return `<article>
   <h3>${escapeHtml(finding.ruleId)}</h3>
   <p><span class="badge">${texts.impacts[finding.impact]}</span> <span class="badge">${kind}</span></p>
-  <p>${escapeHtml(finding.description)}</p>
+  <p>${escapeHtml(finding.description)}</p>${where}
   <p>${escapeHtml(wcag)}</p>
   <p><strong>${texts.recommendation}:</strong> ${escapeHtml(finding.recommendation)}</p>
   ${review}

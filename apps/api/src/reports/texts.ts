@@ -1,4 +1,4 @@
-import type { Finding, Language, ReviewState } from "@pink-bridge/shared";
+import type { Finding, Language, ReviewState, ViewportName } from "@pink-bridge/shared";
 
 interface ReportTexts {
   readonly title: string;
@@ -17,6 +17,8 @@ interface ReportTexts {
   readonly notApproved: string;
   readonly passed: string;
   readonly affected: string;
+  readonly where: string;
+  readonly viewports: Readonly<Record<ViewportName, string>>;
   readonly recommendation: string;
   readonly noWcag: string;
   readonly redacted: string;
@@ -49,6 +51,8 @@ export const REPORT_TEXTS: Readonly<Record<Language, ReportTexts>> = {
     notApproved: "no están aprobadas",
     passed: "Comprobaciones superadas por axe",
     affected: "Elementos afectados",
+    where: "Dónde",
+    viewports: { mobile: "móvil", tablet: "tablet", desktop: "escritorio" },
     recommendation: "Recomendación",
     noWcag: "Sin criterio WCAG asociado (buena práctica)",
     redacted: "Valores sensibles redactados.",
@@ -96,6 +100,8 @@ export const REPORT_TEXTS: Readonly<Record<Language, ReportTexts>> = {
     notApproved: "these have not passed",
     passed: "Checks passed by axe",
     affected: "Affected elements",
+    where: "Where",
+    viewports: { mobile: "mobile", tablet: "tablet", desktop: "desktop" },
     recommendation: "Recommendation",
     noWcag: "No related WCAG criterion (best practice)",
     redacted: "Sensitive values have been redacted.",
