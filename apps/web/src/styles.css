@@ -994,6 +994,8 @@ button.link-button {
 
 .home-form {
   display: grid;
+  /* Sin esto, el ancho propio del campo ensancha el formulario en pantallas de 320 px. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   width: 100%;
   max-width: 640px;
