@@ -28,14 +28,15 @@ test("genera capturas del flujo y un vídeo para el GIF", async ({ browser }) =>
   // 2. Resultados con filtro.
   await page.getByRole("button", { name: "Ver un ejemplo" }).click();
   await expect(
-    page.getByRole("heading", { level: 1, name: "Resultados de la revisión" }),
+    page.getByRole("heading", { level: 1, name: "Hay 2 cosas que impiden usar esta web" }),
   ).toBeVisible({ timeout: 60_000 });
+  await page.locator("summary", { hasText: "Más opciones" }).click();
   await page.getByLabel("Gravedad").selectOption("critical");
   await expect(page.getByRole("status").filter({ hasText: "Mostrando" })).toBeVisible();
   await page.screenshot({ path: join(IMG, "02-resultados-filtrados.png"), fullPage: true });
 
-  // Solo la lista, en los dos idiomas: es lo que enseñan los README.
-  const list = page.locator('section[aria-labelledby="titulo-incidencias"]');
+  // La captura con sus números y la lista, en los dos idiomas: es lo que enseñan los README.
+  const list = page.locator(".results-columns");
   await list.screenshot({ path: join(IMG, "es-problemas.png") });
   await page.getByRole("button", { name: "English" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Showing" })).toBeVisible();
@@ -43,12 +44,9 @@ test("genera capturas del flujo y un vídeo para el GIF", async ({ browser }) =>
   await page.getByRole("button", { name: "Español" }).click();
 
   // 3. Detalle de una incidencia.
-  await page
-    .getByRole("button", { name: /Ver cómo arreglarlo/ })
-    .first()
-    .click();
-  const detail = page.locator("#detalle-incidencia");
-  await expect(detail).toBeVisible();
+  await page.getByRole("button", { name: /Una imagen no tiene descripción.*Impide/ }).click();
+  const detail = page.locator("li.problem", { hasText: "Una imagen no tiene descripción" });
+  await expect(detail.getByText("Cómo se arregla.")).toBeVisible();
   await detail.screenshot({ path: join(IMG, "03-detalle-incidencia.png") });
 
   // 4. Comparación de dos revisiones de la misma página.
@@ -60,7 +58,7 @@ test("genera capturas del flujo y un vídeo para el GIF", async ({ browser }) =>
     .first()
     .click();
   await expect(
-    page.getByRole("heading", { level: 1, name: "Resultados de la revisión" }),
+    page.getByRole("heading", { level: 1, name: "Hay 2 cosas que impiden usar esta web" }),
   ).toBeVisible({ timeout: 60_000 });
   await page.goto("/#/historial");
   // El historial va del más reciente al más antiguo: la base es la antigua y la comparada, la reciente.
