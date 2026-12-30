@@ -12,7 +12,7 @@ export const createAnalysisRequestSchema = z
   })
   .strict()
   .refine((value) => (value.url === undefined) !== (value.target === undefined), {
-    message: "Indica exactamente una de estas opciones: url o target.",
+    error: "Indica exactamente una de estas opciones: url o target.",
   });
 export type CreateAnalysisRequest = z.infer<typeof createAnalysisRequestSchema>;
 

@@ -1,6 +1,7 @@
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { AXE_VERSION } from "../test/axeVersion.js";
 import { AnalysisRunError, runAnalysis } from "./runAnalysis.js";
 
 /**
@@ -116,7 +117,7 @@ describe("runAnalysis (servidor local, ruta de éxito y límites)", () => {
     const result = await runAnalysis(options("/"));
 
     expect(result.finalUrl).toBe(`http://127.0.0.1:${String(port)}/`);
-    expect(result.raw.testEngine.version).toBe("4.14.0");
+    expect(result.raw.testEngine.version).toBe(AXE_VERSION);
     expect(requested).toContain("/pixel.png");
   }, 90_000);
 

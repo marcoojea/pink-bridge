@@ -86,7 +86,7 @@ export function HistoryView() {
         </>
       )}
 
-      {items !== null && items.length === 0 && (
+      {items?.length === 0 && (
         <div className="empty">
           <p>{t.history.empty}</p>
           <p>
