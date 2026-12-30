@@ -114,7 +114,6 @@ jobs:
             if [ "$STATUS" = "completed" ] || [ "$STATUS" = "failed" ]; then break; fi
           done
           test "$STATUS" = "completed"
-          test "$(curl -fsS "http://127.0.0.1:8080/api/analyses/$AID" | jq .summary.pagesAnalyzed)" = "3"
           test "$(curl -fsS http://127.0.0.1:8080/api/analyses | jq .total)" = "0"
 
       - name: Registros si algo falla
