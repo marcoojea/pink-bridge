@@ -249,6 +249,18 @@ export class AnalysisService {
     return this.store.getScreenshotImage(analysisId, index);
   }
 
+  /** Capturas con su imagen, para incluirlas en el informe. */
+  async screenshotsWithImages(analysisId: string): Promise<ScreenshotRecord[]> {
+    const records: ScreenshotRecord[] = [];
+    for (const info of await this.store.listScreenshots(analysisId)) {
+      const data = await this.store.getScreenshotImage(analysisId, info.index);
+      if (data !== undefined) {
+        records.push({ ...info, data });
+      }
+    }
+    return records;
+  }
+
   /** Borra las capturas y conserva las incidencias. Devuelve false si la revisión no existe. */
   async deleteScreenshots(analysisId: string): Promise<boolean> {
     if (!(await this.store.getAnalysis(analysisId))) {

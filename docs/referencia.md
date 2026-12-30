@@ -97,7 +97,7 @@ Umbrales de cobertura (fallan el comando si no se cumplen): líneas y sentencias
 | `GET /api/analyses/:id/reviews`                              | Estados de revisión del análisis                                                                                                                                                                                                     |
 | `GET /api/analyses/:id/agent-prompts?lang=es\|en`            | Markdown con las incidencias pendientes para un agente de código (solo análisis completados)                                                                                                                                         |
 | `PATCH /api/findings/:id/review`                             | Guarda estado y nota de revisión                                                                                                                                                                                                     |
-| `GET /api/analyses/:id/report?format=json\|html&lang=es\|en` | Informe descargable (solo análisis completados)                                                                                                                                                                                      |
+| `GET /api/analyses/:id/report?format=json\|html&lang=es\|en` | Informe descargable (solo análisis completados). Con `images=1`, el HTML incluye las capturas con los problemas numerados                                                                                                            |
 | `GET /api/analyses/compare?from&to`                          | Comparación de dos análisis completados de la misma URL                                                                                                                                                                              |
 
 Los errores siguen el formato `{ "error": { "code", "message" } }`. Un análisis fallido responde con su `errorCode`; nunca se presenta como ausencia de incidencias.
@@ -133,7 +133,7 @@ docs/
 - **Límites:** timeout de navegación, timeout total, tamaño máximo por respuesta y presupuesto de bytes por túnel.
 - **Evidencias:** solo fragmentos HTML truncados; valores de campos y atributos sensibles redactados; sin HTML completo.
 - **Capturas:** se guardan solo en la base de datos local y ayudan a ver dónde está cada problema. Antes de hacerlas se tapa lo escrito en los campos de formulario, pero el resto de la página se ve tal cual, también los nombres o datos que muestre. Se pueden desactivar en cada revisión (`screenshots: false`) y borrar después sin perder los resultados. El CLI y la GitHub Action no hacen capturas.
-- **Informes HTML:** todo texto escapado y política `default-src 'none'`.
+- **Informes HTML:** todo texto escapado y política `default-src 'none'`. Las capturas solo se incluyen si se piden (`images=1`) y van dentro del propio fichero.
 - **Acceso opcional:** `PINK_BRIDGE_TOKEN` exige un token Bearer comparado en tiempo constante.
 - **Límite de creación:** ventana fija de un minuto por IP en `POST /api/analyses`.
 - **Proxy con credenciales:** cada sesión de navegador usa usuario y contraseña aleatorios; sin ellos el proxy responde 407.

@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
   "language": "es",
-  "generatedAt": "2026-12-30T12:49:21.954Z",
+  "generatedAt": "2026-12-30T12:53:24.373Z",
   "tool": {
     "name": "Pink Bridge",
     "version": "0.1.0"
   },
   "analysis": {
-    "id": "217e6a8b-25a5-459c-ab43-c28235f2601b",
+    "id": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471",
     "url": "https://demo.pinkbridge.test/",
     "normalizedUrl": "https://demo.pinkbridge.test/",
     "source": "demo",
-    "createdAt": "2026-12-30T12:49:21.956Z",
-    "finishedAt": "2026-12-30T12:49:23.229Z",
-    "durationMs": 1273,
+    "createdAt": "2026-12-30T12:53:24.375Z",
+    "finishedAt": "2026-12-30T12:53:25.572Z",
+    "durationMs": 1197,
     "axeVersion": "4.14.1",
     "ruleSet": "Reglas por defecto de axe-core 4.14.1"
   },
@@ -34,7 +34,7 @@
   },
   "findings": [
     {
-      "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:button-name:p0:desktop",
+      "id": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:button-name:p0:desktop",
       "kind": "automatic",
       "ruleId": "button-name",
       "impact": "critical",
@@ -67,7 +67,7 @@
       ]
     },
     {
-      "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:image-alt:p0:desktop",
+      "id": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:image-alt:p0:desktop",
       "kind": "automatic",
       "ruleId": "image-alt",
       "impact": "critical",
@@ -100,7 +100,7 @@
       ]
     },
     {
-      "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:color-contrast:p0:desktop",
+      "id": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:color-contrast:p0:desktop",
       "kind": "automatic",
       "ruleId": "color-contrast",
       "impact": "serious",
@@ -133,7 +133,7 @@
       ]
     },
     {
-      "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:document-title:p0:desktop",
+      "id": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:document-title:p0:desktop",
       "kind": "automatic",
       "ruleId": "document-title",
       "impact": "serious",
@@ -166,7 +166,7 @@
       ]
     },
     {
-      "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:html-has-lang:p0:desktop",
+      "id": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:html-has-lang:p0:desktop",
       "kind": "automatic",
       "ruleId": "html-has-lang",
       "impact": "serious",
@@ -199,7 +199,7 @@
       ]
     },
     {
-      "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:link-name:p0:desktop",
+      "id": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:link-name:p0:desktop",
       "kind": "automatic",
       "ruleId": "link-name",
       "impact": "serious",
@@ -233,7 +233,7 @@
       ]
     },
     {
-      "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:heading-order:p0:desktop",
+      "id": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:heading-order:p0:desktop",
       "kind": "automatic",
       "ruleId": "heading-order",
       "impact": "moderate",
@@ -264,7 +264,7 @@
       ]
     },
     {
-      "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:button-name:p1:tablet",
+      "id": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:button-name:p1:tablet",
       "kind": "automatic",
       "ruleId": "button-name",
       "impact": "critical",
@@ -297,7 +297,7 @@
       ]
     },
     {
-      "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:image-alt:p1:tablet",
+      "id": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:image-alt:p1:tablet",
       "kind": "automatic",
       "ruleId": "image-alt",
       "impact": "critical",
@@ -330,7 +330,7 @@
       ]
     },
     {
-      "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:color-contrast:p1:tablet",
+      "id": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:color-contrast:p1:tablet",
       "kind": "automatic",
       "ruleId": "color-contrast",
       "impact": "serious",
@@ -363,7 +363,7 @@
       ]
     },
     {
-      "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:document-title:p1:tablet",
+      "id": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:document-title:p1:tablet",
       "kind": "automatic",
       "ruleId": "document-title",
       "impact": "serious",
@@ -396,7 +396,7 @@
       ]
     },
     {
-      "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:html-has-lang:p1:tablet",
+      "id": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:html-has-lang:p1:tablet",
       "kind": "automatic",
       "ruleId": "html-has-lang",
       "impact": "serious",
@@ -429,7 +429,7 @@
       ]
     },
     {
-      "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:link-name:p1:tablet",
+      "id": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:link-name:p1:tablet",
       "kind": "automatic",
       "ruleId": "link-name",
       "impact": "serious",
@@ -463,7 +463,7 @@
       ]
     },
     {
-      "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:heading-order:p1:tablet",
+      "id": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:heading-order:p1:tablet",
       "kind": "automatic",
       "ruleId": "heading-order",
       "impact": "moderate",
@@ -494,7 +494,7 @@
       ]
     },
     {
-      "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:button-name:p2:mobile",
+      "id": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:button-name:p2:mobile",
       "kind": "automatic",
       "ruleId": "button-name",
       "impact": "critical",
@@ -527,7 +527,7 @@
       ]
     },
     {
-      "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:image-alt:p2:mobile",
+      "id": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:image-alt:p2:mobile",
       "kind": "automatic",
       "ruleId": "image-alt",
       "impact": "critical",
@@ -560,7 +560,7 @@
       ]
     },
     {
-      "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:color-contrast:p2:mobile",
+      "id": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:color-contrast:p2:mobile",
       "kind": "automatic",
       "ruleId": "color-contrast",
       "impact": "serious",
@@ -593,7 +593,7 @@
       ]
     },
     {
-      "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:document-title:p2:mobile",
+      "id": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:document-title:p2:mobile",
       "kind": "automatic",
       "ruleId": "document-title",
       "impact": "serious",
@@ -626,7 +626,7 @@
       ]
     },
     {
-      "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:html-has-lang:p2:mobile",
+      "id": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:html-has-lang:p2:mobile",
       "kind": "automatic",
       "ruleId": "html-has-lang",
       "impact": "serious",
@@ -659,7 +659,7 @@
       ]
     },
     {
-      "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:link-name:p2:mobile",
+      "id": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:link-name:p2:mobile",
       "kind": "automatic",
       "ruleId": "link-name",
       "impact": "serious",
@@ -693,7 +693,7 @@
       ]
     },
     {
-      "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:heading-order:p2:mobile",
+      "id": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:heading-order:p2:mobile",
       "kind": "automatic",
       "ruleId": "heading-order",
       "impact": "moderate",

@@ -1,6 +1,6 @@
 {
-  "baselineAnalysisId": "217e6a8b-25a5-459c-ab43-c28235f2601b",
-  "targetAnalysisId": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006",
+  "baselineAnalysisId": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471",
+  "targetAnalysisId": "8b03143f-5222-4fe3-a061-81ac18f35351",
   "normalizedUrl": "https://demo.pinkbridge.test/",
   "newFindings": [],
   "resolvedFindings": [
@@ -8,7 +8,7 @@
       "ruleId": "document-title",
       "impact": "serious",
       "matchType": null,
-      "baselineFindingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:document-title:p0:desktop",
+      "baselineFindingId": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:document-title:p0:desktop",
       "targetFindingId": null,
       "affectedNodeCount": 1
     },
@@ -16,7 +16,7 @@
       "ruleId": "document-title",
       "impact": "serious",
       "matchType": null,
-      "baselineFindingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:document-title:p1:tablet",
+      "baselineFindingId": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:document-title:p1:tablet",
       "targetFindingId": null,
       "affectedNodeCount": 1
     },
@@ -24,7 +24,7 @@
       "ruleId": "document-title",
       "impact": "serious",
       "matchType": null,
-      "baselineFindingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:document-title:p2:mobile",
+      "baselineFindingId": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:document-title:p2:mobile",
       "targetFindingId": null,
       "affectedNodeCount": 1
     },
@@ -32,7 +32,7 @@
       "ruleId": "html-has-lang",
       "impact": "serious",
       "matchType": null,
-      "baselineFindingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:html-has-lang:p0:desktop",
+      "baselineFindingId": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:html-has-lang:p0:desktop",
       "targetFindingId": null,
       "affectedNodeCount": 1
     },
@@ -40,7 +40,7 @@
       "ruleId": "html-has-lang",
       "impact": "serious",
       "matchType": null,
-      "baselineFindingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:html-has-lang:p1:tablet",
+      "baselineFindingId": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:html-has-lang:p1:tablet",
       "targetFindingId": null,
       "affectedNodeCount": 1
     },
@@ -48,7 +48,7 @@
       "ruleId": "html-has-lang",
       "impact": "serious",
       "matchType": null,
-      "baselineFindingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:html-has-lang:p2:mobile",
+      "baselineFindingId": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:html-has-lang:p2:mobile",
       "targetFindingId": null,
       "affectedNodeCount": 1
     }
@@ -58,120 +58,120 @@
       "ruleId": "button-name",
       "impact": "critical",
       "matchType": "exact",
-      "baselineFindingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:button-name:p0:desktop",
-      "targetFindingId": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006:automatic:button-name:p0:desktop",
+      "baselineFindingId": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:button-name:p0:desktop",
+      "targetFindingId": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:button-name:p0:desktop",
       "affectedNodeCount": 1
     },
     {
       "ruleId": "button-name",
       "impact": "critical",
       "matchType": "exact",
-      "baselineFindingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:button-name:p1:tablet",
-      "targetFindingId": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006:automatic:button-name:p1:tablet",
+      "baselineFindingId": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:button-name:p1:tablet",
+      "targetFindingId": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:button-name:p1:tablet",
       "affectedNodeCount": 1
     },
     {
       "ruleId": "button-name",
       "impact": "critical",
       "matchType": "exact",
-      "baselineFindingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:button-name:p2:mobile",
-      "targetFindingId": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006:automatic:button-name:p2:mobile",
+      "baselineFindingId": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:button-name:p2:mobile",
+      "targetFindingId": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:button-name:p2:mobile",
       "affectedNodeCount": 1
     },
     {
       "ruleId": "image-alt",
       "impact": "critical",
       "matchType": "exact",
-      "baselineFindingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:image-alt:p0:desktop",
-      "targetFindingId": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006:automatic:image-alt:p0:desktop",
+      "baselineFindingId": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:image-alt:p0:desktop",
+      "targetFindingId": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:image-alt:p0:desktop",
       "affectedNodeCount": 1
     },
     {
       "ruleId": "image-alt",
       "impact": "critical",
       "matchType": "exact",
-      "baselineFindingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:image-alt:p1:tablet",
-      "targetFindingId": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006:automatic:image-alt:p1:tablet",
+      "baselineFindingId": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:image-alt:p1:tablet",
+      "targetFindingId": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:image-alt:p1:tablet",
       "affectedNodeCount": 1
     },
     {
       "ruleId": "image-alt",
       "impact": "critical",
       "matchType": "exact",
-      "baselineFindingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:image-alt:p2:mobile",
-      "targetFindingId": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006:automatic:image-alt:p2:mobile",
+      "baselineFindingId": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:image-alt:p2:mobile",
+      "targetFindingId": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:image-alt:p2:mobile",
       "affectedNodeCount": 1
     },
     {
       "ruleId": "color-contrast",
       "impact": "serious",
       "matchType": "exact",
-      "baselineFindingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:color-contrast:p0:desktop",
-      "targetFindingId": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006:automatic:color-contrast:p0:desktop",
+      "baselineFindingId": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:color-contrast:p0:desktop",
+      "targetFindingId": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:color-contrast:p0:desktop",
       "affectedNodeCount": 1
     },
     {
       "ruleId": "color-contrast",
       "impact": "serious",
       "matchType": "exact",
-      "baselineFindingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:color-contrast:p1:tablet",
-      "targetFindingId": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006:automatic:color-contrast:p1:tablet",
+      "baselineFindingId": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:color-contrast:p1:tablet",
+      "targetFindingId": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:color-contrast:p1:tablet",
       "affectedNodeCount": 1
     },
     {
       "ruleId": "color-contrast",
       "impact": "serious",
       "matchType": "exact",
-      "baselineFindingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:color-contrast:p2:mobile",
-      "targetFindingId": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006:automatic:color-contrast:p2:mobile",
+      "baselineFindingId": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:color-contrast:p2:mobile",
+      "targetFindingId": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:color-contrast:p2:mobile",
       "affectedNodeCount": 1
     },
     {
       "ruleId": "link-name",
       "impact": "serious",
       "matchType": "exact",
-      "baselineFindingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:link-name:p0:desktop",
-      "targetFindingId": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006:automatic:link-name:p0:desktop",
+      "baselineFindingId": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:link-name:p0:desktop",
+      "targetFindingId": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:link-name:p0:desktop",
       "affectedNodeCount": 1
     },
     {
       "ruleId": "link-name",
       "impact": "serious",
       "matchType": "exact",
-      "baselineFindingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:link-name:p1:tablet",
-      "targetFindingId": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006:automatic:link-name:p1:tablet",
+      "baselineFindingId": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:link-name:p1:tablet",
+      "targetFindingId": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:link-name:p1:tablet",
       "affectedNodeCount": 1
     },
     {
       "ruleId": "link-name",
       "impact": "serious",
       "matchType": "exact",
-      "baselineFindingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:link-name:p2:mobile",
-      "targetFindingId": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006:automatic:link-name:p2:mobile",
+      "baselineFindingId": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:link-name:p2:mobile",
+      "targetFindingId": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:link-name:p2:mobile",
       "affectedNodeCount": 1
     },
     {
       "ruleId": "heading-order",
       "impact": "moderate",
       "matchType": "exact",
-      "baselineFindingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:heading-order:p0:desktop",
-      "targetFindingId": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006:automatic:heading-order:p0:desktop",
+      "baselineFindingId": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:heading-order:p0:desktop",
+      "targetFindingId": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:heading-order:p0:desktop",
       "affectedNodeCount": 1
     },
     {
       "ruleId": "heading-order",
       "impact": "moderate",
       "matchType": "exact",
-      "baselineFindingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:heading-order:p1:tablet",
-      "targetFindingId": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006:automatic:heading-order:p1:tablet",
+      "baselineFindingId": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:heading-order:p1:tablet",
+      "targetFindingId": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:heading-order:p1:tablet",
       "affectedNodeCount": 1
     },
     {
       "ruleId": "heading-order",
       "impact": "moderate",
       "matchType": "exact",
-      "baselineFindingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:heading-order:p2:mobile",
-      "targetFindingId": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006:automatic:heading-order:p2:mobile",
+      "baselineFindingId": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:heading-order:p2:mobile",
+      "targetFindingId": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:heading-order:p2:mobile",
       "affectedNodeCount": 1
     }
   ],

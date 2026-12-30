@@ -18,6 +18,10 @@ interface ReportTexts {
   readonly passed: string;
   readonly affected: string;
   readonly where: string;
+  readonly captures: string;
+  readonly capturesNote: string;
+  readonly captureOf: string;
+  readonly noMarks: string;
   readonly viewports: Readonly<Record<ViewportName, string>>;
   readonly recommendation: string;
   readonly noWcag: string;
@@ -52,6 +56,11 @@ export const REPORT_TEXTS: Readonly<Record<Language, ReportTexts>> = {
     passed: "Comprobaciones superadas por axe",
     affected: "Elementos afectados",
     where: "Dónde",
+    captures: "Los problemas sobre la página",
+    capturesNote:
+      "Cada número señala un problema. Lo escrito en los formularios sale tapado en gris; el resto de la página se ve tal cual.",
+    captureOf: "Captura de",
+    noMarks: "En esta captura no hay ningún problema que se pueda señalar.",
     viewports: { mobile: "móvil", tablet: "tablet", desktop: "escritorio" },
     recommendation: "Recomendación",
     noWcag: "Sin criterio WCAG asociado (buena práctica)",
@@ -101,6 +110,11 @@ export const REPORT_TEXTS: Readonly<Record<Language, ReportTexts>> = {
     passed: "Checks passed by axe",
     affected: "Affected elements",
     where: "Where",
+    captures: "The issues on the page",
+    capturesNote:
+      "Each number points to an issue. Anything typed in form fields is covered in grey; the rest of the page is shown as it is.",
+    captureOf: "Screenshot of",
+    noMarks: "There is no issue to point to in this screenshot.",
     viewports: { mobile: "mobile", tablet: "tablet", desktop: "desktop" },
     recommendation: "Recommendation",
     noWcag: "No related WCAG criterion (best practice)",
