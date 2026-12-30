@@ -60,8 +60,6 @@ export interface SiteRunOptions {
   readonly pauseMs?: number;
   /** Guarda una captura por página y viewport. Por defecto, no. */
   readonly capture?: boolean;
-  /** Prueba formularios y enlaces en escritorio. Por defecto, sí; sin ello solo se mira la página. */
-  readonly probe?: boolean;
 }
 
 export interface SiteRunResult {
@@ -108,14 +106,13 @@ async function auditPage(
   sourceFor: (url: URL) => RunSource,
   demo: boolean,
   capture: boolean,
-  probe: boolean,
 ): Promise<Attempt> {
   try {
     const run = await runAnalysis({
       source: sourceFor(new URL(url)),
       ...(demo ? { startPath: new URL(url).pathname } : {}),
       viewport: VIEWPORTS[viewport],
-      probe: probe && viewport === "desktop",
+      probe: viewport === "desktop",
       capture,
       session,
     });
@@ -185,15 +182,7 @@ export async function runSite(options: SiteRunOptions): Promise<SiteRunResult> {
         batch.map((url) =>
           Promise.all(
             options.viewports.map((viewport) =>
-              auditPage(
-                url,
-                viewport,
-                session,
-                sourceFor,
-                demo,
-                options.capture ?? false,
-                options.probe ?? true,
-              ),
+              auditPage(url, viewport, session, sourceFor, demo, options.capture ?? false),
             ),
           ),
         ),
