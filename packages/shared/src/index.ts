@@ -11,7 +11,7 @@ export * from "./problems/pins.js";
 export * from "./problems/plain.js";
 export * from "./problems/texts.js";
 
-export const API_VERSION = "0.1.0";
+export const API_VERSION = "0.2.0";
 
 export const healthResponseSchema = z
   .object({

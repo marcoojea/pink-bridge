@@ -2,9 +2,13 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
-## Sin publicar
+## 0.2.0 - 2026-12-30
 
 ### Añadido
+
+- Servicio público: una imagen de Docker con la que cualquiera revisa su web desde un enlace, sin cuenta. Cada visitante ve solo sus revisiones, todo se borra en menos de un día y hay límites diarios.
+- Guía y script para publicarlo en Google Cloud con una sola línea.
+- La dirección se puede escribir sin `https://`.
 
 - El informe HTML puede incluir las capturas con cada problema numerado encima. Hay que pedirlo (`images=1`), porque pueden enseñar datos de la página.
 - Página de ejemplo nueva, una panadería inventada con cinco problemas, y demo con capturas.

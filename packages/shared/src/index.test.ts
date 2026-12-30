@@ -6,7 +6,7 @@ describe("healthResponseSchema", () => {
     const parsed = healthResponseSchema.parse({
       status: "ok",
       service: "pink-bridge-api",
-      version: "0.1.0",
+      version: "0.2.0",
     });
     expect(parsed.status).toBe("ok");
   });
@@ -15,7 +15,7 @@ describe("healthResponseSchema", () => {
     const result = healthResponseSchema.safeParse({
       status: "ok",
       service: "pink-bridge-api",
-      version: "0.1.0",
+      version: "0.2.0",
       secret: "x",
     });
     expect(result.success).toBe(false);
@@ -25,7 +25,7 @@ describe("healthResponseSchema", () => {
     const result = healthResponseSchema.safeParse({
       status: "down",
       service: "pink-bridge-api",
-      version: "0.1.0",
+      version: "0.2.0",
     });
     expect(result.success).toBe(false);
   });

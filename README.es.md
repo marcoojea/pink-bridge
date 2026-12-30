@@ -8,7 +8,7 @@
 
 Pink Bridge audita una página o un sitio pequeño en un navegador real y lo compara con una línea base guardada. Tu pull request falla solo si añade un problema grave nuevo. Los que ya tenías siguen en la lista, sin bloquear a nadie.
 
-**[Prueba la demo](https://marcoojea.github.io/pink-bridge/?lang=es)** (solo lectura, datos de ejemplo) · [Informe de ejemplo](https://marcoojea.github.io/pink-bridge/demo/analyses/f69e5f9d-4257-4c9e-baff-6eea43aad813/report.html)
+**[Prueba la demo](https://marcoojea.github.io/pink-bridge/?lang=es)** (solo lectura, datos de ejemplo) · [Informe de ejemplo](https://marcoojea.github.io/pink-bridge/demo/analyses/8b03143f-5222-4fe3-a061-81ac18f35351/report-images.html)
 
 ![Captura de una página con los problemas numerados y, al lado, la lista: un botón que no dice para qué sirve y una imagen sin descripción](docs/img/es-problemas.png)
 
