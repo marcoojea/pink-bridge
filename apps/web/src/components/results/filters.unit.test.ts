@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Finding } from "@pink-bridge/shared";
-import { filterFindings, NO_FILTERS } from "./FindingsPanel.js";
+import { filterFindings, NO_FILTERS } from "./groups.js";
 
 function finding(overrides: Partial<Finding>): Finding {
   return {

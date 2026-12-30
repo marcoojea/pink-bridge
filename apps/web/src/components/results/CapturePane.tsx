@@ -150,6 +150,7 @@ export function CapturePane({
                 return (
                   <button
                     key={group.key}
+                    id={`punto-${String(group.number)}`}
                     type="button"
                     className="pin"
                     aria-label={t.results.pin(group.number, titleOf(group))}
@@ -170,7 +171,7 @@ export function CapturePane({
               })}
             </div>
           </div>
-          <p className="hint">{t.results.captureHint}</p>
+          {marked.length > 0 && <p className="hint">{t.results.captureHint}</p>}
         </>
       )}
     </section>
