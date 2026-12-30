@@ -491,17 +491,17 @@ button:disabled {
     border-color 200ms var(--ease-out);
 }
 
-.stages li[data-state="hecho"]::before {
+.stages li[data-state="done"]::before {
   background: var(--color-muted);
 }
 
-.stages li[data-state="en curso"] {
+.stages li[data-state="current"] {
   background: var(--color-raised);
   color: var(--color-text);
   font-weight: 500;
 }
 
-.stages li[data-state="en curso"]::before {
+.stages li[data-state="current"]::before {
   border-color: var(--color-accent);
   background: var(--color-accent);
 }
@@ -868,4 +868,12 @@ a.secondary-link {
 
 .access-form input {
   min-width: 14rem;
+}
+
+/* Cambio de idioma: a mano, pero con menos peso que las acciones de la página. */
+.site-header .language-switch {
+  width: auto;
+  min-height: 0;
+  padding: 6px 12px;
+  font-size: 0.9rem;
 }

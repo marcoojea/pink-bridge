@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { AXE_VERSION } from "../test/axeVersion.js";
 import { apiErrorSchema, comparisonResultSchema } from "@pink-bridge/shared";
 import { createPinkBridge, type PinkBridgeApp } from "../app.js";
 import { InMemoryAnalysisStore } from "../analysis/store.js";
@@ -67,8 +68,8 @@ describe("informes", () => {
       limitations: string[];
     }>();
     expect(body.schemaVersion).toBe(1);
-    expect(body.analysis.axeVersion).toBe("4.14.0");
-    expect(body.analysis.ruleSet).toContain("4.14.0");
+    expect(body.analysis.axeVersion).toBe(AXE_VERSION);
+    expect(body.analysis.ruleSet).toContain(AXE_VERSION);
     expect(body.findings).toHaveLength(5);
     expect(body.limitations.join(" ")).toContain("no certifica la conformidad");
     expect(response.body).not.toContain("submissionToken");
@@ -100,6 +101,23 @@ describe("informes", () => {
     expect(response.body).toContain("Este informe no certifica la conformidad con WCAG 2.2.");
     expect(response.body).not.toContain("<script>alert");
     expect(response.body).toContain("&lt;script&gt;alert(&#39;x&#39;)&lt;/script&gt;");
+  });
+
+  it("sirve cada idioma por separado, aunque el otro ya esté en caché", async () => {
+    const get = (query: string) =>
+      bridge.app.inject({ method: "GET", url: `/api/analyses/${demoId}/${query}` });
+
+    const spanish = await get("report?format=html");
+    const english = await get("report?format=html&lang=en");
+    expect(spanish.body).toContain('<html lang="es">');
+    expect(english.body).toContain('<html lang="en">');
+    expect(english.body).toContain("Accessibility report");
+
+    const prompt = await get("agent-prompts?lang=en");
+    expect(prompt.body).toContain("# Accessibility and QA issues to fix");
+
+    expect((await get("report?lang=fr")).statusCode).toBe(400);
+    expect((await get("agent-prompts?lang=fr")).statusCode).toBe(400);
   });
 
   it("no genera informe de un análisis fallido: nunca se presenta como ausencia de incidencias", async () => {

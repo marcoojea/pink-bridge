@@ -1,25 +1,24 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { Analysis } from "@pink-bridge/shared";
 import { createAnalysis, listAnalyses } from "../api/client.js";
 import { CompareForm } from "../components/CompareForm.js";
 import { analysisHref, navigateTo, routeHref } from "../router.js";
-import { formatDate, formatDuration, pluralize, STATUS_LABELS } from "../labels.js";
-import { messageOf } from "./HomeView.js";
+import { messageOf } from "../errors.js";
+import { useTexts } from "../i18n/index.js";
+import { formatDate, formatDuration } from "../labels.js";
 
+import { useViewHeading } from "../viewHeading.js";
 import { DEMO } from "../demo.js";
 const PAGE_SIZE = 20;
 
 export function HistoryView() {
+  const t = useTexts();
   const [offset, setOffset] = useState(0);
   const [items, setItems] = useState<Analysis[] | null>(null);
   const [total, setTotal] = useState(0);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
-  const headingRef = useRef<HTMLHeadingElement>(null);
-
-  useEffect(() => {
-    headingRef.current?.focus();
-  }, []);
+  const headingRef = useViewHeading(t.history.title);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -31,7 +30,7 @@ export function HistoryView() {
       })
       .catch((caught: unknown) => {
         if (!controller.signal.aborted) {
-          setError(messageOf(caught));
+          setError(caught);
         }
       });
     return () => {
@@ -50,7 +49,7 @@ export function HistoryView() {
       const result = await createAnalysis(request);
       navigateTo(analysisHref(result.analysis.id));
     } catch (caught) {
-      setError(messageOf(caught));
+      setError(caught);
     } finally {
       setBusyId(null);
     }
@@ -62,25 +61,20 @@ export function HistoryView() {
   return (
     <section aria-labelledby="titulo-historial" className="card stack">
       <h1 id="titulo-historial" tabIndex={-1} ref={headingRef}>
-        Mis revisiones
+        {t.history.title}
       </h1>
-      <p className="lead">
-        Aquí queda guardada cada revisión que haces. Puedes abrir una, repetirla o comparar dos.
-      </p>
-      <p className="hint">
-        Repetir una revisión crea una nueva. La anterior no se modifica, así puedes ver cómo cambia
-        la página con el tiempo.
-      </p>
+      <p className="lead">{t.history.lead}</p>
+      <p className="hint">{t.history.hint}</p>
 
       {error !== null && (
         <p role="alert" className="notice notice-error">
-          {error}
+          {messageOf(error, t)}
         </p>
       )}
 
       {items === null && error === null && (
         <>
-          <p role="status">Cargando tus revisiones…</p>
+          <p role="status">{t.history.loading}</p>
           <ul className="history-list" aria-hidden="true">
             {[0, 1, 2].map((row) => (
               <li key={row} className="skeleton-row" />
@@ -89,11 +83,11 @@ export function HistoryView() {
         </>
       )}
 
-      {items !== null && items.length === 0 && (
+      {items?.length === 0 && (
         <div className="empty">
-          <p>Todavía no has revisado ninguna página.</p>
+          <p>{t.history.empty}</p>
           <p>
-            <a href={routeHref("home")}>Revisar mi primera página</a>
+            <a href={routeHref("home")}>{t.history.first}</a>
           </p>
         </div>
       )}
@@ -109,18 +103,10 @@ export function HistoryView() {
                   <a href={analysisHref(analysis.id)}>{analysis.url}</a>
                 </p>
                 <p className="hint">
-                  {formatDate(analysis.createdAt)} · {STATUS_LABELS[analysis.status]} ·{" "}
-                  {formatDuration(analysis.durationMs)}
+                  {formatDate(analysis.createdAt, t.locale)} · {t.statuses[analysis.status]} ·{" "}
+                  {formatDuration(analysis.durationMs, t.locale)}
                   {analysis.summary !== null && (
-                    <>
-                      {" "}
-                      ·{" "}
-                      {pluralize(
-                        analysis.summary.automaticFindings,
-                        "problema automático",
-                        "problemas automáticos",
-                      )}
-                    </>
+                    <> · {t.history.automatic(analysis.summary.automaticFindings)}</>
                   )}
                 </p>
               </div>
@@ -128,12 +114,12 @@ export function HistoryView() {
                 type="button"
                 className="secondary"
                 disabled={busyId !== null || DEMO}
-                aria-label={`Repetir revisión de ${analysis.url}`}
+                aria-label={t.history.repeatOf(analysis.url)}
                 onClick={() => {
                   void repeat(analysis);
                 }}
               >
-                Repetir revisión
+                {t.history.repeat}
               </button>
             </li>
           ))}
@@ -141,7 +127,7 @@ export function HistoryView() {
       )}
 
       {items !== null && total > PAGE_SIZE && (
-        <nav aria-label="Páginas del historial" className="pagination">
+        <nav aria-label={t.history.pages} className="pagination">
           <button
             type="button"
             className="secondary"
@@ -150,11 +136,9 @@ export function HistoryView() {
               setOffset(Math.max(0, offset - PAGE_SIZE));
             }}
           >
-            Anterior
+            {t.history.previous}
           </button>
-          <span role="status">
-            Página {currentPage} de {pageCount}
-          </span>
+          <span role="status">{t.history.position(currentPage, pageCount)}</span>
           <button
             type="button"
             className="secondary"
@@ -163,7 +147,7 @@ export function HistoryView() {
               setOffset(offset + PAGE_SIZE);
             }}
           >
-            Siguiente
+            {t.history.next}
           </button>
         </nav>
       )}

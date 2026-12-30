@@ -35,7 +35,7 @@ describe("token de acceso", () => {
     vi.stubGlobal("fetch", mock);
 
     setToken("secreto-de-prueba-123");
-    await getAgentPromptText(ID);
+    await getAgentPromptText(ID, "es");
 
     const init = mock.mock.calls[0]?.[1];
     expect(new Headers(init?.headers).get("authorization")).toBe("Bearer secreto-de-prueba-123");
@@ -47,7 +47,7 @@ describe("token de acceso", () => {
     );
     vi.stubGlobal("fetch", mock);
 
-    await getAgentPromptText(ID);
+    await getAgentPromptText(ID, "es");
 
     const init = mock.mock.calls[0]?.[1];
     expect(new Headers(init?.headers).has("authorization")).toBe(false);

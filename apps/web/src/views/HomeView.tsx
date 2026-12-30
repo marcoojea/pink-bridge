@@ -1,32 +1,31 @@
 import { useEffect, useRef, useState, type SyntheticEvent } from "react";
 import type { CreateAnalysisRequest } from "@pink-bridge/shared";
-import { ApiRequestError, createAnalysis } from "../api/client.js";
+import { createAnalysis } from "../api/client.js";
+import { messageOf } from "../errors.js";
+import { useTexts, type Texts } from "../i18n/index.js";
 import { Glossary } from "../components/Glossary.js";
 import { analysisHref, navigateTo, routeHref } from "../router.js";
 
+import { useViewHeading } from "../viewHeading.js";
 import { DEMO } from "../demo.js";
-export function localUrlError(value: string): string | null {
+export type UrlProblem = keyof Texts["home"]["urlErrors"];
+
+/** Problema de la dirección que se puede detectar sin llamar a la API. */
+export function localUrlError(value: string): UrlProblem | null {
   const trimmed = value.trim();
   if (trimmed === "") {
-    return "Escribe la dirección de la página que quieres revisar.";
+    return "empty";
   }
   let url: URL;
   try {
     url = new URL(trimmed);
   } catch {
-    return "Esto no parece una dirección web. Empieza por https:// y escribe el resto, por ejemplo https://ejemplo.com";
+    return "invalid";
   }
   if (url.protocol !== "http:" && url.protocol !== "https:") {
-    return "Solo se pueden revisar páginas web. La dirección debe empezar por https:// o http://";
+    return "protocol";
   }
   return null;
-}
-
-export function messageOf(error: unknown): string {
-  if (error instanceof ApiRequestError) {
-    return error.message;
-  }
-  return "Algo ha salido mal. Vuelve a intentarlo en un momento.";
 }
 
 const DRAFT_KEY = "pink-bridge:borrador-url";
@@ -53,9 +52,11 @@ function writeDraft(value: string): void {
 }
 
 export function HomeView() {
+  const t = useTexts();
+  const headingRef = useViewHeading(t.home.title);
   const [url, setUrl] = useState(readDraft);
-  const [fieldError, setFieldError] = useState<string | null>(null);
-  const [serverError, setServerError] = useState<string | null>(null);
+  const [fieldError, setFieldError] = useState<UrlProblem | null>(null);
+  const [serverError, setServerError] = useState<unknown>(null);
   const [submitting, setSubmitting] = useState(false);
   const [site, setSite] = useState(false);
   const [maxPages, setMaxPages] = useState(5);
@@ -75,7 +76,7 @@ export function HomeView() {
       writeDraft("");
       navigateTo(analysisHref(result.analysis.id));
     } catch (error) {
-      setServerError(messageOf(error));
+      setServerError(error);
     } finally {
       setSubmitting(false);
     }
@@ -115,26 +116,22 @@ export function HomeView() {
 
   return (
     <section aria-labelledby="titulo-inicio" className="card">
-      <h1 id="titulo-inicio" tabIndex={-1}>
-        Revisa si tu página web es accesible
+      <h1 id="titulo-inicio" tabIndex={-1} ref={headingRef}>
+        {t.home.title}
       </h1>
-      <p className="lead">
-        Pink Bridge busca problemas que pueden impedir usar una web a personas con discapacidad,
-        como quien usa un lector de pantalla o solo el teclado. Te dice dónde está cada problema y
-        cómo arreglarlo.
-      </p>
+      <p className="lead">{t.home.lead}</p>
 
       <ol className="steps">
-        <li>Pega la dirección de la página.</li>
-        <li>Elige si revisas solo esa página o varias del mismo sitio.</li>
-        <li>Pulsa el botón y espera unos segundos.</li>
+        {t.home.steps.map((step) => (
+          <li key={step}>{step}</li>
+        ))}
       </ol>
 
       <form onSubmit={onSubmit} noValidate className="stack">
         <div className="field">
-          <label htmlFor="url-input">Dirección de la página</label>
+          <label htmlFor="url-input">{t.home.urlLabel}</label>
           <p id="url-hint" className="hint">
-            Empieza por https://. Por ejemplo: https://ejemplo.com
+            {t.home.urlHint}
           </p>
           <input
             id="url-input"
@@ -152,13 +149,13 @@ export function HomeView() {
           />
           {fieldError !== null && (
             <p id="url-error" className="field-error">
-              {fieldError}
+              {t.home.urlErrors[fieldError]}
             </p>
           )}
         </div>
 
         <fieldset className="scope">
-          <legend>¿Qué quieres revisar?</legend>
+          <legend>{t.home.scope}</legend>
           <div className="option">
             <input
               id="alcance-pagina"
@@ -171,8 +168,8 @@ export function HomeView() {
               disabled={submitting}
             />
             <label htmlFor="alcance-pagina">
-              <strong>Solo esta página</strong>
-              <span className="hint">La más rápida. Recomendada si es tu primera vez.</span>
+              <strong>{t.home.onePage}</strong>
+              <span className="hint">{t.home.onePageHint}</span>
             </label>
           </div>
           <div className="option">
@@ -187,16 +184,13 @@ export function HomeView() {
               disabled={submitting}
             />
             <label htmlFor="alcance-sitio">
-              <strong>Varias páginas del mismo sitio</strong>
-              <span className="hint">
-                Sigue los enlaces internos y revisa cada página en móvil, tablet y escritorio. Tarda
-                más.
-              </span>
+              <strong>{t.home.site}</strong>
+              <span className="hint">{t.home.siteHint}</span>
             </label>
           </div>
           {site && (
             <label className="check">
-              Número máximo de páginas (de 1 a 10)
+              {t.home.maxPages}
               <input
                 type="number"
                 min={1}
@@ -209,29 +203,25 @@ export function HomeView() {
               />
             </label>
           )}
-          <p className="hint">
-            Pink Bridge nunca envía formularios de la web: los bloquea para no cambiar nada.
-          </p>
+          <p className="hint">{t.home.formsHint}</p>
         </fieldset>
 
         <div className="actions">
           <button type="submit" disabled={submitting || DEMO}>
-            {submitting ? "Revisando…" : site ? "Revisar el sitio" : "Revisar la página"}
+            {submitting ? t.home.submitting : site ? t.home.submitSite : t.home.submitPage}
           </button>
         </div>
       </form>
 
       {serverError !== null && (
         <p role="alert" className="notice notice-error">
-          {serverError}
+          {messageOf(serverError, t)}
         </p>
       )}
 
       <section aria-labelledby="titulo-ejemplo" className="example">
-        <h2 id="titulo-ejemplo">¿Primera vez? Prueba con un ejemplo</h2>
-        <p className="hint">
-          Son páginas de prueba con problemas conocidos. No necesitas escribir ninguna dirección.
-        </p>
+        <h2 id="titulo-ejemplo">{t.home.exampleTitle}</h2>
+        <p className="hint">{t.home.exampleHint}</p>
         <div className="secondary-actions">
           <button
             type="button"
@@ -239,7 +229,7 @@ export function HomeView() {
             onClick={onDemo}
             disabled={submitting || DEMO}
           >
-            Ver un ejemplo de página
+            {t.home.examplePage}
           </button>
           <button
             type="button"
@@ -247,13 +237,13 @@ export function HomeView() {
             onClick={onDemoSite}
             disabled={submitting || DEMO}
           >
-            Ver un ejemplo de sitio
+            {t.home.exampleSite}
           </button>
         </div>
       </section>
 
       <p>
-        <a href={routeHref("history")}>Ver mis revisiones anteriores</a>
+        <a href={routeHref("history")}>{t.home.seeHistory}</a>
       </p>
 
       <Glossary />

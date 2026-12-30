@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import type { LightMyRequestResponse } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { AXE_VERSION } from "../test/axeVersion.js";
 import { analysisSchema, apiErrorSchema, findingSchema } from "@pink-bridge/shared";
 import { createPinkBridge, type PinkBridgeApp } from "../app.js";
 import { InMemoryAnalysisStore, type AnalysisRecord } from "../analysis/store.js";
@@ -87,7 +88,7 @@ describe("POST /api/analyses: ciclo completo", () => {
     );
     expect(detail.status).toBe("completed");
     expect(detail.stage).toBe("completed");
-    expect(detail.axeVersion).toBe("4.14.0");
+    expect(detail.axeVersion).toBe(AXE_VERSION);
     expect(detail.summary?.automaticFindings).toBe(EXPECTED_RULES.length);
     expect(detail.summary?.needsReview).toBeGreaterThanOrEqual(0);
     expect(detail.durationMs).toBeGreaterThan(0);
