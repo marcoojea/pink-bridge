@@ -46,6 +46,28 @@ describe("servicio público", () => {
     expect(JSON.parse(window.localStorage.getItem(KEY) ?? "")).toEqual([ANALYSIS_ID]);
   });
 
+  it("revisa la dirección con la que se llega desde la demo, una sola vez", async () => {
+    const mock = stubFetch((_url, init) =>
+      init?.method === "POST"
+        ? { status: 202, body: makeAnalysis() }
+        : { status: 200, body: makeAnalysis({ status: "failed" }) },
+    );
+    await renderPublic("#/?direccion=tuweb.com");
+    await waitFor(() => {
+      expect(window.location.hash).toBe(`#/analisis/${ANALYSIS_ID}`);
+    });
+    const posts = mock.mock.calls.filter((call) => call[1]?.method === "POST");
+    expect(posts).toHaveLength(1);
+    expect(JSON.parse(posts[0]?.[1]?.body as string)).toMatchObject({ url: "https://tuweb.com" });
+  });
+
+  it("si la dirección con la que se llega no vale, lo explica y no revisa nada", async () => {
+    const mock = stubFetch(() => ({ status: 500, body: null }));
+    await renderPublic("#/?direccion=hola");
+    expect(await screen.findByText(/Esto no parece una dirección web/)).toBeTruthy();
+    expect(mock).not.toHaveBeenCalled();
+  });
+
   it("no deja pedir más páginas de las que admite", async () => {
     await renderPublic();
     fireEvent.click(screen.getByLabelText("Revisar también otras páginas"));

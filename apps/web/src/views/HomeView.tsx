@@ -4,10 +4,18 @@ import { createAnalysis, listAnalyses } from "../api/client.js";
 import { messageOf } from "../errors.js";
 import { useTexts, type Texts } from "../i18n/index.js";
 import { HomeIllustration } from "../components/HomeIllustration.js";
-import { analysisHref, navigateTo, routeHref } from "../router.js";
+import {
+  addressHref,
+  analysisHref,
+  hashParams,
+  navigateTo,
+  routeHref,
+  setHashParams,
+  SHARED_ADDRESS,
+} from "../router.js";
 
 import { useViewHeading } from "../viewHeading.js";
-import { DEMO } from "../demo.js";
+import { DEMO, SERVICE_URL } from "../demo.js";
 import { MAX_PAGES, PUBLIC } from "../public.js";
 
 const REPOSITORY_URL = "https://github.com/marcoojea/pink-bridge";
@@ -66,8 +74,11 @@ function writeDraft(value: string): void {
 export function HomeView() {
   const t = useTexts();
   const headingRef = useViewHeading(t.home.title);
-  const [url, setUrl] = useState(readDraft);
-  const [fieldError, setFieldError] = useState<UrlProblem | null>(null);
+  const [shared] = useState(() => (PUBLIC ? hashParams().get(SHARED_ADDRESS) : null));
+  const [url, setUrl] = useState(() => shared ?? readDraft());
+  const [fieldError, setFieldError] = useState<UrlProblem | null>(() =>
+    shared === null ? null : localUrlError(shared),
+  );
   const [serverError, setServerError] = useState<unknown>(null);
   const [submitting, setSubmitting] = useState(false);
   const [site, setSite] = useState(false);
@@ -95,6 +106,18 @@ export function HomeView() {
     }
   }
 
+  // Quien rellenó el campo en la demo llega aquí con la dirección puesta: se revisa sin pedirla otra vez.
+  useEffect(() => {
+    if (shared === null) {
+      return;
+    }
+    // Fuera de la barra del navegador, para que recargar no lance otra revisión.
+    setHashParams(new URLSearchParams());
+    if (localUrlError(shared) === null) {
+      void launch({ url: completeAddress(shared), submissionToken: tokenRef.current });
+    }
+  }, [shared]);
+
   function onSubmit(event: SyntheticEvent<HTMLFormElement>): void {
     event.preventDefault();
     if (submitting) {
@@ -104,6 +127,10 @@ export function HomeView() {
     setFieldError(problem);
     if (problem !== null) {
       inputRef.current?.focus();
+      return;
+    }
+    if (DEMO) {
+      window.location.assign(`${SERVICE_URL}/${addressHref(completeAddress(url))}`);
       return;
     }
     void launch({
@@ -155,7 +182,7 @@ export function HomeView() {
         </h1>
         <p className="home-lead">{t.home.lead}</p>
 
-        {DEMO ? (
+        {DEMO && SERVICE_URL === "" ? (
           <div className="home-actions">
             <button
               type="button"
@@ -198,28 +225,33 @@ export function HomeView() {
               </p>
             )}
             <div className="home-options">
-              <label className="check">
-                <input
-                  type="checkbox"
-                  checked={site}
-                  aria-describedby={site ? "site-hint" : undefined}
-                  onChange={(event) => {
-                    setSite(event.target.checked);
-                  }}
-                />
-                {t.home.site}
-              </label>
-              <label className="check">
-                <input
-                  type="checkbox"
-                  checked={!screenshots}
-                  aria-describedby="screenshots-hint"
-                  onChange={(event) => {
-                    setScreenshots(!event.target.checked);
-                  }}
-                />
-                {t.home.noScreenshots}
-              </label>
+              {!DEMO && (
+                <>
+                  {" "}
+                  <label className="check">
+                    <input
+                      type="checkbox"
+                      checked={site}
+                      aria-describedby={site ? "site-hint" : undefined}
+                      onChange={(event) => {
+                        setSite(event.target.checked);
+                      }}
+                    />
+                    {t.home.site}
+                  </label>
+                  <label className="check">
+                    <input
+                      type="checkbox"
+                      checked={!screenshots}
+                      aria-describedby="screenshots-hint"
+                      onChange={(event) => {
+                        setScreenshots(!event.target.checked);
+                      }}
+                    />
+                    {t.home.noScreenshots}
+                  </label>
+                </>
+              )}
               <button type="button" className="link-button" onClick={onExample}>
                 {t.home.example}
               </button>
@@ -243,7 +275,7 @@ export function HomeView() {
               </div>
             )}
             <p id="screenshots-hint" className="hint">
-              {PUBLIC ? t.home.publicHint : t.home.screenshotsHint}
+              {PUBLIC || DEMO ? t.home.publicHint : t.home.screenshotsHint}
             </p>
           </form>
         )}
