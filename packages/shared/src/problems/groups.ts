@@ -35,12 +35,24 @@ export interface ProblemGroup {
   readonly findings: readonly [Finding, ...Finding[]];
 }
 
+/** Errores del navegador: cambian de texto en cada página y solo los entiende quien desarrolla. */
+const BROWSER_ERRORS: ReadonlySet<string> = new Set(["qa-console-error", "qa-resource-error"]);
+
 function groupKey({ kind, ruleId, description }: Finding): string {
   // Las reglas propias describen cada caso: dos enlaces rotos distintos son dos problemas.
-  return [kind, ruleId, ruleId.startsWith("qa-") ? description : ""].join("|");
+  const perCase = ruleId.startsWith("qa-") && !BROWSER_ERRORS.has(ruleId);
+  return [kind, ruleId, perCase ? description : ""].join("|");
 }
 
-/** Agrupa las incidencias y las ordena por gravedad; las que debe mirar una persona van al final. */
+/** Cada incidencia del grupo dice algo distinto: hay que enseñar el texto de cada una. */
+export function hasVariedText({ findings }: ProblemGroup): boolean {
+  return new Set(findings.map(({ description }) => description)).size > 1;
+}
+
+/**
+ * Agrupa las incidencias y las ordena por gravedad. Las que debe mirar una persona van al final, y
+ * los errores del navegador cierran cada una de las dos listas.
+ */
 export function groupFindings(findings: readonly Finding[]): ProblemGroup[] {
   const byKey = new Map<string, [Finding, ...Finding[]]>();
   for (const finding of findings) {
@@ -67,6 +79,7 @@ export function groupFindings(findings: readonly Finding[]): ProblemGroup[] {
     .sort(
       (a, b) =>
         Number(a.kind === "needs_review") - Number(b.kind === "needs_review") ||
+        Number(BROWSER_ERRORS.has(a.ruleId)) - Number(BROWSER_ERRORS.has(b.ruleId)) ||
         rank(a.impact) - rank(b.impact),
     )
     .map((group, index) => ({ ...group, number: index + 1 }));

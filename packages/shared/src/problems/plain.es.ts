@@ -112,6 +112,76 @@ export const PLAIN_ES: Readonly<Partial<Record<string, PlainText>>> = {
     what: "Un lector de pantalla no puede decir cuántos elementos tiene.",
     fix: "Marca la lista y sus elementos como tales en el código.",
   },
+  "skip-link": {
+    title: "El enlace para saltar al contenido no funciona",
+    what: "Quien usa el teclado lo pulsa para saltarse el menú, pero no le lleva a ningún sitio.",
+    fix: "Haz que apunte al contenido principal y que ese destino exista en la página.",
+  },
+  "nested-interactive": {
+    title: "Hay un botón o enlace dentro de otro",
+    what: "Quien usa el teclado o un lector de pantalla puede no llegar al de dentro.",
+    fix: "Sepáralos: cada botón o enlace debe ir por su cuenta.",
+  },
+  "landmark-unique": {
+    title: "Dos zonas de la página se llaman igual",
+    what: "Quien no ve la pantalla salta de zona en zona y no puede distinguirlas.",
+    fix: "Dale a cada una un nombre distinto, como «Menú principal» y «Menú del pie».",
+  },
+  "frame-tested": {
+    title: "Un contenido incrustado no se pudo revisar",
+    what: "Es una parte que viene de otra página, como un vídeo o un mapa. No sabemos si tiene problemas.",
+    fix: "Pide a una persona que la revise a mano.",
+  },
+  "frame-title-unique": {
+    title: "Dos contenidos incrustados se llaman igual",
+    what: "Quien no ve la pantalla no sabe cuál es cuál, por ejemplo entre dos vídeos.",
+    fix: "Dale a cada uno un título distinto que diga qué contiene.",
+  },
+  "empty-heading": {
+    title: "Un título está vacío",
+    what: "Quien no ve la pantalla llega a un título que no dice nada.",
+    fix: "Escribe el texto que falta o quita el título.",
+  },
+  "image-redundant-alt": {
+    title: "La descripción de una imagen repite el texto de al lado",
+    what: "Quien no ve la pantalla oye lo mismo dos veces.",
+    fix: "Deja vacía la descripción de la imagen si el texto ya lo dice todo.",
+  },
+  "aria-allowed-role": {
+    title: "Un elemento se presenta como algo que no es",
+    what: "Un lector de pantalla puede anunciarlo mal y confundir a quien lo usa.",
+    fix: "Usa el elemento que corresponde, por ejemplo un botón de verdad, o quita el atributo «role».",
+  },
+  "definition-list": {
+    title: "Una lista de términos está mal construida",
+    what: "Un lector de pantalla no puede decir qué explicación va con cada término.",
+    fix: "Dentro de la lista, deja solo los términos y sus explicaciones.",
+  },
+  "aria-valid-attr-value": {
+    title: "Una indicación para lectores de pantalla está mal escrita",
+    what: "El lector de pantalla no la entiende, así que esa ayuda se pierde.",
+    fix: "Corrige el valor del atributo. Si apunta a otro elemento, comprueba que existe.",
+  },
+  "aria-prohibited-attr": {
+    title: "Una indicación para lectores de pantalla está donde no se permite",
+    what: "Muchos lectores de pantalla la ignoran, así que esa ayuda se pierde.",
+    fix: "Quítala o ponla en un elemento que la admita, como un botón o un enlace.",
+  },
+  "form-field-multiple-labels": {
+    title: "Un campo tiene varias etiquetas",
+    what: "Un lector de pantalla puede leer solo una, y quien escucha se pierde el resto.",
+    fix: "Deja una sola etiqueta con todo el texto.",
+  },
+  "qa-resource-error": {
+    title: "Hay archivos de la página que no cargan",
+    what: "Puede faltar una imagen, un estilo o una función.",
+    fix: "Pide a quien lleva la web que corrija o quite esos archivos. La lista está en los detalles técnicos.",
+  },
+  "qa-console-error": {
+    title: "El navegador avisa de errores internos",
+    what: "Puede que no se note nada o que algo de la página no funcione.",
+    fix: "Pide a quien lleva la web que los revise. La lista está en los detalles técnicos.",
+  },
   "qa-broken-link": {
     title: "Un enlace no funciona",
     what: "Lleva a una página que da error.",

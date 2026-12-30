@@ -1,4 +1,9 @@
-import { findingText, type ProblemGroup, type ReviewState } from "@pink-bridge/shared";
+import {
+  findingText,
+  hasVariedText,
+  type ProblemGroup,
+  type ReviewState,
+} from "@pink-bridge/shared";
 import { useLanguage, useTexts } from "../../i18n/index.js";
 
 /** Lo que necesita quien va a tocar el código: regla, norma, selectores y fragmentos. */
@@ -11,7 +16,9 @@ export function TechnicalDetails({
 }) {
   const t = useTexts();
   const [first] = group.findings;
-  const text = findingText(first, useLanguage());
+  const language = useLanguage();
+  const text = findingText(first, language);
+  const varied = hasVariedText(group);
 
   return (
     <details className="technical">
@@ -24,8 +31,12 @@ export function TechnicalDetails({
             {t.findings.yourReview} {t.reviewStatuses[review?.status ?? "pending"]}
           </span>
         </p>
-        <h4>{t.findings.meaning}</h4>
-        <p>{text.description}</p>
+        {!varied && (
+          <>
+            <h4>{t.findings.meaning}</h4>
+            <p>{text.description}</p>
+          </>
+        )}
         <h4>{t.findings.wcagTitle}</h4>
         <p>
           {first.wcagReferences.length > 0
@@ -52,6 +63,7 @@ export function TechnicalDetails({
                   .join(" · ")}
               </p>
             )}
+            {varied && <p>{findingText(finding, language).description}</p>}
             <p className="hint">{t.findings.affected(finding.affectedNodeCount)}</p>
             {finding.nodes.length < finding.affectedNodeCount && (
               <p className="hint">

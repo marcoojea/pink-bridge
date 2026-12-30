@@ -3,6 +3,7 @@ import {
   DEFAULT_LANGUAGE,
   findingText,
   groupFindings,
+  hasVariedText,
   headlineOf,
   isWholePage,
   levelOf,
@@ -162,7 +163,7 @@ function facts(items: readonly (readonly [name: string, value: string])[]): stri
     .join("")}</dl>`;
 }
 
-function occurrence(finding: ReportFinding, language: Language): string {
+function occurrence(finding: ReportFinding, language: Language, withText: boolean): string {
   const texts = REPORT_TEXTS[language];
   const viewport = finding.viewport ? ` (${texts.viewports[finding.viewport]})` : "";
   const where = finding.pageUrl === null ? "" : `<p>${escapeHtml(finding.pageUrl)}${viewport}</p>`;
@@ -177,7 +178,8 @@ function occurrence(finding: ReportFinding, language: Language): string {
           .join("")}</li>`,
     )
     .join("");
-  return `${where}<p>${texts.affected}: ${String(finding.affectedNodeCount)}</p>${nodes === "" ? "" : `<ul>${nodes}</ul>`}`;
+  const text = withText ? `<p>${escapeHtml(finding.description)}</p>` : "";
+  return `${where}${text}<p>${texts.affected}: ${String(finding.affectedNodeCount)}</p>${nodes === "" ? "" : `<ul>${nodes}</ul>`}`;
 }
 
 /** Lo que ha decidido la persona. Si difiere entre sitios, se enseña cada decisión. */
@@ -206,6 +208,7 @@ function problemItem(
   const shared = PROBLEM_TEXTS[language];
   const plain = plainText(group.ruleId, language);
   const technical = findingText(group.findings[0], language);
+  const varied = hasVariedText(group);
   const findings = group.findings.flatMap(({ id }) => reported.get(id) ?? []);
   const wcag = [...new Set(findings.flatMap(({ wcagReferences }) => wcagReferences))];
   const crop = renderCrop(group, captures, language);
@@ -235,9 +238,9 @@ function problemItem(
         [texts.impact, texts.impacts[group.impact]],
         ["WCAG", wcag.length > 0 ? wcag.join(", ") : texts.noWcag],
       ])}
-      <p>${escapeHtml(technical.description)}</p>
+      ${varied ? "" : `<p>${escapeHtml(technical.description)}</p>`}
       <p><strong>${texts.recommendation}:</strong> ${escapeHtml(technical.recommendation)}</p>
-      ${findings.map((finding) => occurrence(finding, language)).join("\n")}
+      ${findings.map((finding) => occurrence(finding, language, varied)).join("\n")}
     </div></details>
   </div></div>
 </li>`;

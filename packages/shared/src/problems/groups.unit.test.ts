@@ -62,6 +62,29 @@ describe("groupFindings", () => {
     ]);
     expect(groups.map((g) => g.findings[0].id)).toEqual(["2", "3", "4", "1"]);
   });
+
+  it("junta los errores de consola y los de recursos, y los pone al final de su lista", () => {
+    const resource = { ruleId: "qa-resource-error", impact: "serious" } as const;
+    const consoleError = {
+      ruleId: "qa-console-error",
+      kind: "needs_review",
+      impact: "moderate",
+    } as const;
+    const groups = groupFindings([
+      makeFinding({ id: "1", ...resource, description: "404 /a.png" }),
+      makeFinding({ id: "2", ...resource, description: "404 /b.png" }),
+      makeFinding({ id: "3", ...consoleError, description: "fallo A" }),
+      makeFinding({ id: "4", ...consoleError, description: "fallo B" }),
+      makeFinding({ id: "5", ruleId: "region", impact: "minor" }),
+      makeFinding({ id: "6", ruleId: "color-contrast", kind: "needs_review", impact: "minor" }),
+    ]);
+    expect(groups.map((g) => [g.number, g.findings.map(({ id }) => id).join()])).toEqual([
+      [1, "5"],
+      [2, "1,2"],
+      [3, "6"],
+      [4, "3,4"],
+    ]);
+  });
 });
 
 describe("headlineOf", () => {

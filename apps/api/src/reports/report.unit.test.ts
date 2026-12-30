@@ -150,6 +150,21 @@ describe("contenido del informe", () => {
     expect(html).toContain("Título &lt;i&gt;");
   });
 
+  it("junta los errores de consola sin perder el texto de ninguno", () => {
+    const findings = ["fallo <A>", "fallo B"].map((error, index) => ({
+      ...finding,
+      id: `c${String(index)}`,
+      kind: "needs_review" as const,
+      ruleId: "qa-console-error",
+      impact: "moderate" as const,
+      description: `Errores en la consola del navegador: ${error}`,
+    }));
+    const html = renderReportHtml(buildReport(analysis, findings, [], "x"), findings);
+    expect(html.match(/id="problema-\d+"/g)).toHaveLength(1);
+    expect(html.split("fallo &lt;A&gt;")).toHaveLength(2);
+    expect(html.split("fallo B")).toHaveLength(2);
+  });
+
   it("sin problemas lo dice en el titular, sin dar la web por buena", () => {
     const html = renderReportHtml(buildReport(analysis, [], [], "x"), []);
     expect(html).toContain("<h1>No hemos encontrado problemas automáticos</h1>");
