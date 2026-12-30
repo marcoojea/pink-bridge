@@ -18,6 +18,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Pantalla de resultados nueva, pensada para quien no programa: la captura señala cada problema con un número, la lista va del más grave al menos grave y cada problema explica con palabras corrientes qué pasa, a quién afecta y cómo se arregla. Los filtros, las descargas y los datos técnicos siguen estando, plegados.
 - Informe HTML rehecho con el mismo diseño y las mismas frases que la pantalla de resultados: titular claro, captura numerada, recorte de cada problema y lo técnico plegado. Se ve bien en el móvil, en oscuro e impreso.
 
+### Corregido
+
+- Las capturas ya no salen tapadas por avisos de cookies, chats o ventanas, esperan a las imágenes que cargan al bajar y colocan cada recuadro donde queda el elemento al acabar su animación. Tampoco se quedan sin hacer cuando la página tiene vídeos o publicaciones incrustadas que aún no han cargado.
+
 ## 0.1.0 - 2026-12-30
 
 Primera versión publicada.

@@ -170,4 +170,11 @@ describe("capturePage con contenido que llega o se mueve al bajar", () => {
     );
     expectColor((await colors(result, [[200, 2700]]))[0], RED);
   }, 60_000);
+
+  it("no se queda esperando a un marco incrustado que aún no ha cargado", async () => {
+    const result = await shoot(
+      `<main style="height:20000px"><iframe loading="lazy" src="https://marco.invalid/" title="Incrustado" style="position:absolute;top:19000px"></iframe></main>`,
+    );
+    expectColor((await colors(result, [[200, 2700]]))[0], GREEN);
+  }, 60_000);
 });
