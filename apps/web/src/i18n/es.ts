@@ -341,6 +341,73 @@ export const es = {
       "Esta lista muestra lo que encontró la revisión. Tu seguimiento se guarda aparte y no cambia el resultado.",
   },
 
+  /** Pantalla de resultados: conclusión, captura con números y lista de problemas. */
+  results: {
+    headline: {
+      blocks: (n: number): string =>
+        `Hay ${count(n, "cosa que impide", "cosas que impiden")} usar esta web`,
+      hard: (n: number): string =>
+        `Hay ${count(n, "cosa que hace", "cosas que hacen")} difícil usar esta web`,
+      annoying: (n: number): string => `Hay ${count(n, "detalle", "detalles")} que mejorar`,
+      unknown: (n: number): string => `Hay ${count(n, "detalle", "detalles")} que mejorar`,
+      none: (): string => "No hemos encontrado problemas automáticos",
+    },
+    rest: (n: number): string =>
+      n === 1
+        ? "Otra cosa la hace más incómoda."
+        : `Otras ${String(n)} cosas la hacen más incómoda.`,
+    toReview: (n: number): string =>
+      n === 1
+        ? "Un punto lo tiene que mirar una persona."
+        : `${String(n)} puntos los tiene que mirar una persona.`,
+    level: {
+      blocks: "Impide usarla",
+      hard: "La hace difícil",
+      annoying: "Molesta un poco",
+      unknown: "Gravedad sin valorar",
+    },
+    listTitle: "Problemas, del más grave al menos grave",
+    reviewTitle: "Para que lo mire una persona",
+    showing: (visible: number, total: number): string =>
+      `Mostrando ${String(visible)} de ${count(total, "problema", "problemas")}.`,
+    captureTitle: "Captura de la página",
+    captureHint: "Pulsa un número para ver qué pasa ahí.",
+    captureAlt: (size: string, page: string): string => `Captura de ${page} en ${size}`,
+    captureScroll: "Captura de la página, con desplazamiento",
+    captureLoading: "Cargando la captura…",
+    captureFailed: "No se ha podido cargar la captura.",
+    captureNone: "Esta revisión no tiene capturas.",
+    chooseCapture: "Página y tamaño",
+    size: { mobile: "Móvil", tablet: "Tablet", desktop: "Escritorio" },
+    pin: (n: number, title: string): string => `${String(n)}: ${title}`,
+    detailImage: (title: string): string => `Detalle de la captura: ${title}`,
+    wholePage: "Afecta a toda la página.",
+    notVisible: "No se puede señalar en la captura: está oculto o fuera de ella.",
+    now: { heard: "Ahora se oye", seen: "Ahora se ve", outline: "Ahora el índice" },
+    fixed: "Arreglado, por ejemplo",
+    howToFix: "Cómo se arregla.",
+    where: "Dónde pasa.",
+    onlyIn: { mobile: "Solo en móvil", tablet: "Solo en tablet", desktop: "Solo en escritorio" },
+    everySize: "En todos los tamaños revisados",
+    technical: "Detalles para quien programa",
+    followUp: "Apuntar mi seguimiento",
+    followUpHint: "Se guarda para todos los sitios donde aparece este problema.",
+    share: "Compartir informe",
+    includeCaptures: "Incluir las capturas",
+    capturesWarning:
+      "Las capturas pueden enseñar datos de la página, como nombres o precios. Míralas antes de compartir el informe.",
+    downloadReport: "Descargar informe",
+    more: "Más opciones",
+    deleteCaptures: "Borrar las capturas",
+    deleteHint:
+      "Se borran las imágenes de esta revisión y no se pueden recuperar. Los problemas y tu seguimiento se quedan.",
+    deleteConfirm: "Sí, borrar las capturas",
+    deleteCancel: "No, dejarlas",
+    deleting: "Borrando…",
+    deleted: "Las capturas están borradas.",
+    dataTitle: "Datos de la revisión",
+  },
+
   review: {
     /** Estados que el usuario elige, con texto pensado para quien no conoce la herramienta. */
     options: {

@@ -13,6 +13,8 @@ const capture = (index: number, viewport: Screenshot["viewport"], pageUrl = PAGE
 });
 const node = (y: number): Finding["nodes"][number] => ({
   id: `n${String(y)}`,
+  findingId: "x",
+  target: ["img"],
   selector: "img",
   evidence: [],
   box: { x: 10, y, width: 50, height: 50 },

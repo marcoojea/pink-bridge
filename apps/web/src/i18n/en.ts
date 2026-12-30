@@ -316,6 +316,72 @@ export const en: Texts = {
       "This list shows what the check found. Your follow-up is saved separately and does not change the result.",
   },
 
+  results: {
+    headline: {
+      blocks: (n: number): string =>
+        `${count(n, "thing stops", "things stop")} people from using this site`,
+      hard: (n: number): string =>
+        `${count(n, "thing makes", "things make")} this site hard to use`,
+      annoying: (n: number): string => `${count(n, "detail", "details")} to improve`,
+      unknown: (n: number): string => `${count(n, "detail", "details")} to improve`,
+      none: (): string => "We found no automatic problems",
+    },
+    rest: (n: number): string =>
+      n === 1
+        ? "One more thing makes it less comfortable."
+        : `${String(n)} more things make it less comfortable.`,
+    toReview: (n: number): string =>
+      n === 1
+        ? "One point needs a person to look at it."
+        : `${String(n)} points need a person to look at them.`,
+    level: {
+      blocks: "Stops people using it",
+      hard: "Makes it hard to use",
+      annoying: "A bit annoying",
+      unknown: "Severity not rated",
+    },
+    listTitle: "Problems, from most to least serious",
+    reviewTitle: "For a person to look at",
+    showing: (visible: number, total: number): string =>
+      `Showing ${String(visible)} of ${count(total, "problem", "problems")}.`,
+    captureTitle: "Screenshot of the page",
+    captureHint: "Choose a number to see what’s wrong there.",
+    captureAlt: (size: string, page: string): string => `Screenshot of ${page} on ${size}`,
+    captureScroll: "Scrollable screenshot of the page",
+    captureLoading: "Loading the screenshot…",
+    captureFailed: "The screenshot could not be loaded.",
+    captureNone: "This check has no screenshots.",
+    chooseCapture: "Page and size",
+    size: { mobile: "Mobile", tablet: "Tablet", desktop: "Desktop" },
+    pin: (n: number, title: string): string => `${String(n)}: ${title}`,
+    detailImage: (title: string): string => `Close-up of the screenshot: ${title}`,
+    wholePage: "It affects the whole page.",
+    notVisible: "It can’t be marked on the screenshot: it’s hidden or outside it.",
+    now: { heard: "Now you hear", seen: "Now you see", outline: "Outline now" },
+    fixed: "Fixed, for example",
+    howToFix: "How to fix it.",
+    where: "Where it happens.",
+    onlyIn: { mobile: "Only on mobile", tablet: "Only on tablet", desktop: "Only on desktop" },
+    everySize: "On every size checked",
+    technical: "Details for developers",
+    followUp: "Record my follow-up",
+    followUpHint: "It is saved for every place where this problem appears.",
+    share: "Share report",
+    includeCaptures: "Include the screenshots",
+    capturesWarning:
+      "Screenshots may show data from the page, such as names or prices. Look at them before you share the report.",
+    downloadReport: "Download report",
+    more: "More options",
+    deleteCaptures: "Delete the screenshots",
+    deleteHint:
+      "The images from this check are deleted and can’t be recovered. The problems and your follow-up stay.",
+    deleteConfirm: "Yes, delete the screenshots",
+    deleteCancel: "No, keep them",
+    deleting: "Deleting…",
+    deleted: "The screenshots have been deleted.",
+    dataTitle: "About this check",
+  },
+
   review: {
     options: {
       pending: "I have not looked at it yet",
