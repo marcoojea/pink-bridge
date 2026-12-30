@@ -14,6 +14,29 @@ describe("plainText", () => {
 
   it("no inventa texto para una regla sin entrada", () => {
     expect(plainText("image-alt", "es")?.title).toBe("Una imagen no tiene descripción");
-    expect(plainText("qa-console-error", "en")).toBeUndefined();
+    expect(plainText("regla-inventada", "en")).toBeUndefined();
+  });
+
+  it.each([
+    "skip-link",
+    "nested-interactive",
+    "landmark-unique",
+    "frame-tested",
+    "frame-title-unique",
+    "empty-heading",
+    "image-redundant-alt",
+    "aria-allowed-role",
+    "definition-list",
+    "aria-valid-attr-value",
+    "aria-prohibited-attr",
+    "form-field-multiple-labels",
+    "qa-console-error",
+    "qa-resource-error",
+  ])("explica %s, que sale a menudo en webs reales, en los dos idiomas", (ruleId) => {
+    for (const language of ["es", "en"] as const) {
+      const text = plainText(ruleId, language);
+      expect(text?.title).toBeTruthy();
+      expect(`${text?.title ?? ""} ${text?.what ?? ""}`).not.toMatch(/aria|iframe|HTTP|landmark/i);
+    }
   });
 });
