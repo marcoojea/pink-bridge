@@ -22,10 +22,10 @@ afterEach(() => {
 describe("LanguageSwitch", () => {
   it("cambia toda la página, incluido su lang, sin perder lo escrito", () => {
     render(<App />);
-    fireEvent.change(screen.getByLabelText("Dirección de la página"), {
+    fireEvent.change(screen.getByLabelText("Dirección de tu web"), {
       target: { value: "no-valida" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Revisar la página" }));
+    fireEvent.click(screen.getByRole("button", { name: "Revisar" }));
 
     const button = screen.getByRole("button", { name: "English" });
     expect(button.getAttribute("lang")).toBe("en");
@@ -33,11 +33,11 @@ describe("LanguageSwitch", () => {
 
     expect(document.documentElement.lang).toBe("en");
     expect(
-      screen.getByRole("heading", { level: 1, name: "Check whether your web page is accessible" }),
+      screen.getByRole("heading", { level: 1, name: "Can everyone use your website?" }),
     ).toBeTruthy();
     // El error que ya estaba en pantalla también cambia de idioma.
     expect(screen.getByText(/This does not look like a web address/)).toBeTruthy();
-    expect(screen.getByLabelText<HTMLInputElement>("Page address").value).toBe("no-valida");
+    expect(screen.getByLabelText<HTMLInputElement>("Your website address").value).toBe("no-valida");
 
     fireEvent.click(screen.getByRole("button", { name: "Español" }));
     expect(document.documentElement.lang).toBe("es");

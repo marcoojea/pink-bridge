@@ -12,7 +12,7 @@ async function expectNoAxeViolations(page: Page): Promise<void> {
 
 async function runDemo(page: Page): Promise<void> {
   await page.goto("/#/");
-  await page.getByRole("button", { name: "Ver un ejemplo de página" }).click();
+  await page.getByRole("button", { name: "Ver un ejemplo" }).click();
   await expect(
     page.getByRole("heading", { level: 1, name: "Resultados de la revisión" }),
   ).toBeVisible({
@@ -24,9 +24,9 @@ test("el formulario valida la dirección y enfoca el campo con un mensaje asocia
   page,
 }) => {
   await page.goto("/#/");
-  await page.getByRole("button", { name: "Revisar la página" }).click();
+  await page.getByRole("button", { name: "Revisar" }).click();
 
-  const input = page.getByLabel("Dirección de la página");
+  const input = page.getByLabel("Dirección de tu web");
   await expect(input).toBeFocused();
   await expect(input).toHaveAttribute("aria-invalid", "true");
   await expect(
@@ -34,7 +34,7 @@ test("el formulario valida la dirección y enfoca el campo con un mensaje asocia
   ).toBeVisible();
 
   await input.fill("ftp://ejemplo.com");
-  await page.getByRole("button", { name: "Revisar la página" }).click();
+  await page.getByRole("button", { name: "Revisar" }).click();
   await expect(
     page.getByText(
       "Solo se pueden revisar páginas web. La dirección debe empezar por https:// o http://",
@@ -53,7 +53,7 @@ test("el enlace de salto aparece con el teclado y lleva al contenido", async ({ 
   await expect(page.locator("#contenido")).toBeFocused();
   // Saltar no es navegar: la página y su contenido siguen siendo los mismos.
   await expect(
-    page.getByRole("heading", { level: 1, name: "Revisa si tu página web es accesible" }),
+    page.getByRole("heading", { level: 1, name: "¿Puede usar tu web todo el mundo?" }),
   ).toBeVisible();
 });
 
@@ -61,14 +61,14 @@ test("cada vista tiene su título y recibe el foco al navegar, pero no en la pri
   page,
 }) => {
   await page.goto("/#/");
-  await expect(page).toHaveTitle("Revisa si tu página web es accesible · Pink Bridge");
+  await expect(page).toHaveTitle("¿Puede usar tu web todo el mundo? · Pink Bridge");
   await expect(page.locator("body")).toBeFocused();
 
-  await page.getByRole("link", { name: "Ver mis revisiones anteriores" }).click();
-  await expect(page).toHaveTitle("Mis revisiones · Pink Bridge");
-  await page.getByRole("link", { name: "Revisar una página", exact: true }).click();
+  await page.getByRole("link", { name: "Revisiones" }).click();
+  await expect(page).toHaveTitle("Revisiones · Pink Bridge");
+  await page.getByRole("link", { name: "Nueva revisión", exact: true }).click();
   await expect(
-    page.getByRole("heading", { level: 1, name: "Revisa si tu página web es accesible" }),
+    page.getByRole("heading", { level: 1, name: "¿Puede usar tu web todo el mundo?" }),
   ).toBeFocused();
 });
 
@@ -76,8 +76,8 @@ test("una URL que resuelve a loopback se bloquea y se informa como fallo, no com
   page,
 }) => {
   await page.goto("/#/");
-  await page.getByLabel("Dirección de la página").fill("http://127.0.0.1/");
-  await page.getByRole("button", { name: "Revisar la página" }).click();
+  await page.getByLabel("Dirección de tu web").fill("http://127.0.0.1/");
+  await page.getByRole("button", { name: "Revisar" }).click();
 
   await expect(
     page.getByRole("heading", { level: 1, name: "No se pudo terminar la revisión" }),
@@ -90,7 +90,7 @@ test("una URL que resuelve a loopback se bloquea y se informa como fallo, no com
 
 test("la demostración muestra progreso, resultados filtrables y detalle", async ({ page }) => {
   await page.goto("/#/");
-  await page.getByRole("button", { name: "Ver un ejemplo de página" }).click();
+  await page.getByRole("button", { name: "Ver un ejemplo" }).click();
 
   await expect(
     page.getByRole("heading", { level: 1, name: "Estamos revisando la página" }),
@@ -128,9 +128,9 @@ test("el histórico conserva los análisis y repetir uno crea otro nuevo", async
   await runDemo(page);
   const firstUrl = page.url();
 
-  await page.getByRole("link", { name: "Mis revisiones", exact: true }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Mis revisiones" })).toBeFocused();
-  await expect(page).toHaveTitle("Mis revisiones · Pink Bridge");
+  await page.getByRole("link", { name: "Revisiones", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Revisiones" })).toBeFocused();
+  await expect(page).toHaveTitle("Revisiones · Pink Bridge");
   await expect(
     page.getByRole("link", { name: "https://demo.pinkbridge.test/" }).first(),
   ).toBeVisible();
@@ -165,7 +165,7 @@ test("la portada, el histórico y un resultado no tienen incidencias axe en WCAG
   await expectNoAxeViolations(page);
 
   await page.goto("/#/historial");
-  await expect(page.getByRole("heading", { level: 1, name: "Mis revisiones" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Revisiones" })).toBeVisible();
   await expectNoAxeViolations(page);
 
   await runDemo(page);
@@ -265,7 +265,8 @@ test("el formulario de revisión se recorre completo con teclado", async ({ page
 test("el recorrido de sitio muestra el resumen con páginas auditadas", async ({ page }) => {
   test.setTimeout(240_000);
   await page.goto("/#/");
-  await page.getByRole("button", { name: "Ver un ejemplo de sitio" }).click();
+  await page.getByLabel("Revisar también otras páginas").check();
+  await page.getByRole("button", { name: "Ver un ejemplo" }).click();
   await expect(
     page.getByRole("heading", { level: 1, name: "Resultados de la revisión" }),
   ).toBeVisible({
@@ -302,7 +303,7 @@ test("en inglés, el recorrido completo y los informes salen en inglés y sin er
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expectNoAxeViolations(page);
 
-  await page.getByRole("button", { name: "See a page example" }).click();
+  await page.getByRole("button", { name: "See an example" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Results of the check" })).toBeVisible({
     timeout: 60_000,
   });

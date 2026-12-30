@@ -21,12 +21,12 @@ test("genera capturas del flujo y un vídeo para el GIF", async ({ browser }) =>
   // 1. Inicio.
   await page.goto("/#/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Revisa si tu página web es accesible",
+    "¿Puede usar tu web todo el mundo?",
   );
   await page.screenshot({ path: join(IMG, "01-inicio.png") });
 
   // 2. Resultados con filtro.
-  await page.getByRole("button", { name: "Ver un ejemplo de página" }).click();
+  await page.getByRole("button", { name: "Ver un ejemplo" }).click();
   await expect(
     page.getByRole("heading", { level: 1, name: "Resultados de la revisión" }),
   ).toBeVisible({ timeout: 60_000 });
@@ -54,7 +54,7 @@ test("genera capturas del flujo y un vídeo para el GIF", async ({ browser }) =>
   // 4. Comparación de dos revisiones de la misma página.
   const analysisUrl = page.url();
   await page.goto("/#/historial");
-  await expect(page.getByRole("heading", { level: 1, name: "Mis revisiones" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Revisiones" })).toBeVisible();
   await page
     .getByRole("button", { name: /Repetir revisión de/ })
     .first()
