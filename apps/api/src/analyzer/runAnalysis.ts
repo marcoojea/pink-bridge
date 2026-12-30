@@ -303,6 +303,27 @@ export async function openSession(options: SessionOptions): Promise<BrowserSessi
   };
 }
 
+/** Tope de espera: una página no puede retrasar la auditoría con animaciones largas. */
+const ANIMATIONS_MS = 2_000;
+
+const WAIT_FOR_ANIMATIONS = `Promise.race([
+  Promise.allSettled(
+    document
+      .getAnimations()
+      .filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime))
+      .map((a) => a.finished),
+  ),
+  new Promise((resolve) => setTimeout(resolve, ${String(ANIMATIONS_MS)})),
+]).then(() => undefined)`;
+
+/**
+ * Espera a que acaben las animaciones de entrada. A mitad de un fundido el texto es
+ * semitransparente y axe daría un fallo de contraste que nadie ve. Las infinitas se ignoran.
+ */
+async function waitForAnimations(page: Page): Promise<void> {
+  await page.evaluate(WAIT_FOR_ANIMATIONS).catch(() => undefined);
+}
+
 /**
  * Ejecuta una auditoría axe-core sobre una única página en un contexto de navegador aislado.
  * Todo el tráfico de red de la página sale por un proxy local que valida cada conexión
@@ -391,6 +412,7 @@ async function runPage(options: RunOptions, session: BrowserSession): Promise<Ru
     }
 
     options.onStage?.("running_checks");
+    await waitForAnimations(page);
     let raw: RawAxeResults;
     try {
       raw = await new AxeBuilder({ page }).analyze();

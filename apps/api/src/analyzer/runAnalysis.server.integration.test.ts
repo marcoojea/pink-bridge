@@ -44,6 +44,13 @@ beforeAll(async () => {
         response.writeHead(200, { "content-type": "image/png" });
         response.end(Buffer.from("iVBORw0KGgo=", "base64"));
         return;
+      case "/animated":
+        // El texto aparece con un fundido; el indicador gira sin fin y no debe bloquear la espera.
+        response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+        response.end(
+          '<!doctype html><html lang="es"><head><title>Con animación</title><style>@keyframes ver{from{opacity:.2}to{opacity:1}}@keyframes girar{to{transform:rotate(1turn)}}main{animation:ver 1.2s both}i{display:block;width:9px;height:9px;animation:girar 1s infinite}</style></head><body><main><h1>Inicio</h1><p>Texto con buen contraste</p><i></i></main></body></html>',
+        );
+        return;
       case "/big":
         response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
         response.end(LARGE_BODY);
@@ -120,6 +127,11 @@ describe("runAnalysis (servidor local, ruta de éxito y límites)", () => {
     expect(result.raw.testEngine.version).toBe(AXE_VERSION);
     expect(requested).toContain("/pixel.png");
   }, 90_000);
+
+  it("espera a que terminen las animaciones de entrada antes de medir el contraste", async () => {
+    const result = await runAnalysis(options("/animated"));
+    expect(result.raw.violations.map((violation) => violation.id)).not.toContain("color-contrast");
+  });
 
   it("sigue redirecciones y revalida el destino final", async () => {
     const result = await runAnalysis(options("/redirect"));
