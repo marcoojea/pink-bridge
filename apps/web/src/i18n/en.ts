@@ -217,7 +217,7 @@ export const en: Texts = {
       "Pink Bridge helps you find problems. It does not certify that the page meets WCAG, and it does not replace testing with people who use assistive technology.",
     nextTitle: "What to do now",
     nextSteps: [
-      "Go through the problems, starting with the critical ones. Use the “Severity” filter in the list below.",
+      "Go through the problems from top to bottom: the list starts with the most serious ones.",
       "Fix them in your project. If you use a coding assistant, download the instructions for it.",
       "Check the page again to make sure the problems are gone.",
     ],

@@ -240,7 +240,7 @@ export const es = {
       "Pink Bridge ayuda a encontrar problemas. No certifica que la página cumpla WCAG ni sustituye las pruebas con personas que usan tecnologías de apoyo.",
     nextTitle: "Qué hacer ahora",
     nextSteps: [
-      "Revisa los problemas, empezando por los críticos. Usa el filtro «Gravedad» en la lista de abajo.",
+      "Revisa los problemas de arriba abajo: la lista empieza por los más graves.",
       "Corrígelos en tu proyecto. Si usas un asistente de programación, descarga sus instrucciones.",
       "Vuelve a revisar la página para comprobar que los problemas han desaparecido.",
     ],
