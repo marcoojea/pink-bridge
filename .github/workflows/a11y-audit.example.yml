@@ -12,10 +12,22 @@ jobs:
       - uses: marcoojea/pink-bridge@v0.1.0
         with:
           url: https://marcoojea.github.io/pink-bridge/
-          write-baseline: pink-bridge-report/baseline.json
+          baseline: .github/a11y/baseline.json
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: accessibility-report
           path: pink-bridge-report
-      - run: cat pink-bridge-report/baseline.json
+  debe-fallar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: marcoojea/pink-bridge@v0.1.0
+        with:
+          url: https://www.w3.org/WAI/demos/bad/before/home.html
+          baseline: .github/a11y/bad.json
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: otro-report
+          path: pink-bridge-report
