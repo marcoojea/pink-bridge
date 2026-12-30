@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { dirname } from "node:path";
 import type {
   Analysis,
   AnalysisErrorCode,
@@ -470,7 +471,12 @@ export class AnalysisService {
 
     const source: RunSource =
       record.source === "demo" && this.demoFixturePath !== undefined
-        ? { kind: "demo", fixturePath: this.demoFixturePath }
+        ? {
+            kind: "demo",
+            fixturePath: this.demoFixturePath,
+            // Así la página de ejemplo puede cargar sus imágenes y su tipografía.
+            siteRoot: dirname(this.demoFixturePath),
+          }
         : { kind: "url", url: new URL(record.normalizedUrl) };
 
     const timings = new StageTimings(this.now);

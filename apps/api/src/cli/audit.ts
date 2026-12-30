@@ -57,6 +57,8 @@ export interface AuditDeps {
   readonly now?: () => Date;
   /** Hacer capturas en modo sitio. El CLI y la Action no las hacen: solo el snapshot de la demo. */
   readonly capture?: boolean;
+  /** Carpeta del sitio de demostración. Por defecto, DEMO_SITE_ROOT. */
+  readonly demoSiteRoot?: string;
 }
 
 export interface AuditRun {
@@ -103,7 +105,9 @@ export async function runAudit(options: AuditCliOptions, deps: AuditDeps = {}): 
       axeVersion = normalized.axeVersion;
     } else {
       const site = await (deps.runSite ?? runSite)({
-        ...(demo ? { demoSiteRoot: DEMO_SITE_ROOT } : { startUrl: normalizedUrl }),
+        ...(demo
+          ? { demoSiteRoot: deps.demoSiteRoot ?? DEMO_SITE_ROOT }
+          : { startUrl: normalizedUrl }),
         maxPages: options.maxPages,
         viewports: VIEWPORTS,
         pauseMs: options.pauseMs,

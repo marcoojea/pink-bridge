@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+  <title>Informe de accesibilidad: https://demo.pinkbridge.test/</title>
+  <style>
+    body { font-family: system-ui, sans-serif; line-height: 1.55; margin: 0 auto; max-width: 52rem; padding: 1.25rem; color: #1d1520; background: #fff; overflow-wrap: anywhere; }
+    h1 { font-size: 1.6rem; } h2 { font-size: 1.25rem; margin-top: 2rem; } h3 { font-size: 1.05rem; }
+    article { border: 1px solid #d8cdd6; border-radius: 0.6rem; padding: 0.9rem 1rem; margin-bottom: 1rem; }
+    pre { background: #f1ecf7; padding: 0.5rem; border-radius: 0.4rem; white-space: pre-wrap; word-break: break-word; }
+    .badge { display: inline-block; border: 1px solid #8a7a8c; border-radius: 999px; padding: 0 0.5rem; font-size: 0.85rem; }
+    dt { color: #4f4152; } dd { margin: 0 0 0.5rem; font-weight: 600; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Informe de accesibilidad</h1>
+  <p>Generado por Pink Bridge 0.1.0 el 2026-12-30T12:49:21.954Z.</p>
+  <dl>
+    <dt>Dirección analizada</dt><dd>https://demo.pinkbridge.test/</dd>
+    <dt>Fecha del análisis</dt><dd>2026-12-30T12:49:21.956Z</dd>
+    <dt>Duración</dt><dd>1273 ms</dd>
+    <dt>Motor</dt><dd>Reglas por defecto de axe-core 4.14.1</dd>
+  </dl>
+
+  <h2>Resumen</h2>
+  <ul>
+    <li>Incidencias automáticas: 21</li>
+    <li>Elementos afectados: 21</li>
+    <li>Comprobaciones para revisión manual: 0 (no están aprobadas)</li>
+    <li>Comprobaciones superadas por axe: 76</li>
+  </ul>
+
+  <h2>Incidencias automáticas</h2>
+  <article>
+  <h3>button-name</h3>
+  <p><span class="badge">Crítico</span> <span class="badge">Incidencia automática</span></p>
+  <p>Un botón no tiene nombre accesible: quien usa un lector de pantalla no sabe qué hace.</p>
+  <p>Dónde: https://demo.pinkbridge.test/ (escritorio)</p>
+  <p>WCAG 4.1.2</p>
+  <p><strong>Recomendación:</strong> Añade texto visible, aria-label o aria-labelledby que describa la acción del botón.</p>
+  <p>Estado de revisión: pendiente</p>
+  <p>Elementos afectados: 1</p>
+  <ol><li><p>Selector: <code>button</code></p><pre><code>&lt;button class=&quot;redondo buscar&quot; type=&quot;button&quot;&gt;</code></pre><pre lang="en"><code>Fix any of the following:
+  Element does not have inner text that is visible to screen readers
+  aria-label attribute does not exist or is empty
+  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty
+  Element has no title attribute
+  Element does not have an implicit (wrapped) &lt;label&gt;
+  Element does not have an explicit &lt;label&gt;
+  El</code></pre></li></ol>
+</article>
+<article>
+  <h3>image-alt</h3>
+  <p><span class="badge">Crítico</span> <span class="badge">Incidencia automática</span></p>
+  <p>Una imagen no tiene texto alternativo, así que un lector de pantalla no puede describirla.</p>
+  <p>Dónde: https://demo.pinkbridge.test/ (escritorio)</p>
+  <p>WCAG 1.1.1</p>
+  <p><strong>Recomendación:</strong> Añade un atributo alt descriptivo. Si la imagen es decorativa, usa alt=&quot;&quot; o aria-hidden=&quot;true&quot;.</p>
+  <p>Estado de revisión: pendiente</p>
+  <p>Elementos afectados: 1</p>
+  <ol><li><p>Selector: <code>img[src$=&quot;pan.svg&quot;]</code></p><pre><code>&lt;img src=&quot;/pan.svg&quot;&gt;</code></pre><pre lang="en"><code>Fix any of the following:
+  Element does not have an alt attribute
+  aria-label attribute does not exist or is empty
+  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty
+  Element has no title attribute
+  Element&#39;s default semantics were not overridden with role=&quot;none&quot; or role=&quot;presentation&quot;</code></pre></li></ol>
+</article>
+<article>
+  <h3>color-contrast</h3>
+  <p><span class="badge">Grave</span> <span class="badge">Incidencia automática</span></p>
+  <p>El contraste entre el texto y el fondo es insuficiente para leerlo con comodidad.</p>
+  <p>Dónde: https://demo.pinkbridge.test/ (escritorio)</p>
+  <p>WCAG 1.4.3</p>
+  <p><strong>Recomendación:</strong> Aumenta el contraste hasta al menos 4,5:1 en texto normal o 3:1 en texto grande.</p>
+  <p>Estado de revisión: pendiente</p>
+  <p>Elementos afectados: 1</p>
+  <ol><li><p>Selector: <code>.horario</code></p><pre><code>&lt;p class=&quot;horario&quot;&gt;Abierto de 7:00 a 14:30&lt;/p&gt;</code></pre><pre lang="en"><code>Fix any of the following:
+  Element has insufficient color contrast of 1.95 (foreground color: #b9b9be, background color: #ffffff, font size: 13.5pt (18px), font weight: normal). Expected contrast ratio of 4.5:1</code></pre></li></ol>
+</article>
+<article>
+  <h3>document-title</h3>
+  <p><span class="badge">Grave</span> <span class="badge">Incidencia automática</span></p>
+  <p>La página no tiene un título descriptivo.</p>
+  <p>Dónde: https://demo.pinkbridge.test/ (escritorio)</p>
+  <p>WCAG 2.4.2</p>
+  <p><strong>Recomendación:</strong> Añade un elemento title único y descriptivo en el head.</p>
+  <p>Estado de revisión: pendiente</p>
+  <p>Elementos afectados: 1</p>
+  <ol><li><p>Selector: <code>html</code></p><pre><code>&lt;html&gt;</code></pre><pre lang="en"><code>Fix any of the following:
+  Document does not have a non-empty &lt;title&gt; element</code></pre></li></ol>
+</article>
+<article>
+  <h3>html-has-lang</h3>
+  <p><span class="badge">Grave</span> <span class="badge">Incidencia automática</span></p>
+  <p>El documento no declara su idioma, y los lectores de pantalla no saben qué voz usar.</p>
+  <p>Dónde: https://demo.pinkbridge.test/ (escritorio)</p>
+  <p>WCAG 3.1.1</p>
+  <p><strong>Recomendación:</strong> Declara el idioma en el elemento html, por ejemplo lang=&quot;es&quot;.</p>
+  <p>Estado de revisión: pendiente</p>
+  <p>Elementos afectados: 1</p>
+  <ol><li><p>Selector: <code>html</code></p><pre><code>&lt;html&gt;</code></pre><pre lang="en"><code>Fix any of the following:
+  The &lt;html&gt; element does not have a lang attribute</code></pre></li></ol>
+</article>
+<article>
+  <h3>link-name</h3>
+  <p><span class="badge">Grave</span> <span class="badge">Incidencia automática</span></p>
+  <p>Un enlace no tiene texto accesible; su destino o función no se entiende fuera de contexto.</p>
+  <p>Dónde: https://demo.pinkbridge.test/ (escritorio)</p>
+  <p>WCAG 2.4.4, 4.1.2</p>
+  <p><strong>Recomendación:</strong> Escribe texto que describa el destino del enlace o usa aria-label.</p>
+  <p>Estado de revisión: pendiente</p>
+  <p>Elementos afectados: 1</p>
+  <ol><li><p>Selector: <code>.ver-encargos</code></p><pre><code>&lt;a class=&quot;redondo ver-encargos&quot; href=&quot;#encargos&quot;&gt;</code></pre><pre lang="en"><code>Fix all of the following:
+  Element is in tab order and does not have accessible text
+
+Fix any of the following:
+  Element does not have text that is visible to screen readers
+  aria-label attribute does not exist or is empty
+  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty
+  Element has no title attribute</code></pre></li></ol>
+</article>
+<article>
+  <h3>heading-order</h3>
+  <p><span class="badge">Moderado</span> <span class="badge">Incidencia automática</span></p>
+  <p>Los encabezados saltan niveles y la estructura del documento no es coherente.</p>
+  <p>Dónde: https://demo.pinkbridge.test/ (escritorio)</p>
+  <p>Sin criterio WCAG asociado (buena práctica)</p>
+  <p><strong>Recomendación:</strong> Usa niveles de encabezado consecutivos (h1, h2, h3…) según la jerarquía del contenido.</p>
+  <p>Estado de revisión: pendiente</p>
+  <p>Elementos afectados: 1</p>
+  <ol><li><p>Selector: <code>h4</code></p><pre><code>&lt;h4 class=&quot;titulo&quot;&gt;Encargos para el fin de semana&lt;/h4&gt;</code></pre><pre lang="en"><code>Fix any of the following:
+  Heading order invalid</code></pre></li></ol>
+</article>
+<article>
+  <h3>button-name</h3>
+  <p><span class="badge">Crítico</span> <span class="badge">Incidencia automática</span></p>
+  <p>Un botón no tiene nombre accesible: quien usa un lector de pantalla no sabe qué hace.</p>
+  <p>Dónde: https://demo.pinkbridge.test/ (tablet)</p>
+  <p>WCAG 4.1.2</p>
+  <p><strong>Recomendación:</strong> Añade texto visible, aria-label o aria-labelledby que describa la acción del botón.</p>
+  <p>Estado de revisión: pendiente</p>
+  <p>Elementos afectados: 1</p>
+  <ol><li><p>Selector: <code>button</code></p><pre><code>&lt;button class=&quot;redondo buscar&quot; type=&quot;button&quot;&gt;</code></pre><pre lang="en"><code>Fix any of the following:
+  Element does not have inner text that is visible to screen readers
+  aria-label attribute does not exist or is empty
+  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty
+  Element has no title attribute
+  Element does not have an implicit (wrapped) &lt;label&gt;
+  Element does not have an explicit &lt;label&gt;
+  El</code></pre></li></ol>
+</article>
+<article>
+  <h3>image-alt</h3>
+  <p><span class="badge">Crítico</span> <span class="badge">Incidencia automática</span></p>
+  <p>Una imagen no tiene texto alternativo, así que un lector de pantalla no puede describirla.</p>
+  <p>Dónde: https://demo.pinkbridge.test/ (tablet)</p>
+  <p>WCAG 1.1.1</p>
+  <p><strong>Recomendación:</strong> Añade un atributo alt descriptivo. Si la imagen es decorativa, usa alt=&quot;&quot; o aria-hidden=&quot;true&quot;.</p>
+  <p>Estado de revisión: pendiente</p>
+  <p>Elementos afectados: 1</p>
+  <ol><li><p>Selector: <code>img[src$=&quot;pan.svg&quot;]</code></p><pre><code>&lt;img src=&quot;/pan.svg&quot;&gt;</code></pre><pre lang="en"><code>Fix any of the following:
+  Element does not have an alt attribute
+  aria-label attribute does not exist or is empty
+  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty
+  Element has no title attribute
+  Element&#39;s default semantics were not overridden with role=&quot;none&quot; or role=&quot;presentation&quot;</code></pre></li></ol>
+</article>
+<article>
+  <h3>color-contrast</h3>
+  <p><span class="badge">Grave</span> <span class="badge">Incidencia automática</span></p>
+  <p>El contraste entre el texto y el fondo es insuficiente para leerlo con comodidad.</p>
+  <p>Dónde: https://demo.pinkbridge.test/ (tablet)</p>
+  <p>WCAG 1.4.3</p>
+  <p><strong>Recomendación:</strong> Aumenta el contraste hasta al menos 4,5:1 en texto normal o 3:1 en texto grande.</p>
+  <p>Estado de revisión: pendiente</p>
+  <p>Elementos afectados: 1</p>
+  <ol><li><p>Selector: <code>.horario</code></p><pre><code>&lt;p class=&quot;horario&quot;&gt;Abierto de 7:00 a 14:30&lt;/p&gt;</code></pre><pre lang="en"><code>Fix any of the following:
+  Element has insufficient color contrast of 1.95 (foreground color: #b9b9be, background color: #ffffff, font size: 13.5pt (18px), font weight: normal). Expected contrast ratio of 4.5:1</code></pre></li></ol>
+</article>
+<article>
+  <h3>document-title</h3>
+  <p><span class="badge">Grave</span> <span class="badge">Incidencia automática</span></p>
+  <p>La página no tiene un título descriptivo.</p>
+  <p>Dónde: https://demo.pinkbridge.test/ (tablet)</p>
+  <p>WCAG 2.4.2</p>
+  <p><strong>Recomendación:</strong> Añade un elemento title único y descriptivo en el head.</p>
+  <p>Estado de revisión: pendiente</p>
+  <p>Elementos afectados: 1</p>
+  <ol><li><p>Selector: <code>html</code></p><pre><code>&lt;html&gt;</code></pre><pre lang="en"><code>Fix any of the following:
+  Document does not have a non-empty &lt;title&gt; element</code></pre></li></ol>
+</article>
+<article>
+  <h3>html-has-lang</h3>
+  <p><span class="badge">Grave</span> <span class="badge">Incidencia automática</span></p>
+  <p>El documento no declara su idioma, y los lectores de pantalla no saben qué voz usar.</p>
+  <p>Dónde: https://demo.pinkbridge.test/ (tablet)</p>
+  <p>WCAG 3.1.1</p>
+  <p><strong>Recomendación:</strong> Declara el idioma en el elemento html, por ejemplo lang=&quot;es&quot;.</p>
+  <p>Estado de revisión: pendiente</p>
+  <p>Elementos afectados: 1</p>
+  <ol><li><p>Selector: <code>html</code></p><pre><code>&lt;html&gt;</code></pre><pre lang="en"><code>Fix any of the following:
+  The &lt;html&gt; element does not have a lang attribute</code></pre></li></ol>
+</article>
+<article>
+  <h3>link-name</h3>
+  <p><span class="badge">Grave</span> <span class="badge">Incidencia automática</span></p>
+  <p>Un enlace no tiene texto accesible; su destino o función no se entiende fuera de contexto.</p>
+  <p>Dónde: https://demo.pinkbridge.test/ (tablet)</p>
+  <p>WCAG 2.4.4, 4.1.2</p>
+  <p><strong>Recomendación:</strong> Escribe texto que describa el destino del enlace o usa aria-label.</p>
+  <p>Estado de revisión: pendiente</p>
+  <p>Elementos afectados: 1</p>
+  <ol><li><p>Selector: <code>.ver-encargos</code></p><pre><code>&lt;a class=&quot;redondo ver-encargos&quot; href=&quot;#encargos&quot;&gt;</code></pre><pre lang="en"><code>Fix all of the following:
+  Element is in tab order and does not have accessible text
+
+Fix any of the following:
+  Element does not have text that is visible to screen readers
+  aria-label attribute does not exist or is empty
+  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty
+  Element has no title attribute</code></pre></li></ol>
+</article>
+<article>
+  <h3>heading-order</h3>
+  <p><span class="badge">Moderado</span> <span class="badge">Incidencia automática</span></p>
+  <p>Los encabezados saltan niveles y la estructura del documento no es coherente.</p>
+  <p>Dónde: https://demo.pinkbridge.test/ (tablet)</p>
+  <p>Sin criterio WCAG asociado (buena práctica)</p>
+  <p><strong>Recomendación:</strong> Usa niveles de encabezado consecutivos (h1, h2, h3…) según la jerarquía del contenido.</p>
+  <p>Estado de revisión: pendiente</p>
+  <p>Elementos afectados: 1</p>
+  <ol><li><p>Selector: <code>h4</code></p><pre><code>&lt;h4 class=&quot;titulo&quot;&gt;Encargos para el fin de semana&lt;/h4&gt;</code></pre><pre lang="en"><code>Fix any of the following:
+  Heading order invalid</code></pre></li></ol>
+</article>
+<article>
+  <h3>button-name</h3>
+  <p><span class="badge">Crítico</span> <span class="badge">Incidencia automática</span></p>
+  <p>Un botón no tiene nombre accesible: quien usa un lector de pantalla no sabe qué hace.</p>
+  <p>Dónde: https://demo.pinkbridge.test/ (móvil)</p>
+  <p>WCAG 4.1.2</p>
+  <p><strong>Recomendación:</strong> Añade texto visible, aria-label o aria-labelledby que describa la acción del botón.</p>
+  <p>Estado de revisión: pendiente</p>
+  <p>Elementos afectados: 1</p>
+  <ol><li><p>Selector: <code>button</code></p><pre><code>&lt;button class=&quot;redondo buscar&quot; type=&quot;button&quot;&gt;</code></pre><pre lang="en"><code>Fix any of the following:
+  Element does not have inner text that is visible to screen readers
+  aria-label attribute does not exist or is empty
+  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty
+  Element has no title attribute
+  Element does not have an implicit (wrapped) &lt;label&gt;
+  Element does not have an explicit &lt;label&gt;
+  El</code></pre></li></ol>
+</article>
+<article>
+  <h3>image-alt</h3>
+  <p><span class="badge">Crítico</span> <span class="badge">Incidencia automática</span></p>
+  <p>Una imagen no tiene texto alternativo, así que un lector de pantalla no puede describirla.</p>
+  <p>Dónde: https://demo.pinkbridge.test/ (móvil)</p>
+  <p>WCAG 1.1.1</p>
+  <p><strong>Recomendación:</strong> Añade un atributo alt descriptivo. Si la imagen es decorativa, usa alt=&quot;&quot; o aria-hidden=&quot;true&quot;.</p>
+  <p>Estado de revisión: pendiente</p>
+  <p>Elementos afectados: 1</p>
+  <ol><li><p>Selector: <code>img[src$=&quot;pan.svg&quot;]</code></p><pre><code>&lt;img src=&quot;/pan.svg&quot;&gt;</code></pre><pre lang="en"><code>Fix any of the following:
+  Element does not have an alt attribute
+  aria-label attribute does not exist or is empty
+  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty
+  Element has no title attribute
+  Element&#39;s default semantics were not overridden with role=&quot;none&quot; or role=&quot;presentation&quot;</code></pre></li></ol>
+</article>
+<article>
+  <h3>color-contrast</h3>
+  <p><span class="badge">Grave</span> <span class="badge">Incidencia automática</span></p>
+  <p>El contraste entre el texto y el fondo es insuficiente para leerlo con comodidad.</p>
+  <p>Dónde: https://demo.pinkbridge.test/ (móvil)</p>
+  <p>WCAG 1.4.3</p>
+  <p><strong>Recomendación:</strong> Aumenta el contraste hasta al menos 4,5:1 en texto normal o 3:1 en texto grande.</p>
+  <p>Estado de revisión: pendiente</p>
+  <p>Elementos afectados: 1</p>
+  <ol><li><p>Selector: <code>.horario</code></p><pre><code>&lt;p class=&quot;horario&quot;&gt;Abierto de 7:00 a 14:30&lt;/p&gt;</code></pre><pre lang="en"><code>Fix any of the following:
+  Element has insufficient color contrast of 1.95 (foreground color: #b9b9be, background color: #ffffff, font size: 13.5pt (18px), font weight: normal). Expected contrast ratio of 4.5:1</code></pre></li></ol>
+</article>
+<article>
+  <h3>document-title</h3>
+  <p><span class="badge">Grave</span> <span class="badge">Incidencia automática</span></p>
+  <p>La página no tiene un título descriptivo.</p>
+  <p>Dónde: https://demo.pinkbridge.test/ (móvil)</p>
+  <p>WCAG 2.4.2</p>
+  <p><strong>Recomendación:</strong> Añade un elemento title único y descriptivo en el head.</p>
+  <p>Estado de revisión: pendiente</p>
+  <p>Elementos afectados: 1</p>
+  <ol><li><p>Selector: <code>html</code></p><pre><code>&lt;html&gt;</code></pre><pre lang="en"><code>Fix any of the following:
+  Document does not have a non-empty &lt;title&gt; element</code></pre></li></ol>
+</article>
+<article>
+  <h3>html-has-lang</h3>
+  <p><span class="badge">Grave</span> <span class="badge">Incidencia automática</span></p>
+  <p>El documento no declara su idioma, y los lectores de pantalla no saben qué voz usar.</p>
+  <p>Dónde: https://demo.pinkbridge.test/ (móvil)</p>
+  <p>WCAG 3.1.1</p>
+  <p><strong>Recomendación:</strong> Declara el idioma en el elemento html, por ejemplo lang=&quot;es&quot;.</p>
+  <p>Estado de revisión: pendiente</p>
+  <p>Elementos afectados: 1</p>
+  <ol><li><p>Selector: <code>html</code></p><pre><code>&lt;html&gt;</code></pre><pre lang="en"><code>Fix any of the following:
+  The &lt;html&gt; element does not have a lang attribute</code></pre></li></ol>
+</article>
+<article>
+  <h3>link-name</h3>
+  <p><span class="badge">Grave</span> <span class="badge">Incidencia automática</span></p>
+  <p>Un enlace no tiene texto accesible; su destino o función no se entiende fuera de contexto.</p>
+  <p>Dónde: https://demo.pinkbridge.test/ (móvil)</p>
+  <p>WCAG 2.4.4, 4.1.2</p>
+  <p><strong>Recomendación:</strong> Escribe texto que describa el destino del enlace o usa aria-label.</p>
+  <p>Estado de revisión: pendiente</p>
+  <p>Elementos afectados: 1</p>
+  <ol><li><p>Selector: <code>.ver-encargos</code></p><pre><code>&lt;a class=&quot;redondo ver-encargos&quot; href=&quot;#encargos&quot;&gt;</code></pre><pre lang="en"><code>Fix all of the following:
+  Element is in tab order and does not have accessible text
+
+Fix any of the following:
+  Element does not have text that is visible to screen readers
+  aria-label attribute does not exist or is empty
+  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty
+  Element has no title attribute</code></pre></li></ol>
+</article>
+<article>
+  <h3>heading-order</h3>
+  <p><span class="badge">Moderado</span> <span class="badge">Incidencia automática</span></p>
+  <p>Los encabezados saltan niveles y la estructura del documento no es coherente.</p>
+  <p>Dónde: https://demo.pinkbridge.test/ (móvil)</p>
+  <p>Sin criterio WCAG asociado (buena práctica)</p>
+  <p><strong>Recomendación:</strong> Usa niveles de encabezado consecutivos (h1, h2, h3…) según la jerarquía del contenido.</p>
+  <p>Estado de revisión: pendiente</p>
+  <p>Elementos afectados: 1</p>
+  <ol><li><p>Selector: <code>h4</code></p><pre><code>&lt;h4 class=&quot;titulo&quot;&gt;Encargos para el fin de semana&lt;/h4&gt;</code></pre><pre lang="en"><code>Fix any of the following:
+  Heading order invalid</code></pre></li></ol>
+</article>
+
+  <h2>Comprobaciones para revisión manual</h2>
+  <p>No hay comprobaciones pendientes de revisión manual.</p>
+
+  <h2>Limitaciones de la prueba</h2>
+  <ul><li>Las pruebas automáticas no sustituyen la navegación manual con teclado.</li><li>No sustituyen las pruebas con lectores de pantalla ni con otros productos de apoyo.</li><li>No evalúan el zoom al 200 % ni el reflow del contenido; solo detectan algunos problemas relacionados.</li><li>Solo evalúan la página en el momento de la carga: no cubren flujos interactivos ni contenido que aparece después.</li><li>No sustituyen las pruebas con personas usuarias reales ni con distintos navegadores y dispositivos.</li><li>Los estados de revisión son decisiones humanas y no se verifican automáticamente.</li><li>Este informe no certifica la conformidad con WCAG 2.2.</li></ul>
+</main>
+</body>
+</html>

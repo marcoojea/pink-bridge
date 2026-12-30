@@ -27,11 +27,11 @@ const store = new SqliteAnalysisStore(openDatabase(databasePath));
 // La demostración solo se habilita explícitamente en desarrollo o pruebas manuales.
 const demoRequested = process.env.PINK_BRIDGE_ENABLE_DEMO === "1";
 const demoFixturePath = fileURLToPath(
-  new URL("../../../tests/fixtures/demo/index.html", import.meta.url),
+  new URL("../../../tests/fixtures/horno/index.html", import.meta.url),
 );
 const demoAvailable = demoRequested && existsSync(demoFixturePath);
 
-const demoSiteRoot = fileURLToPath(new URL("../../../tests/fixtures/site", import.meta.url));
+const demoSiteRoot = fileURLToPath(new URL("../../../tests/fixtures/horno", import.meta.url));
 
 // Token opcional para toda la API (salvo /api/health). Si se define, debe tener al menos 16 caracteres.
 const apiToken = process.env.PINK_BRIDGE_TOKEN;

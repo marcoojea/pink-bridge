@@ -1,0 +1,32 @@
+{
+  "id": "217e6a8b-25a5-459c-ab43-c28235f2601b",
+  "url": "https://demo.pinkbridge.test/",
+  "normalizedUrl": "https://demo.pinkbridge.test/",
+  "source": "demo",
+  "mode": "site",
+  "maxPages": 1,
+  "createdAt": "2026-12-30T12:49:21.956Z",
+  "startedAt": "2026-12-30T12:49:21.956Z",
+  "finishedAt": "2026-12-30T12:49:23.229Z",
+  "durationMs": 1273,
+  "status": "completed",
+  "stage": "completed",
+  "axeVersion": "4.14.1",
+  "summary": {
+    "automaticRules": 7,
+    "automaticFindings": 21,
+    "affectedNodes": 21,
+    "needsReview": 0,
+    "passedRules": 76,
+    "byImpact": {
+      "critical": 6,
+      "serious": 12,
+      "moderate": 3,
+      "minor": 0,
+      "unknown": 0
+    },
+    "pagesAnalyzed": 1
+  },
+  "errorCode": null,
+  "errorMessage": null
+}

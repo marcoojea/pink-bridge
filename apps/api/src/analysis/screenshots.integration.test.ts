@@ -92,6 +92,12 @@ describe("capturas de una revisión", () => {
     expect(box("#profundo")).toBeUndefined();
   });
 
+  it("no señala un sitio concreto si el problema es de toda la página", () => {
+    const language = findings.find((finding) => finding.ruleId === "html-has-lang");
+    expect(language?.nodes).toHaveLength(1);
+    expect(language?.nodes[0]?.box).toBeUndefined();
+  });
+
   it("tapa lo escrito en los campos y deja ver los vacíos", async () => {
     const response = await bridge.app.inject(`/api/analyses/${id}/screenshots/0`);
     expect(response.statusCode).toBe(200);

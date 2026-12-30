@@ -1,0 +1,195 @@
+{
+  "baselineAnalysisId": "217e6a8b-25a5-459c-ab43-c28235f2601b",
+  "targetAnalysisId": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006",
+  "normalizedUrl": "https://demo.pinkbridge.test/",
+  "newFindings": [],
+  "resolvedFindings": [
+    {
+      "ruleId": "document-title",
+      "impact": "serious",
+      "matchType": null,
+      "baselineFindingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:document-title:p0:desktop",
+      "targetFindingId": null,
+      "affectedNodeCount": 1
+    },
+    {
+      "ruleId": "document-title",
+      "impact": "serious",
+      "matchType": null,
+      "baselineFindingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:document-title:p1:tablet",
+      "targetFindingId": null,
+      "affectedNodeCount": 1
+    },
+    {
+      "ruleId": "document-title",
+      "impact": "serious",
+      "matchType": null,
+      "baselineFindingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:document-title:p2:mobile",
+      "targetFindingId": null,
+      "affectedNodeCount": 1
+    },
+    {
+      "ruleId": "html-has-lang",
+      "impact": "serious",
+      "matchType": null,
+      "baselineFindingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:html-has-lang:p0:desktop",
+      "targetFindingId": null,
+      "affectedNodeCount": 1
+    },
+    {
+      "ruleId": "html-has-lang",
+      "impact": "serious",
+      "matchType": null,
+      "baselineFindingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:html-has-lang:p1:tablet",
+      "targetFindingId": null,
+      "affectedNodeCount": 1
+    },
+    {
+      "ruleId": "html-has-lang",
+      "impact": "serious",
+      "matchType": null,
+      "baselineFindingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:html-has-lang:p2:mobile",
+      "targetFindingId": null,
+      "affectedNodeCount": 1
+    }
+  ],
+  "persistentFindings": [
+    {
+      "ruleId": "button-name",
+      "impact": "critical",
+      "matchType": "exact",
+      "baselineFindingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:button-name:p0:desktop",
+      "targetFindingId": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006:automatic:button-name:p0:desktop",
+      "affectedNodeCount": 1
+    },
+    {
+      "ruleId": "button-name",
+      "impact": "critical",
+      "matchType": "exact",
+      "baselineFindingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:button-name:p1:tablet",
+      "targetFindingId": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006:automatic:button-name:p1:tablet",
+      "affectedNodeCount": 1
+    },
+    {
+      "ruleId": "button-name",
+      "impact": "critical",
+      "matchType": "exact",
+      "baselineFindingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:button-name:p2:mobile",
+      "targetFindingId": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006:automatic:button-name:p2:mobile",
+      "affectedNodeCount": 1
+    },
+    {
+      "ruleId": "image-alt",
+      "impact": "critical",
+      "matchType": "exact",
+      "baselineFindingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:image-alt:p0:desktop",
+      "targetFindingId": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006:automatic:image-alt:p0:desktop",
+      "affectedNodeCount": 1
+    },
+    {
+      "ruleId": "image-alt",
+      "impact": "critical",
+      "matchType": "exact",
+      "baselineFindingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:image-alt:p1:tablet",
+      "targetFindingId": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006:automatic:image-alt:p1:tablet",
+      "affectedNodeCount": 1
+    },
+    {
+      "ruleId": "image-alt",
+      "impact": "critical",
+      "matchType": "exact",
+      "baselineFindingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:image-alt:p2:mobile",
+      "targetFindingId": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006:automatic:image-alt:p2:mobile",
+      "affectedNodeCount": 1
+    },
+    {
+      "ruleId": "color-contrast",
+      "impact": "serious",
+      "matchType": "exact",
+      "baselineFindingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:color-contrast:p0:desktop",
+      "targetFindingId": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006:automatic:color-contrast:p0:desktop",
+      "affectedNodeCount": 1
+    },
+    {
+      "ruleId": "color-contrast",
+      "impact": "serious",
+      "matchType": "exact",
+      "baselineFindingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:color-contrast:p1:tablet",
+      "targetFindingId": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006:automatic:color-contrast:p1:tablet",
+      "affectedNodeCount": 1
+    },
+    {
+      "ruleId": "color-contrast",
+      "impact": "serious",
+      "matchType": "exact",
+      "baselineFindingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:color-contrast:p2:mobile",
+      "targetFindingId": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006:automatic:color-contrast:p2:mobile",
+      "affectedNodeCount": 1
+    },
+    {
+      "ruleId": "link-name",
+      "impact": "serious",
+      "matchType": "exact",
+      "baselineFindingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:link-name:p0:desktop",
+      "targetFindingId": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006:automatic:link-name:p0:desktop",
+      "affectedNodeCount": 1
+    },
+    {
+      "ruleId": "link-name",
+      "impact": "serious",
+      "matchType": "exact",
+      "baselineFindingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:link-name:p1:tablet",
+      "targetFindingId": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006:automatic:link-name:p1:tablet",
+      "affectedNodeCount": 1
+    },
+    {
+      "ruleId": "link-name",
+      "impact": "serious",
+      "matchType": "exact",
+      "baselineFindingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:link-name:p2:mobile",
+      "targetFindingId": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006:automatic:link-name:p2:mobile",
+      "affectedNodeCount": 1
+    },
+    {
+      "ruleId": "heading-order",
+      "impact": "moderate",
+      "matchType": "exact",
+      "baselineFindingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:heading-order:p0:desktop",
+      "targetFindingId": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006:automatic:heading-order:p0:desktop",
+      "affectedNodeCount": 1
+    },
+    {
+      "ruleId": "heading-order",
+      "impact": "moderate",
+      "matchType": "exact",
+      "baselineFindingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:heading-order:p1:tablet",
+      "targetFindingId": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006:automatic:heading-order:p1:tablet",
+      "affectedNodeCount": 1
+    },
+    {
+      "ruleId": "heading-order",
+      "impact": "moderate",
+      "matchType": "exact",
+      "baselineFindingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:heading-order:p2:mobile",
+      "targetFindingId": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006:automatic:heading-order:p2:mobile",
+      "affectedNodeCount": 1
+    }
+  ],
+  "summaryDelta": {
+    "automaticFindings": -6,
+    "affectedNodes": -6,
+    "byImpact": {
+      "critical": 0,
+      "serious": -6,
+      "moderate": 0,
+      "minor": 0,
+      "unknown": 0
+    }
+  },
+  "limitations": [
+    "Solo se comparan las incidencias automáticas; las comprobaciones de revisión manual no entran en la comparación.",
+    "Una incidencia 'resuelta' ha desaparecido en el segundo análisis. No equivale a una corrección verificada: puede deberse a cambios en el DOM, en el contenido o en la versión de axe-core.",
+    "Las coincidencias exactas requieren el mismo selector y el mismo fragmento HTML saneado. Las aproximadas solo coinciden en la regla y el fragmento, y pueden no corresponder al mismo elemento.",
+    "Cada análisis evalúa la página en el momento de la carga; no recoge estados tras interacción del usuario."
+  ]
+}

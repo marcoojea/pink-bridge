@@ -35,3 +35,17 @@ El fixture incluye un párrafo de recordatorio. Estas comprobaciones no pueden a
 - El motor debe detectar las 5 incidencias automáticas. Si una desaparece, es una regresión del motor o de axe, y debe investigarse antes de aceptarla.
 - Las incidencias de la tabla "No detectados" nunca se presentan como superadas. La aplicación las mostrará como revisión manual, no como aprobadas.
 - Los IDs `DEMO-###` son estables y se usan en tests y en esta documentación.
+
+# Página de ejemplo: Horno Aurora
+
+Fixture: `tests/fixtures/horno/`. Es la página que abre «Ver un ejemplo» y la que se usa en la demo publicada. El negocio es inventado, los dibujos son propios y la tipografía es Inter (licencia OFL, `inter-LICENSE.txt`).
+
+| ID        | Defecto intencionado                       | Regla axe        | Impacto  |
+| --------- | ------------------------------------------ | ---------------- | -------- |
+| HORNO-001 | Botón de buscar sin nombre                 | `button-name`    | critical |
+| HORNO-002 | Imagen principal sin texto alternativo     | `image-alt`      | critical |
+| HORNO-003 | Horario en gris claro sobre blanco         | `color-contrast` | serious  |
+| HORNO-004 | Enlace con solo una flecha                 | `link-name`      | serious  |
+| HORNO-005 | De un título `h1` se pasa a un título `h4` | `heading-order`  | moderate |
+
+`npm run docs:demo-snapshot` la revisa dos veces: primero una copia a la que se le quitan el idioma y el título de la página, y después la original. Así la comparación de la demo enseña dos problemas resueltos de verdad.

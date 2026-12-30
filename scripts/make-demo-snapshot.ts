@@ -1,12 +1,14 @@
-// Genera apps/web/public/demo/ a partir de dos auditorías reales del sitio de ejemplo del repositorio.
+// Genera apps/web/public/demo/ a partir de dos auditorías reales de la página de ejemplo (tests/fixtures/horno).
 // Usa el mismo código que la API y el CLI: no hay datos escritos a mano. Requiere Chromium de Playwright.
 // Uso: npm run docs:demo-snapshot
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import {
   analysisSchema,
   LANGUAGES,
   listAnalysesResponseSchema,
+  listScreenshotsResponseSchema,
   type Analysis,
 } from "@pink-bridge/shared";
 import { compareAnalyses } from "../apps/api/src/analysis/compare.js";
@@ -15,13 +17,14 @@ import { buildAgentPrompts } from "../apps/api/src/reports/agentPrompts.js";
 import { buildReport, renderReportHtml, renderReportJson } from "../apps/api/src/reports/report.js";
 
 const OUT = resolve("apps/web/public/demo");
+const EXAMPLE = resolve("tests/fixtures/horno");
 // La interfaz pide las incidencias en una sola página de 500: el snapshot debe caber en ella.
 const FINDINGS_PAGE = 500;
 
 const options = {
   url: "",
   demoSite: true,
-  maxPages: 5,
+  maxPages: 1,
   pauseMs: 0,
   failOnNew: false,
   minImpact: "serious" as const,
@@ -29,9 +32,9 @@ const options = {
   language: "es" as const,
 };
 
-function write(path: string, content: string): void {
+function write(path: string, content: string | Buffer): void {
   mkdirSync(join(path, ".."), { recursive: true });
-  writeFileSync(path, content, "utf8");
+  writeFileSync(path, content);
 }
 
 function writeJson(path: string, value: unknown): void {
@@ -52,6 +55,21 @@ function writeAnalysis(run: AuditRun, now: string): void {
     offset: 0,
   });
   writeJson(join(folder, "reviews.json"), { items: [] });
+  writeJson(
+    join(folder, "screenshots.json"),
+    listScreenshotsResponseSchema.parse({
+      items: run.screenshots.map(({ index, pageUrl, viewport, width, height }) => ({
+        index,
+        pageUrl,
+        viewport,
+        width,
+        height,
+      })),
+    }),
+  );
+  for (const { index, data } of run.screenshots) {
+    write(join(folder, "screenshots", `${String(index)}.jpg`), data);
+  }
 
   for (const language of LANGUAGES) {
     const suffix = language === "es" ? "" : `.${language}`;
@@ -65,13 +83,31 @@ function writeAnalysis(run: AuditRun, now: string): void {
   }
 }
 
+/** Copia de la página de ejemplo con dos problemas más: la «versión anterior» de la comparación. */
+function previousVersion(): string {
+  const folder = mkdtempSync(join(tmpdir(), "horno-anterior-"));
+  cpSync(EXAMPLE, folder, { recursive: true });
+  const page = join(folder, "index.html");
+  const html = readFileSync(page, "utf8");
+  const older = html
+    .replace('<html lang="es">', "<html>")
+    .replace("<title>Horno Aurora, pan de masa madre</title>", "<title></title>");
+  if (!older.includes("<html>") || !older.includes("<title></title>")) {
+    throw new Error("La página de ejemplo ha cambiado: revisa previousVersion().");
+  }
+  writeFileSync(page, older);
+  return folder;
+}
+
 async function main(): Promise<void> {
   rmSync(OUT, { recursive: true, force: true });
   const now = new Date().toISOString();
 
-  // Dos ejecuciones seguidas del mismo sitio: la comparación muestra un estado real, sin cambios.
-  const first = await runAudit(options);
-  const second = await runAudit(options);
+  // La página antes y después de arreglar dos problemas: la comparación enseña un avance real.
+  const before = previousVersion();
+  const first = await runAudit(options, { capture: true, demoSiteRoot: before });
+  rmSync(before, { recursive: true, force: true });
+  const second = await runAudit(options, { capture: true, demoSiteRoot: EXAMPLE });
   // El historial va del más reciente al más antiguo, como en la API.
   const ordered = [second, first];
 

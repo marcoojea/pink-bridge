@@ -128,6 +128,7 @@ const DEMO_MIME: Readonly<Record<string, string>> = {
   ".jpeg": "image/jpeg",
   ".svg": "image/svg+xml",
   ".webp": "image/webp",
+  ".woff2": "font/woff2",
 };
 
 const HTML_CONTENT_TYPE = /text\/html|application\/xhtml\+xml/i;

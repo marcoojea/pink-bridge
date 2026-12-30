@@ -78,6 +78,8 @@ function measureScript(paths: readonly (readonly string[] | null)[]): string {
         if (!element) return null;
         scope = element.shadowRoot;
       }
+      // Un problema de toda la página (idioma, título) no está en ningún sitio concreto.
+      if (element === document.documentElement || element === document.body) return null;
       const rect = element.getBoundingClientRect();
       return [rect.left + window.scrollX, rect.top + window.scrollY, rect.width, rect.height];
     } catch {
