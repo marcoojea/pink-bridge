@@ -207,7 +207,7 @@ export function HomeView() {
         </fieldset>
 
         <div className="actions">
-          <button type="submit" disabled={submitting || DEMO}>
+          <button type="submit" aria-disabled={submitting} disabled={DEMO}>
             {submitting ? t.home.submitting : site ? t.home.submitSite : t.home.submitPage}
           </button>
         </div>
@@ -227,7 +227,8 @@ export function HomeView() {
             type="button"
             className="secondary"
             onClick={onDemo}
-            disabled={submitting || DEMO}
+            aria-disabled={submitting}
+            disabled={DEMO}
           >
             {t.home.examplePage}
           </button>
@@ -235,7 +236,8 @@ export function HomeView() {
             type="button"
             className="secondary"
             onClick={onDemoSite}
-            disabled={submitting || DEMO}
+            aria-disabled={submitting}
+            disabled={DEMO}
           >
             {t.home.exampleSite}
           </button>

@@ -59,7 +59,7 @@ export function ReviewEditor({
       className="review-editor stack"
       aria-labelledby={`${statusId}-title`}
     >
-      <h4 id={`${statusId}-title`}>{t.review.title}</h4>
+      <h5 id={`${statusId}-title`}>{t.review.title}</h5>
       <p className="hint">{t.review.hint}</p>
       <div className="field">
         <label htmlFor={statusId}>{t.review.status}</label>
@@ -93,7 +93,7 @@ export function ReviewEditor({
       </div>
       {status === "fixed" && <p className="notice">{t.review.fixedNotice}</p>}
       <div className="actions">
-        <button type="submit" disabled={saving || DEMO}>
+        <button type="submit" aria-disabled={saving} disabled={DEMO}>
           {saving ? t.review.saving : t.review.save}
         </button>
         {review && (

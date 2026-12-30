@@ -143,7 +143,7 @@ function findingSection(finding: ReportFinding, language: Language): string {
         `<li><p>Selector: <code>${escapeHtml(node.selector)}</code></p>${node.evidence
           .map(
             (item) =>
-              `<pre><code>${escapeHtml(item.content)}</code></pre>${item.redacted ? `<p>${texts.redacted}</p>` : ""}`,
+              `<pre${item.type === "failure_summary" ? ' lang="en"' : ""}><code>${escapeHtml(item.content)}</code></pre>${item.redacted ? `<p>${texts.redacted}</p>` : ""}`,
           )
           .join("")}</li>`,
     )
