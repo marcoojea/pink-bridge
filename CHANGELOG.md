@@ -1,12 +1,16 @@
 # Registro de cambios
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
-Pink Bridge aún no tiene versiones publicadas.
 
 ## Sin publicar
 
+## 0.1.0 - 2026-12-30
+
+Primera versión publicada.
+
 ### Añadido
 
+- README en inglés y en español, con un ejemplo de la GitHub Action para copiar, y guía para probar con VoiceOver.
 - Interfaz en español e inglés, con botón para cambiar. Al entrar sigue el idioma del navegador; `?lang=en` y `?lang=es` lo fijan en un enlace.
 - Informes HTML y JSON e instrucciones para asistentes en inglés, con `?lang=en` en la API, `--lang en` en el CLI y `language` en la GitHub Action (inglés por defecto).
 - GitHub Action (`action.yml`) para auditar una web desde cualquier repositorio, con resumen en la ejecución e informe.

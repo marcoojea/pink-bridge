@@ -1,12 +1,9 @@
 name: Auditoría de accesibilidad (ejemplo para tu proyecto)
 
-# Plantilla. Se lanza a mano (workflow_dispatch) para que no bloquee tus pull requests
-# hasta que la hayas adaptado. Para activarla en cada pull request:
-#   1. Genera la línea base de tu web en una rama estable:
-#        npm run cli -- audit https://tu-web.example --write-baseline .github/a11y/baseline.json
-#   2. Versiona .github/a11y/baseline.json.
-#   3. Sustituye workflow_dispatch por:  pull_request:
-#   4. Cambia el input por la URL de preproducción de tu web (o fija TARGET_URL en env).
+# Plantilla. Se lanza a mano para que no bloquee tus pull requests hasta que la hayas adaptado.
+#   1. Lánzala con «Crear la línea base» marcado y descarga el artefacto.
+#   2. Sube su baseline.json a tu repositorio como .github/a11y/baseline.json.
+#   3. Para que revise cada pull request, añade «pull_request:» en «on» y fija la dirección.
 
 on:
   workflow_dispatch:
@@ -15,6 +12,10 @@ on:
         description: "Página a auditar (https://…)"
         required: true
         type: string
+      crear-linea-base:
+        description: "Crear la línea base en vez de comparar con ella"
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -26,40 +27,19 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v7
+      - name: Auditar
+        uses: marcoojea/pink-bridge@v0.1.0
         with:
-          node-version-file: .nvmrc
-          cache: npm
-
-      - run: npm ci
-
-      # El CLI importa @pink-bridge/shared desde dist/: hay que compilarlo antes en un runner limpio.
-      - run: npm run build:shared
-
-      - name: Instalar Chromium para Playwright
-        run: npx playwright install --with-deps chromium
-
-      - name: Habilitar sandbox de Chromium en el runner
-        run: |
-          if sysctl -n kernel.apparmor_restrict_unprivileged_userns >/dev/null 2>&1; then
-            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
-          fi
-
-      # La URL entra por variable de entorno, no interpolada en el script: evita inyección.
-      - name: Auditar frente a la línea base
-        env:
-          TARGET_URL: ${{ inputs.url }}
-        run: |
-          npm run cli -- audit "$TARGET_URL" \
-            --baseline .github/a11y/baseline.json \
-            --fail-on-new --min-impact serious \
-            --report a11y-report
+          url: ${{ inputs.url }}
+          language: es
+          baseline: ${{ !inputs.crear-linea-base && '.github/a11y/baseline.json' || '' }}
+          write-baseline: ${{ inputs.crear-linea-base && 'pink-bridge-report/baseline.json' || '' }}
 
       - name: Subir informe
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: a11y-report
-          path: a11y-report/
+          name: informe-accesibilidad
+          path: pink-bridge-report/
           if-no-files-found: ignore
           retention-days: 14
