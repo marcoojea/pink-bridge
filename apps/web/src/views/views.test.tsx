@@ -1,6 +1,7 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App.js";
+import { setToken } from "../api/token.js";
 import { localUrlError } from "./HomeView.js";
 import { ANALYSIS_ID, makeAnalysis, makeFinding, stubFetch } from "../test/fixtures.js";
 
@@ -379,6 +380,188 @@ describe("Análisis", () => {
     openResults();
     expect((await screen.findByRole("alert")).textContent).toBe("Fallo interno.");
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Resultados de la revisión");
+  });
+
+  /** Dos problemas y tres tamaños: la imagen falla en escritorio y móvil; el botón, solo en móvil. */
+  function stubSizes() {
+    const [node] = makeFinding().nodes;
+    const nodes = node ? [{ ...node, box: { x: 20, y: 80, width: 200, height: 60 } }] : [];
+    return stubResults(
+      [
+        makeFinding({ id: "escritorio", viewport: "desktop", nodes }),
+        makeFinding({ id: "movil", viewport: "mobile", nodes }),
+        makeFinding({ id: "boton", ruleId: "button-name", viewport: "mobile", nodes }),
+      ],
+      {
+        status: 200,
+        body: {
+          items: [
+            CAPTURE,
+            { ...CAPTURE, index: 1, viewport: "tablet", width: 768 },
+            { ...CAPTURE, index: 2, viewport: "mobile", width: 390 },
+          ],
+        },
+      },
+    );
+  }
+
+  it("cambia de captura al elegir otro tamaño o un problema que solo está en otra", async () => {
+    stubSizes();
+    openResults();
+
+    const select = await screen.findByLabelText<HTMLSelectElement>("Página y tamaño");
+    expect(screen.getByRole("img", { name: /^Captura de .* en escritorio$/i })).toBeTruthy();
+
+    // En la tablet no hay nada que señalar.
+    fireEvent.change(select, { target: { value: "1" } });
+    expect(screen.getByRole("img", { name: /^Captura de .* en tablet$/i })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^\d+: / })).toBeNull();
+
+    const button = screen.getByRole("button", { name: /Un botón no dice para qué sirve/ });
+    fireEvent.click(button);
+    expect(select.value).toBe("2");
+    expect(detailOf(button).getByText(/Solo en móvil\.$/)).toBeTruthy();
+
+    const image = screen.getByRole("button", { name: /^(?!\d+: ).*Una imagen no tiene/ });
+    fireEvent.click(image);
+    expect(detailOf(image).getByText(/Escritorio.*Móvil|Móvil.*Escritorio/)).toBeTruthy();
+  });
+
+  it("avisa si la imagen de la captura no carga y la lista sigue funcionando", async () => {
+    stubSizes();
+    openResults();
+
+    fireEvent.error(await screen.findByRole("img", { name: /^Captura de/ }));
+    expect(screen.getByRole("alert").textContent).toBe("No se ha podido cargar la captura.");
+    expect(screen.getByRole("button", { name: /Un botón no dice para qué sirve/ })).toBeTruthy();
+  });
+
+  describe("con contraseña", () => {
+    const createObjectURL = vi.fn(() => "blob:captura");
+    const revokeObjectURL = vi.fn();
+
+    beforeEach(() => {
+      setToken("prueba");
+      // jsdom no trae estas dos funciones.
+      Object.assign(URL, { createObjectURL, revokeObjectURL });
+    });
+
+    afterEach(() => {
+      setToken("");
+      Reflect.deleteProperty(URL, "createObjectURL");
+      Reflect.deleteProperty(URL, "revokeObjectURL");
+    });
+
+    it("pide la captura con su cabecera y libera la memoria al salir", async () => {
+      const api = stubSizes().getMockImplementation();
+      const mock = vi.fn((input: RequestInfo | URL, init?: RequestInit) =>
+        typeof input === "string" && input.includes("/screenshots/")
+          ? Promise.resolve(new Response("imagen"))
+          : (api?.(input, init) ?? Promise.reject(new Error("sin simulador"))),
+      );
+      vi.stubGlobal("fetch", mock);
+      openResults();
+
+      const image = await screen.findByRole("img", { name: /^Captura de/ });
+      expect(image.getAttribute("src")).toBe("blob:captura");
+      const request = mock.mock.calls.find(
+        ([url]) => typeof url === "string" && url.includes("/screenshots/0"),
+      );
+      expect(new Headers(request?.[1]?.headers).get("authorization")).toBe("Bearer prueba");
+
+      cleanup();
+      expect(revokeObjectURL).toHaveBeenCalledWith("blob:captura");
+    });
+
+    it("avisa si la API no entrega la captura", async () => {
+      stubSizes();
+      openResults();
+      expect(await screen.findByText("No se ha podido cargar la captura.")).toBeTruthy();
+    });
+  });
+
+  it("al borrar las capturas desaparece la imagen y queda la confirmación", async () => {
+    const api = stubSizes().getMockImplementation();
+    vi.stubGlobal("fetch", (input: RequestInfo | URL, init?: RequestInit) =>
+      init?.method === "DELETE"
+        ? Promise.resolve(new Response(null, { status: 204 }))
+        : api?.(input, init),
+    );
+    openResults();
+
+    await screen.findByRole("img", { name: /^Captura de/ });
+    fireEvent.click(screen.getByText("Más opciones"));
+    fireEvent.click(screen.getByRole("button", { name: "Borrar las capturas" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sí, borrar las capturas" }));
+
+    expect(await screen.findByText("Las capturas están borradas.")).toBeTruthy();
+    expect(screen.queryByRole("img", { name: /^Captura de/ })).toBeNull();
+    expect(screen.getByText("Esta revisión no tiene capturas.")).toBeTruthy();
+  });
+
+  it("separa más los números que coinciden cuando la captura se ve pequeña", async () => {
+    let resize: (width: number) => void = () => undefined;
+    const disconnect = vi.fn();
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(callback: (entries: { contentRect: { width: number } }[]) => void) {
+          resize = (width) => {
+            callback([{ contentRect: { width } }]);
+          };
+        }
+        observe = vi.fn();
+        disconnect = disconnect;
+      },
+    );
+    stubSizes();
+    openResults();
+    fireEvent.change(await screen.findByLabelText("Página y tamaño"), { target: { value: "2" } });
+
+    const places = () =>
+      screen
+        .getAllByRole("button", { name: /^\d+: / })
+        .map(({ style }) => `${style.left} ${style.top}`);
+    const wide = places();
+    expect(new Set(wide).size).toBe(2);
+    act(() => {
+      resize(160);
+    });
+    expect(new Set(places()).size).toBe(2);
+    expect(places()).not.toEqual(wide);
+
+    cleanup();
+    expect(disconnect).toHaveBeenCalled();
+  });
+
+  it("dice que afecta a toda la página y conserva el seguimiento guardado", async () => {
+    const [node] = makeFinding().nodes;
+    const finding = makeFinding({ nodes: node ? [{ ...node, selector: "html" }] : [] });
+    const api = stubResults([finding], {
+      status: 200,
+      body: { items: [CAPTURE] },
+    }).getMockImplementation();
+    const review = { status: "reviewed", note: null, updatedAt: "2026-11-12T10:05:00.000Z" };
+    vi.stubGlobal("fetch", (input: RequestInfo | URL, init?: RequestInit) =>
+      init?.method === "PATCH"
+        ? Promise.resolve(Response.json({ findingId: finding.id, ...review }))
+        : api?.(input, init),
+    );
+    openResults();
+
+    const button = await screen.findByRole("button", { name: /Una imagen no tiene descripción/ });
+    expect(detailOf(button).getByText("Afecta a toda la página.")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("¿En qué punto estás?"), {
+      target: { value: "reviewed" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Guardar mi seguimiento" }));
+    expect(await screen.findByText("Tu seguimiento está guardado.")).toBeTruthy();
+
+    // Cerrar y volver a abrir desmonta el formulario: el estado sale de lo guardado.
+    fireEvent.click(button);
+    expect(screen.queryByLabelText("¿En qué punto estás?")).toBeNull();
+    fireEvent.click(button);
+    expect(screen.getByLabelText<HTMLSelectElement>("¿En qué punto estás?").value).toBe("reviewed");
   });
 });
 
