@@ -6,6 +6,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ### Añadido
 
+- Página de ejemplo nueva, una panadería inventada con cinco problemas, y demo con capturas.
 - Cada revisión guarda una captura de cada página y la posición de cada problema. Lo escrito en los formularios sale tapado, y las capturas se pueden desactivar o borrar. El CLI y la GitHub Action no hacen capturas.
 
 ## 0.1.0 - 2026-12-30

@@ -1,0 +1,25 @@
+{
+  "items": [
+    {
+      "index": 0,
+      "pageUrl": "https://demo.pinkbridge.test/",
+      "viewport": "desktop",
+      "width": 1280,
+      "height": 1269
+    },
+    {
+      "index": 1,
+      "pageUrl": "https://demo.pinkbridge.test/",
+      "viewport": "tablet",
+      "width": 768,
+      "height": 1203
+    },
+    {
+      "index": 2,
+      "pageUrl": "https://demo.pinkbridge.test/",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 1643
+    }
+  ]
+}
