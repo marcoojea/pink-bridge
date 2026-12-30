@@ -17,6 +17,9 @@ const apiErrors: Readonly<Record<string, string>> = {
   unauthorized: "You need an access token to use this server.",
   rate_limited: "You have asked for too many checks in a row. Wait a minute and try again.",
   queue_full: "There are too many checks waiting. Try again later.",
+  daily_limit: "You have reached today’s limit of checks. Come back tomorrow.",
+  service_full: "All of today’s free checks have been used. Come back tomorrow.",
+  too_many_pages: "This service can check 3 pages at most.",
   not_found: "We could not find it. It may no longer exist.",
   validation_error: "The request is not valid. Check the details and try again.",
   report_unavailable: "The report is only available for completed checks.",
@@ -140,11 +143,13 @@ export const en: Texts = {
     site: "Check other pages too",
     siteHint:
       "Follows the links on your site and looks at each page on mobile, tablet and desktop. Slower. It never submits forms.",
-    maxPages: "Maximum number of pages (1 to 10)",
+    maxPages: (max: number): string => `Maximum number of pages (1 to ${String(max)})`,
     submitting: "Checking…",
     submit: "Check",
     noScreenshots: "Do not save screenshots",
     screenshotsHint: "Screenshots are saved only on this computer.",
+    publicHint:
+      "Free, no sign-up. Only people with the link to your check can see it, and it deletes itself in less than a day.",
     example: "See an example",
     opening: "Opening…",
     useIt: "Use it with my website",
@@ -314,6 +319,7 @@ export const en: Texts = {
     pin: (n: number, title: string): string => `${String(n)}: ${title}`,
     followUp: "Record my follow-up",
     followUpHint: "It is saved for every place where this problem appears.",
+    publicHint: "This check will delete itself. Download the report if you want to keep it.",
     share: "Share report",
     includeCaptures: "Include the screenshots",
     capturesWarning:
@@ -352,6 +358,8 @@ export const en: Texts = {
   history: {
     title: "Checks",
     lead: "Every check you run is saved here. You can open one, repeat it or compare two.",
+    publicLead:
+      "The checks you have run from this browser. They delete themselves in less than a day, sometimes sooner: download the report if you want to keep it.",
     hint: "Repeating a check creates a new one. The previous one stays as it was, so you can see how the page changes over time.",
     loading: "Loading your checks…",
     empty: "You have not checked any page yet.",

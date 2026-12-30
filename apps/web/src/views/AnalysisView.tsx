@@ -8,8 +8,10 @@ import { useTexts, type Texts } from "../i18n/index.js";
 import { STAGE_ORDER } from "../labels.js";
 
 import { useDocumentTitle, useViewHeading } from "../viewHeading.js";
+import { PUBLIC } from "../public.js";
 const POLL_MS = 1000;
 const POLL_MAX_MS = 5000;
+const WAIT_PAUSE_MS = 100;
 
 function isActive(analysis: Analysis): boolean {
   return analysis.status === "queued" || analysis.status === "running";
@@ -43,16 +45,22 @@ export function AnalysisView({ id }: { readonly id: string }) {
     let timer: ReturnType<typeof setTimeout> | undefined;
     // Espera creciente mientras la revisión está en curso: 1 s, 2 s, 4 s y, después, 5 s.
     let delay = POLL_MS;
+    // El servicio público avisa él mismo cuando hay cambios: se le vuelve a preguntar enseguida.
+    let wait = false;
 
     const tick = async (): Promise<void> => {
       try {
-        const next = await getAnalysis(id, controller.signal);
+        const next = await getAnalysis(id, controller.signal, wait);
         setAnalysis(next);
         setLoadError(null);
         if (isActive(next)) {
-          timer = setTimeout(() => {
-            void tick();
-          }, delay);
+          timer = setTimeout(
+            () => {
+              void tick();
+            },
+            PUBLIC ? WAIT_PAUSE_MS : delay,
+          );
+          wait = PUBLIC;
           delay = Math.min(delay * 2, POLL_MAX_MS);
         }
       } catch (error) {
