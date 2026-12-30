@@ -156,6 +156,9 @@ export async function runSite(options: SiteRunOptions): Promise<SiteRunResult> {
 
   const queue: string[] = [startUrl];
   const visited = new Set<string>();
+  // Direcciones finales ya revisadas: varias pueden redirigir a la misma página (con y sin www).
+  const reached = new Set<string>();
+  let repeated = 0;
   const failures = new Map<string, { code: AnalysisErrorCode; httpStatus?: number }>();
   const linksByPage = new Map<string, readonly string[]>();
   const pages: PageOutcome[] = [];
@@ -189,6 +192,16 @@ export async function runSite(options: SiteRunOptions): Promise<SiteRunResult> {
       );
 
       batch.forEach((url, pageIndex) => {
+        const final = results[pageIndex]?.find((attempt) => attempt.ok)?.run.finalUrl;
+        if (final !== undefined) {
+          const address = normalizeLink(final, new URL(final).origin) ?? final;
+          if (reached.has(address)) {
+            repeated += 1;
+            return;
+          }
+          reached.add(address);
+        }
+
         options.viewports.forEach((viewport, viewportIndex) => {
           const attempt = results[pageIndex]?.[viewportIndex];
           if (attempt === undefined) {
@@ -229,6 +242,7 @@ export async function runSite(options: SiteRunOptions): Promise<SiteRunResult> {
           if (
             next !== null &&
             !visited.has(next) &&
+            !reached.has(next) &&
             !queue.includes(next) &&
             visited.size + queue.length < options.maxPages
           ) {
@@ -255,5 +269,5 @@ export async function runSite(options: SiteRunOptions): Promise<SiteRunResult> {
     }
   }
 
-  return { pages, pagesVisited: visited.size, brokenLinks };
+  return { pages, pagesVisited: visited.size - repeated, brokenLinks };
 }
