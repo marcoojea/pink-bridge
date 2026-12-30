@@ -28,7 +28,7 @@ Especialmente relevantes en esta herramienta, porque analiza URLs que no control
 
 ## Fuera de alcance
 
-- La exposición de la API a internet sin control de acceso delante. El arranque ya rechaza `HOST` no local salvo que se active `PINK_BRIDGE_ALLOW_REMOTE=1`, y la documentación lo advierte.
+- La exposición de la API a internet sin control de acceso delante, fuera del modo público (`PINK_BRIDGE_PUBLIC=1`). El arranque ya rechaza `HOST` no local salvo que se active `PINK_BRIDGE_ALLOW_REMOTE=1`, y la documentación lo advierte.
 - Resultados de accesibilidad incorrectos: son fallos funcionales. Repórtalos como incidencia normal.
 
 ## Medidas actuales

@@ -11,7 +11,10 @@ COPY apps/api/package.json apps/api/
 COPY apps/web/package.json apps/web/
 RUN npm ci
 COPY . .
-RUN npm run build && npm prune --omit=dev
+# La interfaz se compila dos veces: la normal y la del servicio público (carpeta aparte).
+RUN npm run build \
+ && VITE_PUBLIC=1 npm run build -w @pink-bridge/web -- --outDir dist-public \
+ && npm prune --omit=dev
 
 # Imagen de la API: Node 24 + Chromium de Playwright, sin privilegios de root en ejecución.
 FROM node:24-bookworm-slim AS api
@@ -26,7 +29,7 @@ COPY --from=build /app/apps/api/package.json ./apps/api/
 # Fixtures del sitio de demostración: el servidor los lee desde tests/fixtures.
 COPY --from=build /app/tests/fixtures ./tests/fixtures
 RUN node node_modules/playwright/cli.js install-deps chromium \
- && node node_modules/playwright/cli.js install chromium \
+ && node node_modules/playwright/cli.js install --only-shell chromium \
  && rm -rf /var/lib/apt/lists/* \
  && mkdir -p /app/data /ms-playwright \
  && chown -R node:node /app/data \
@@ -51,3 +54,14 @@ COPY --from=build /app/apps/web/dist /usr/share/nginx/html
 EXPOSE 80
 HEALTHCHECK --interval=15s --timeout=5s --start-period=5s --retries=3 \
   CMD wget -q -O /dev/null http://127.0.0.1/ || exit 1
+
+# Servicio público en un solo contenedor: la API sirve también la interfaz, sin base de datos.
+# Es la última etapa a propósito: los alojamientos que compilan el repositorio usan esta.
+FROM api AS public
+COPY --from=build /app/apps/web/dist-public ./apps/web/dist
+ENV PINK_BRIDGE_PUBLIC=1 \
+    PINK_BRIDGE_WEB_ROOT=/app/apps/web/dist \
+    PORT=8080
+EXPOSE 8080
+HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:' + process.env.PORT + '/api/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
