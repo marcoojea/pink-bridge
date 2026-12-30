@@ -75,7 +75,7 @@ npm run cli -- audit https://example.com --lang en --report my-report
 
 - **Plain language.** Each problem says what it means, where it is and how to fix it, in English or Spanish.
 - **Three screen sizes.** Site audits check every page on mobile, tablet and desktop.
-- **More than axe-core.** Site audits also look for broken links, failed resources, console errors and forms that fail silently.
+- **More than axe-core.** Site audits also look for broken links, failed resources and console errors. They never fill in or submit forms.
 - **Two honest lists.** What the tool can prove is kept apart from what a person has to review.
 - **Instructions for a coding assistant.** Export the problems for Claude Code or Codex, with the text of the page marked as untrusted data.
 

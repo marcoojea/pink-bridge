@@ -16,7 +16,7 @@ Plataforma de auditoría de accesibilidad web y generación de informes QA. Anal
 - Histórico persistente en SQLite. Repetir un análisis crea otro nuevo y no sobrescribe el anterior.
 - Comparación de dos análisis completados de la misma URL: nuevas, resueltas y persistentes.
 - Recorrido de sitio: hasta 10 páginas del mismo dominio, cada una en móvil (390), tablet (768) y escritorio (1280). Cada incidencia indica página y tamaño.
-- Pruebas QA además de axe: errores de consola y de página, recursos con error HTTP, contenido mixto, enlaces rotos entre las páginas visitadas, y formularios probados con envío vacío y con datos de prueba (los envíos no-GET se interceptan y nunca salen a la red).
+- Pruebas QA además de axe: errores de consola y de página, recursos con error HTTP, contenido mixto, y enlaces rotos entre las páginas visitadas. Los formularios solo se prueban en la demostración; en una web real nunca se rellenan ni se envían.
 - Prompt exportable (Markdown) para Claude Code o Codex, con los fragmentos HTML delimitados como datos.
 - Demostración con un fixture de defectos documentados (ver [catálogo](fixture-catalog.md)); demo de sitio multipágina con `target: "demo-site"`.
 
@@ -152,7 +152,7 @@ docs/
 - **Evidencias.** Solo se conservan atributos de una lista permitida; el resto se sustituye por `[omitido]` y la query de las URL se oculta.
 - **Recorrido de sitio.** Acotado por `maxPages` y mismo origen. Un solo Chromium sirve a todo el recorrido y se auditan 2 páginas a la vez; un sitio grande aun así tarda minutos. No sigue enlaces de otros dominios ni sitemaps.
 - **Cola.** Tras un reinicio, los análisis en cola se reanudan. Los que estaban en curso se marcan como interrumpidos y no se reintentan.
-- **Formularios.** Solo se prueban los 3 primeros de cada página, con datos de prueba fijos. Las peticiones no-GET se interceptan; las GET pueden navegar dentro del mismo origen.
+- **Formularios.** En una web real nunca se rellenan ni se envían. Solo se prueban en la demostración: los 3 primeros de cada página, con datos de prueba fijos y sin salir a la red.
 - **Enlaces rotos.** Solo se detectan entre las páginas visitadas por el recorrido.
 - **Pruebas de CI.** Los workflows de GitHub Actions (`ci.yml`, `a11y-demo.yml`) estaban en verde en `main` en la última comprobación; el estado actual está en la pestaña Actions del repositorio. Los mismos comandos de `CONTRIBUTING.md` se ejecutan en local.
 
