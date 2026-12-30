@@ -27,6 +27,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ### Corregido
 
+- Si Pink Bridge está cerrado, la página lo dice y explica cómo volver a abrirlo, en vez de «No se pudo conectar con el servidor».
 - Al cerrar la ventana de Pink Bridge, el programa termina enseguida. Antes podía seguir en marcha un par de minutos si el navegador estaba abierto.
 - Una página a la que llevan varias direcciones, como la portada con y sin `www`, se revisa y se cuenta una sola vez.
 - Al revisar varias páginas de una web real ya no se rellenan ni se envían sus formularios. Solo se prueban los de la demostración.
