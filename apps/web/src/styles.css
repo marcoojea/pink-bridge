@@ -869,3 +869,11 @@ a.secondary-link {
 .access-form input {
   min-width: 14rem;
 }
+
+/* Cambio de idioma: a mano, pero con menos peso que las acciones de la página. */
+.site-header .language-switch {
+  width: auto;
+  min-height: 0;
+  padding: 6px 12px;
+  font-size: 0.9rem;
+}
