@@ -102,6 +102,23 @@ describe("informes", () => {
     expect(response.body).toContain("&lt;script&gt;alert(&#39;x&#39;)&lt;/script&gt;");
   });
 
+  it("sirve cada idioma por separado, aunque el otro ya esté en caché", async () => {
+    const get = (query: string) =>
+      bridge.app.inject({ method: "GET", url: `/api/analyses/${demoId}/${query}` });
+
+    const spanish = await get("report?format=html");
+    const english = await get("report?format=html&lang=en");
+    expect(spanish.body).toContain('<html lang="es">');
+    expect(english.body).toContain('<html lang="en">');
+    expect(english.body).toContain("Accessibility report");
+
+    const prompt = await get("agent-prompts?lang=en");
+    expect(prompt.body).toContain("# Accessibility and QA issues to fix");
+
+    expect((await get("report?lang=fr")).statusCode).toBe(400);
+    expect((await get("agent-prompts?lang=fr")).statusCode).toBe(400);
+  });
+
   it("no genera informe de un análisis fallido: nunca se presenta como ausencia de incidencias", async () => {
     const response = await bridge.app.inject({
       method: "GET",
