@@ -7,6 +7,7 @@ import { registerReviewRoutes } from "./routes/reviews.js";
 import { registerReportRoutes } from "./routes/reports.js";
 import { registerCompareRoutes } from "./routes/compare.js";
 import { createFixedWindowLimiter, hasBearerToken } from "./http/guards.js";
+import { createDailyQuota, registerWeb, type PublicMode } from "./http/publicMode.js";
 import type { AnalysisServiceOptions } from "./analysis/service.js";
 
 export interface SecurityOptions {
@@ -21,9 +22,15 @@ export interface BuildAppOptions {
   security?: SecurityOptions;
   /** Almacén del análisis. Por defecto, memoria (Fase 4). */
   store?: AnalysisStore;
+  /** Abierto a cualquiera: guarda en memoria y caduca. Incompatible con `store`. */
+  publicMode?: PublicMode;
   /** Opciones del servicio (fixture de demo, límites, puertos, runner de pruebas…). */
   service?: Omit<AnalysisServiceOptions, "store" | "logger">;
 }
+
+const PRUNE_EVERY_MS = 60_000;
+/** Con un solo trabajo a la vez, más cola que esta es una espera que nadie aguanta. */
+const PUBLIC_MAX_PENDING = 5;
 
 export interface PinkBridgeApp {
   readonly app: FastifyInstance;
@@ -34,10 +41,18 @@ export function createPinkBridge(options: BuildAppOptions = {}): PinkBridgeApp {
   const app = Fastify({
     logger: options.logger ?? false,
     bodyLimit: 16 * 1024,
+    // Tras el proxy del alojamiento, la IP real es la última que añade ese proxy.
+    trustProxy: options.publicMode === undefined ? false : (_address, hop) => hop === 0,
   });
 
-  const store = options.store ?? new InMemoryAnalysisStore();
+  const { publicMode } = options;
+  if (publicMode !== undefined && options.store !== undefined) {
+    throw new Error("El modo público no admite un almacén propio: guarda solo en memoria.");
+  }
+  const memory = new InMemoryAnalysisStore();
+  const store = options.store ?? memory;
   const service = new AnalysisService({
+    ...(publicMode === undefined ? {} : { probe: false, maxPending: PUBLIC_MAX_PENDING }),
     ...options.service,
     store,
     logger: {
@@ -55,6 +70,19 @@ export function createPinkBridge(options: BuildAppOptions = {}): PinkBridgeApp {
   const createLimiter =
     createPerMinute !== undefined ? createFixedWindowLimiter(createPerMinute, 60_000) : null;
   const apiToken = options.security?.apiToken;
+
+  if (publicMode !== undefined) {
+    const prune = (): void => {
+      const before = new Date(Date.now() - publicMode.retentionMs).toISOString();
+      memory.prune(before, publicMode.maxStored);
+    };
+    const timer = setInterval(prune, PRUNE_EVERY_MS);
+    timer.unref();
+    app.addHook("onClose", (_instance, done) => {
+      clearInterval(timer);
+      done();
+    });
+  }
 
   app.addHook("onRequest", async (request, reply) => {
     const path = request.url.split("?")[0] ?? "";
@@ -103,10 +131,19 @@ export function createPinkBridge(options: BuildAppOptions = {}): PinkBridgeApp {
     version: API_VERSION,
   }));
 
-  registerAnalysisRoutes(app, service);
+  registerAnalysisRoutes(
+    app,
+    service,
+    publicMode === undefined
+      ? {}
+      : { privateList: true, maxPages: publicMode.maxPages, admit: createDailyQuota(publicMode) },
+  );
   registerReviewRoutes(app, service);
-  registerReportRoutes(app, service);
+  registerReportRoutes(app, service, { cache: publicMode === undefined });
   registerCompareRoutes(app, service);
+  if (publicMode?.webRoot !== undefined) {
+    registerWeb(app, publicMode.webRoot);
+  }
 
   app.setNotFoundHandler((_request, reply) => {
     reply.code(404).send(createApiError("not_found", "Recurso no encontrado."));
