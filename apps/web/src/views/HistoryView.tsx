@@ -9,6 +9,7 @@ import { formatDate, formatDuration } from "../labels.js";
 
 import { useViewHeading } from "../viewHeading.js";
 import { DEMO } from "../demo.js";
+import { PUBLIC } from "../public.js";
 const PAGE_SIZE = 20;
 
 export function HistoryView() {
@@ -66,7 +67,7 @@ export function HistoryView() {
       <h1 id="titulo-historial" tabIndex={-1} ref={headingRef}>
         {t.history.title}
       </h1>
-      <p className="lead">{t.history.lead}</p>
+      <p className="lead">{PUBLIC ? t.history.publicLead : t.history.lead}</p>
       <p className="hint">{t.history.hint}</p>
 
       {error !== null && (

@@ -148,11 +148,13 @@ export const es = {
     site: "Revisar también otras páginas",
     siteHint:
       "Sigue los enlaces de tu web y mira cada página en móvil, tablet y ordenador. Tarda más. Nunca envía formularios.",
-    maxPages: "Número máximo de páginas (de 1 a 10)",
+    maxPages: (max: number): string => `Número máximo de páginas (de 1 a ${String(max)})`,
     submitting: "Revisando…",
     submit: "Revisar",
     noScreenshots: "No guardar capturas",
     screenshotsHint: "Las capturas se guardan solo en este ordenador.",
+    publicHint:
+      "Gratis y sin registro. Solo puede ver la revisión quien tenga su enlace, y se borra sola en menos de un día.",
     example: "Ver un ejemplo",
     opening: "Abriendo…",
     useIt: "Usarlo con mi web",
@@ -331,6 +333,7 @@ export const es = {
     pin: (n: number, title: string): string => `${String(n)}: ${title}`,
     followUp: "Apuntar mi seguimiento",
     followUpHint: "Se guarda para todos los sitios donde aparece este problema.",
+    publicHint: "Esta revisión se borrará sola. Descarga el informe si lo quieres conservar.",
     share: "Compartir informe",
     includeCaptures: "Incluir las capturas",
     capturesWarning:
@@ -370,6 +373,8 @@ export const es = {
   history: {
     title: "Revisiones",
     lead: "Aquí queda guardada cada revisión que haces. Puedes abrir una, repetirla o comparar dos.",
+    publicLead:
+      "Las revisiones que has hecho desde este navegador. Se borran solas en menos de un día, a veces antes: descarga el informe si lo quieres conservar.",
     hint: "Repetir una revisión crea una nueva. La anterior no se modifica, así puedes ver cómo cambia la página con el tiempo.",
     loading: "Cargando tus revisiones…",
     empty: "Todavía no has revisado ninguna página.",

@@ -5,6 +5,7 @@ import { useViewHeading } from "./viewHeading.js";
 
 // Las vistas poco frecuentes se cargan al abrirlas: la portada llega antes.
 import { DEMO } from "./demo.js";
+import { PUBLIC } from "./public.js";
 import { useTexts } from "./i18n/index.js";
 import { LanguageSwitch } from "./components/LanguageSwitch.js";
 import { AccessForm } from "./components/AccessForm.js";
@@ -93,7 +94,7 @@ export function App() {
       </main>
       <footer className="site-footer">
         <p>{t.app.limits}</p>
-        {!DEMO && <AccessForm />}
+        {!DEMO && !PUBLIC && <AccessForm />}
       </footer>
     </>
   );

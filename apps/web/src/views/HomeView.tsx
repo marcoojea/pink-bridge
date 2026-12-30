@@ -8,6 +8,7 @@ import { analysisHref, navigateTo, routeHref } from "../router.js";
 
 import { useViewHeading } from "../viewHeading.js";
 import { DEMO } from "../demo.js";
+import { MAX_PAGES, PUBLIC } from "../public.js";
 
 const REPOSITORY_URL = "https://github.com/marcoojea/pink-bridge";
 export type UrlProblem = keyof Texts["home"]["urlErrors"];
@@ -70,7 +71,7 @@ export function HomeView() {
   const [serverError, setServerError] = useState<unknown>(null);
   const [submitting, setSubmitting] = useState(false);
   const [site, setSite] = useState(false);
-  const [maxPages, setMaxPages] = useState(5);
+  const [maxPages, setMaxPages] = useState(PUBLIC ? MAX_PAGES : 5);
   const [screenshots, setScreenshots] = useState(true);
   const tokenRef = useRef<string>(crypto.randomUUID());
   const inputRef = useRef<HTMLInputElement>(null);
@@ -228,21 +229,21 @@ export function HomeView() {
                 <p id="site-hint" className="hint">
                   {t.home.siteHint}
                 </p>
-                <label htmlFor="max-pages">{t.home.maxPages}</label>
+                <label htmlFor="max-pages">{t.home.maxPages(MAX_PAGES)}</label>
                 <input
                   id="max-pages"
                   type="number"
                   min={1}
-                  max={10}
+                  max={MAX_PAGES}
                   value={maxPages}
                   onChange={(event) => {
-                    setMaxPages(Math.min(10, Math.max(1, Number(event.target.value) || 1)));
+                    setMaxPages(Math.min(MAX_PAGES, Math.max(1, Number(event.target.value) || 1)));
                   }}
                 />
               </div>
             )}
             <p id="screenshots-hint" className="hint">
-              {t.home.screenshotsHint}
+              {PUBLIC ? t.home.publicHint : t.home.screenshotsHint}
             </p>
           </form>
         )}

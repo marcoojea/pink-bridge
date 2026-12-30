@@ -1,3 +1,4 @@
+import { PUBLIC } from "../../public.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import {
@@ -98,6 +99,7 @@ export function ResultsView({ analysis }: { readonly analysis: Analysis }) {
           {headline.review > 0 && (
             <p className="results-more">{t.results.toReview(headline.review)}</p>
           )}
+          {PUBLIC && data !== null && <p className="hint">{t.results.publicHint}</p>}
         </div>
         {data !== null && (
           <SharePanel analysisId={analysis.id} hasCaptures={data.captures.length > 0} />
