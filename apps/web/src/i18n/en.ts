@@ -1,26 +1,12 @@
 import {
   comparisonLimitationsIn,
+  count,
   errorMessageFor,
+  PROBLEM_TEXTS,
+  ruleName,
   type AnalysisSummary,
 } from "@pink-bridge/shared";
-import { count, type Texts } from "./es.js";
-
-const ruleNames: Readonly<Record<string, string>> = {
-  "image-alt": "Image without a description",
-  "button-name": "Button without a name",
-  "link-name": "Link without text",
-  "color-contrast": "Text with low contrast",
-  "heading-order": "Headings out of order",
-  label: "Field without a label",
-  "html-has-lang": "Page without a declared language",
-  "document-title": "Page without a title",
-  list: "Badly built list",
-  region: "Content outside regions",
-  "landmark-one-main": "Main content is missing",
-  "page-has-heading-one": "Main heading is missing",
-  "duplicate-id": "Repeated ids",
-  "aria-allowed-attr": "ARIA attribute not allowed",
-};
+import type { Texts } from "./es.js";
 
 /** Respuestas de la API y del cliente, por código: el mensaje que llega está en español. */
 const apiErrors: Readonly<Record<string, string>> = {
@@ -104,7 +90,7 @@ export const en: Texts = {
     fixed: "Fixed (not verified)",
   },
   viewports: { mobile: "mobile", tablet: "tablet", desktop: "desktop" },
-  ruleTitle: (ruleId) => ruleNames[ruleId] ?? `Technical rule ${ruleId}`,
+  ruleTitle: (ruleId) => ruleName(ruleId, "en"),
 
   common: {
     backHome: "Back to the home page",
@@ -292,13 +278,12 @@ export const en: Texts = {
     noMatch: "No problems match these filters.",
     clear: "Clear filters",
     where: "Where:",
-    affected: (value) => count(value, "affected element", "affected elements"),
+    affected: PROBLEM_TEXTS.en.affected,
     show: "See how to fix it",
     hide: "Hide",
     detailTitle: "How to fix:",
     yourReview: "Your review:",
-    needsReviewHelp:
-      "The tool cannot decide this on its own. A person has to check whether the page passes.",
+    needsReviewHelp: PROBLEM_TEXTS.en.needsReviewHelp,
     meaning: "What it means",
     wcagTitle: "Related WCAG criterion",
     wcag: (references) =>
@@ -317,53 +302,16 @@ export const en: Texts = {
   },
 
   results: {
-    headline: {
-      blocks: (n: number): string =>
-        `${count(n, "thing stops", "things stop")} people from using this site`,
-      hard: (n: number): string =>
-        `${count(n, "thing makes", "things make")} this site hard to use`,
-      annoying: (n: number): string => `${count(n, "detail", "details")} to improve`,
-      unknown: (n: number): string => `${count(n, "detail", "details")} to improve`,
-      none: (): string => "We found no automatic problems",
-    },
-    rest: (n: number): string =>
-      n === 1
-        ? "One more thing makes it less comfortable."
-        : `${String(n)} more things make it less comfortable.`,
-    toReview: (n: number): string =>
-      n === 1
-        ? "One point needs a person to look at it."
-        : `${String(n)} points need a person to look at them.`,
-    level: {
-      blocks: "Stops people using it",
-      hard: "Makes it hard to use",
-      annoying: "A bit annoying",
-      unknown: "Severity not rated",
-    },
-    listTitle: "Problems, from most to least serious",
-    reviewTitle: "For a person to look at",
+    ...PROBLEM_TEXTS.en,
     showing: (visible: number, total: number): string =>
       `Showing ${String(visible)} of ${count(total, "problem", "problems")}.`,
-    captureTitle: "Screenshot of the page",
     captureHint: "Choose a number to see what’s wrong there.",
-    captureAlt: (size: string, page: string): string => `Screenshot of ${page} on ${size}`,
     captureScroll: "Scrollable screenshot of the page",
     captureLoading: "Loading the screenshot…",
     captureFailed: "The screenshot could not be loaded.",
     captureNone: "This check has no screenshots.",
     chooseCapture: "Page and size",
-    size: { mobile: "Mobile", tablet: "Tablet", desktop: "Desktop" },
     pin: (n: number, title: string): string => `${String(n)}: ${title}`,
-    detailImage: (title: string): string => `Close-up of the screenshot: ${title}`,
-    wholePage: "It affects the whole page.",
-    notVisible: "It can’t be marked on the screenshot: it’s hidden or outside it.",
-    now: { heard: "Now you hear", seen: "Now you see", outline: "Outline now" },
-    fixed: "Fixed, for example",
-    howToFix: "How to fix it.",
-    where: "Where it happens.",
-    onlyIn: { mobile: "Only on mobile", tablet: "Only on tablet", desktop: "Only on desktop" },
-    everySize: "On every size checked",
-    technical: "Details for developers",
     followUp: "Record my follow-up",
     followUpHint: "It is saved for every place where this problem appears.",
     share: "Share report",

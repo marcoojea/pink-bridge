@@ -1,4 +1,4 @@
-import type { Box } from "@pink-bridge/shared";
+import type { Box } from "../analysis.js";
 
 const RATIO = 5 / 2;
 /** Aire alrededor del elemento, para que se reconozca dónde está. */

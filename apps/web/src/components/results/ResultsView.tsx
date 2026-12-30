@@ -1,21 +1,24 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import type { Analysis, Finding, ReviewState, Screenshot } from "@pink-bridge/shared";
-import { getFindings, getReviews, getScreenshots } from "../../api/client.js";
-import { messageOf } from "../../errors.js";
-import { useTexts } from "../../i18n/index.js";
-import { formatDate } from "../../labels.js";
-import { hashParams, setHashParams } from "../../router.js";
-import { CapturePane } from "./CapturePane.js";
 import {
   filterFindings,
   firstPlace,
   groupFindings,
   headlineOf,
   NO_FILTERS,
+  type Analysis,
+  type Finding,
   type FindingFilters,
   type ProblemGroup,
-} from "./groups.js";
+  type ReviewState,
+  type Screenshot,
+} from "@pink-bridge/shared";
+import { getFindings, getReviews, getScreenshots } from "../../api/client.js";
+import { messageOf } from "../../errors.js";
+import { useTexts } from "../../i18n/index.js";
+import { formatDate } from "../../labels.js";
+import { hashParams, setHashParams } from "../../router.js";
+import { CapturePane } from "./CapturePane.js";
 import { MoreOptions } from "./MoreOptions.js";
 import { filtersFromParams, ProblemFilters } from "./ProblemFilters.js";
 import { problemButtonId, ProblemItem } from "./ProblemItem.js";

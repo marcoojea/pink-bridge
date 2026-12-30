@@ -1,6 +1,10 @@
-import type { FindingKind, Impact } from "@pink-bridge/shared";
+import {
+  IMPACT_ORDER,
+  type FindingFilters,
+  type FindingKind,
+  type Impact,
+} from "@pink-bridge/shared";
 import { useTexts } from "../../i18n/index.js";
-import { IMPACT_ORDER, type FindingFilters } from "./groups.js";
 
 const KINDS: readonly FindingKind[] = ["automatic", "needs_review"];
 
