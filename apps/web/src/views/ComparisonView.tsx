@@ -3,6 +3,7 @@ import type { ComparisonEntry, ComparisonResult } from "@pink-bridge/shared";
 import { compareAnalyses } from "../api/client.js";
 import { historyHref } from "../router.js";
 import { messageOf } from "../errors.js";
+import { useDocumentTitle } from "../viewHeading.js";
 import { useTexts } from "../i18n/index.js";
 
 function signed(value: number): string {
@@ -45,6 +46,7 @@ export function ComparisonView({ from, to }: { readonly from: string; readonly t
   const [result, setResult] = useState<ComparisonResult | null>(null);
   const [error, setError] = useState<unknown>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  useDocumentTitle(error === null ? t.comparison.title : t.comparison.errorTitle);
 
   useEffect(() => {
     const controller = new AbortController();

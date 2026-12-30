@@ -7,9 +7,10 @@ import { FindingsPanel } from "../components/FindingsPanel.js";
 import { Glossary } from "../components/Glossary.js";
 import { SummaryCards } from "../components/SummaryCards.js";
 import { messageOf } from "../errors.js";
-import { useLanguage, useTexts } from "../i18n/index.js";
+import { useLanguage, useTexts, type Texts } from "../i18n/index.js";
 import { formatDate, formatDuration, STAGE_ORDER } from "../labels.js";
 
+import { useDocumentTitle, useViewHeading } from "../viewHeading.js";
 import { apiHref } from "../demo.js";
 const POLL_MS = 1000;
 const POLL_MAX_MS = 5000;
@@ -18,12 +19,29 @@ function isActive(analysis: Analysis): boolean {
   return analysis.status === "queued" || analysis.status === "running";
 }
 
+/** Título de la pestaña según el momento de la revisión. */
+function viewTitle(analysis: Analysis | null, loadError: unknown, t: Texts): string {
+  if (loadError !== null) {
+    return t.analysis.openErrorTitle;
+  }
+  if (analysis === null) {
+    return t.analysis.openingTitle;
+  }
+  const state = isActive(analysis)
+    ? t.analysis.progressTitle
+    : analysis.status === "failed"
+      ? t.analysis.failedTitle
+      : t.analysis.resultsTitle;
+  return `${state}: ${analysis.url}`;
+}
+
 export function AnalysisView({ id }: { readonly id: string }) {
   const language = useLanguage();
   const t = useTexts();
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [loadError, setLoadError] = useState<unknown>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  useDocumentTitle(viewTitle(analysis, loadError, t));
 
   useEffect(() => {
     const controller = new AbortController();
@@ -252,6 +270,7 @@ function Meta({ analysis }: { readonly analysis: Analysis }) {
 
 function Progress({ analysis }: { readonly analysis: Analysis }) {
   const t = useTexts();
+  const headingRef = useViewHeading(`${t.analysis.progressTitle}: ${analysis.url}`);
   const current = analysis.stage;
   const currentIndex = current === null ? -1 : STAGE_ORDER.indexOf(current);
   const label = current === null ? t.analysis.queued : t.stages[current];
@@ -264,7 +283,7 @@ function Progress({ analysis }: { readonly analysis: Analysis }) {
 
   return (
     <section aria-labelledby="titulo-progreso" className="card">
-      <h1 id="titulo-progreso" tabIndex={-1}>
+      <h1 id="titulo-progreso" tabIndex={-1} ref={headingRef}>
         {t.analysis.progressTitle}
       </h1>
       <p className="lead">{t.analysis.progressLead}</p>

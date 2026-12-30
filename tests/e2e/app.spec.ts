@@ -51,6 +51,25 @@ test("el enlace de salto aparece con el teclado y lleva al contenido", async ({ 
   await expect(skipLink).toBeVisible();
   await page.keyboard.press("Enter");
   await expect(page.locator("#contenido")).toBeFocused();
+  // Saltar no es navegar: la página y su contenido siguen siendo los mismos.
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Revisa si tu página web es accesible" }),
+  ).toBeVisible();
+});
+
+test("cada vista tiene su título y recibe el foco al navegar, pero no en la primera carga", async ({
+  page,
+}) => {
+  await page.goto("/#/");
+  await expect(page).toHaveTitle("Revisa si tu página web es accesible · Pink Bridge");
+  await expect(page.locator("body")).toBeFocused();
+
+  await page.getByRole("link", { name: "Ver mis revisiones anteriores" }).click();
+  await expect(page).toHaveTitle("Mis revisiones · Pink Bridge");
+  await page.getByRole("link", { name: "Revisar una página", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Revisa si tu página web es accesible" }),
+  ).toBeFocused();
 });
 
 test("una URL que resuelve a loopback se bloquea y se informa como fallo, no como ausencia de incidencias", async ({
@@ -75,7 +94,7 @@ test("la demostración muestra progreso, resultados filtrables y detalle", async
 
   await expect(
     page.getByRole("heading", { level: 1, name: "Estamos revisando la página" }),
-  ).toBeVisible();
+  ).toBeFocused();
   await expect(
     page.getByRole("heading", { level: 1, name: "Resultados de la revisión" }),
   ).toBeVisible({
@@ -109,8 +128,9 @@ test("el histórico conserva los análisis y repetir uno crea otro nuevo", async
   await runDemo(page);
   const firstUrl = page.url();
 
-  await page.goto("/#/historial");
+  await page.getByRole("link", { name: "Mis revisiones", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Mis revisiones" })).toBeFocused();
+  await expect(page).toHaveTitle("Mis revisiones · Pink Bridge");
   await expect(
     page.getByRole("link", { name: "https://demo.pinkbridge.test/" }).first(),
   ).toBeVisible();
