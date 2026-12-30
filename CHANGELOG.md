@@ -30,6 +30,7 @@ Primera versión publicada.
 
 ### Corregido
 
+- La auditoría espera a que acaben las animaciones de entrada; antes podía dar fallos de contraste falsos a mitad de un fundido.
 - El detalle de un problema se abre junto a su tarjeta y se cierra con Escape; antes salía al final de la lista.
 - Los botones que trabajan (guardar, copiar, revisar) ya no pierden el foco del teclado.
 - «Saltar al contenido» llevaba a «No encontramos esta página» en vez de saltar.
