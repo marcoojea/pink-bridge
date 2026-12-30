@@ -58,6 +58,8 @@ export interface SiteRunOptions {
   readonly testOnlyTrustedHosts?: readonly string[];
   /** Pausa entre lotes de páginas, para no saturar el sitio auditado. Por defecto, ninguna. */
   readonly pauseMs?: number;
+  /** Guarda una captura por página y viewport. Por defecto, no. */
+  readonly capture?: boolean;
 }
 
 export interface SiteRunResult {
@@ -103,6 +105,7 @@ async function auditPage(
   session: BrowserSession,
   sourceFor: (url: URL) => RunSource,
   demo: boolean,
+  capture: boolean,
 ): Promise<Attempt> {
   try {
     const run = await runAnalysis({
@@ -110,6 +113,7 @@ async function auditPage(
       ...(demo ? { startPath: new URL(url).pathname } : {}),
       viewport: VIEWPORTS[viewport],
       probe: viewport === "desktop",
+      capture,
       session,
     });
     return { ok: true, run };
@@ -177,7 +181,9 @@ export async function runSite(options: SiteRunOptions): Promise<SiteRunResult> {
       const results = await Promise.all(
         batch.map((url) =>
           Promise.all(
-            options.viewports.map((viewport) => auditPage(url, viewport, session, sourceFor, demo)),
+            options.viewports.map((viewport) =>
+              auditPage(url, viewport, session, sourceFor, demo, options.capture ?? false),
+            ),
           ),
         ),
       );

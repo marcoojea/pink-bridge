@@ -1,4 +1,4 @@
-import type { AnalysisSummary, Finding, Impact } from "@pink-bridge/shared";
+import type { AnalysisSummary, Finding, Impact, Screenshot } from "@pink-bridge/shared";
 import { normalizeAxeResults } from "./normalize.js";
 import { pageErrorFinding, qaFindings } from "./qa.js";
 import type { PageOutcome, SiteRunResult } from "./site.js";
@@ -50,6 +50,27 @@ export function siteFindings(
   });
 
   return { findings, axeVersion, passedRules };
+}
+
+/** Captura con su imagen JPEG, lista para guardar. */
+export interface ScreenshotRecord extends Screenshot {
+  readonly data: Buffer;
+}
+
+/** Capturas del recorrido, en el orden en que se visitaron las páginas. */
+export function siteScreenshots(site: SiteRunResult): ScreenshotRecord[] {
+  const screenshots: ScreenshotRecord[] = [];
+  for (const page of site.pages) {
+    if (page.ok && page.run.screenshot !== undefined) {
+      screenshots.push({
+        index: screenshots.length,
+        pageUrl: page.url,
+        viewport: page.viewport,
+        ...page.run.screenshot,
+      });
+    }
+  }
+  return screenshots;
 }
 
 /** Resumen de un conjunto de hallazgos: solo las automáticas cuentan para gravedad y reglas. */

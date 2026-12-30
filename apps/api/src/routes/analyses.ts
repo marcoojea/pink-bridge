@@ -9,11 +9,15 @@ import {
   listAnalysesResponseSchema,
   type FindingsResponse,
   type ListAnalysesResponse,
+  type ListScreenshotsResponse,
 } from "@pink-bridge/shared";
 import { AnalysisInputError } from "../analyzer/urlPolicy.js";
 import { ServiceError, type AnalysisService } from "../analysis/service.js";
 
 const idParamsSchema = z.object({ id: z.uuid() }).strict();
+const imageParamsSchema = z
+  .object({ id: z.uuid(), index: z.coerce.number().int().min(0).max(1000) })
+  .strict();
 
 function firstMessage(error: z.ZodError): string {
   return error.issues[0]?.message ?? "La solicitud no es válida.";
@@ -89,5 +93,39 @@ export function registerAnalysisRoutes(app: FastifyInstance, service: AnalysisSe
       offset,
     };
     return findingsResponseSchema.parse(body);
+  });
+
+  app.get("/api/analyses/:id/screenshots", async (request, reply) => {
+    const params = idParamsSchema.safeParse(request.params);
+    const items = params.success ? await service.screenshots(params.data.id) : undefined;
+    if (items === undefined) {
+      return reply.code(404).send(createApiError("not_found", "Análisis no encontrado."));
+    }
+    const body: ListScreenshotsResponse = { items };
+    return body;
+  });
+
+  app.get("/api/analyses/:id/screenshots/:index", async (request, reply) => {
+    const params = imageParamsSchema.safeParse(request.params);
+    const image = params.success
+      ? await service.screenshotImage(params.data.id, params.data.index)
+      : undefined;
+    if (image === undefined) {
+      return reply.code(404).send(createApiError("not_found", "Captura no encontrada."));
+    }
+    // La captura puede mostrar datos de la página: ni se guarda en cachés ni la carga otro origen.
+    return reply
+      .header("Cache-Control", "no-store")
+      .header("Cross-Origin-Resource-Policy", "same-origin")
+      .type("image/jpeg")
+      .send(image);
+  });
+
+  app.delete("/api/analyses/:id/screenshots", async (request, reply) => {
+    const params = idParamsSchema.safeParse(request.params);
+    if (!params.success || !(await service.deleteScreenshots(params.data.id))) {
+      return reply.code(404).send(createApiError("not_found", "Análisis no encontrado."));
+    }
+    return reply.code(204).send();
   });
 }

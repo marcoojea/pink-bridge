@@ -5,7 +5,9 @@ import type {
   AnalysisSummary,
   Finding,
   ReviewState,
+  Screenshot,
 } from "@pink-bridge/shared";
+import type { ScreenshotRecord } from "../analyzer/audit.js";
 
 export interface AnalysisRecord {
   readonly id: string;
@@ -15,6 +17,8 @@ export interface AnalysisRecord {
   /** "site" recorre varias páginas. Ausente en análisis anteriores: se trata como "page". */
   readonly mode?: "page" | "site";
   readonly maxPages?: number | null;
+  /** Si se guardan capturas. Ausente: sí. */
+  readonly screenshots?: boolean;
   readonly submissionToken: string;
   readonly createdAt: string;
   startedAt: string | null;
@@ -56,6 +60,7 @@ export interface FindingFilter {
  * Invariantes:
  * - Un análisis se crea una vez; sus campos inmutables (url, token, fecha de creación) no cambian.
  * - Las incidencias de un análisis se insertan una sola vez y después no se modifican.
+ * - Las capturas sí se pueden borrar: pueden mostrar datos que el usuario no quiere conservar.
  */
 export interface AnalysisStore {
   insertAnalysis(record: AnalysisRecord): Promise<void>;
@@ -67,6 +72,11 @@ export interface AnalysisStore {
   insertFindings(analysisId: string, findings: readonly Finding[]): Promise<void>;
   listFindings(analysisId: string, filter: FindingFilter): Promise<Finding[]>;
   getFinding(findingId: string): Promise<Finding | undefined>;
+  insertScreenshots(analysisId: string, screenshots: readonly ScreenshotRecord[]): Promise<void>;
+  /** Datos de las capturas, sin las imágenes. */
+  listScreenshots(analysisId: string): Promise<Screenshot[]>;
+  getScreenshotImage(analysisId: string, index: number): Promise<Buffer | undefined>;
+  deleteScreenshots(analysisId: string): Promise<void>;
   /** Crea o reemplaza el estado de revisión. Nunca modifica las incidencias de la auditoría. */
   upsertReview(review: ReviewState): Promise<void>;
   getReview(findingId: string): Promise<ReviewState | undefined>;
@@ -98,6 +108,7 @@ export class InMemoryAnalysisStore implements AnalysisStore {
   private readonly analyses = new Map<string, AnalysisRecord>();
   private readonly findingsByAnalysis = new Map<string, Finding[]>();
   private readonly reviews = new Map<string, ReviewState>();
+  private readonly screenshots = new Map<string, readonly ScreenshotRecord[]>();
 
   insertAnalysis(record: AnalysisRecord): Promise<void> {
     if (this.analyses.has(record.id)) {
@@ -161,6 +172,34 @@ export class InMemoryAnalysisStore implements AnalysisStore {
         .filter((finding) => matches(finding, filter))
         .map((finding) => structuredClone(finding)),
     );
+  }
+
+  insertScreenshots(analysisId: string, screenshots: readonly ScreenshotRecord[]): Promise<void> {
+    this.screenshots.set(analysisId, [...screenshots]);
+    return Promise.resolve();
+  }
+
+  listScreenshots(analysisId: string): Promise<Screenshot[]> {
+    return Promise.resolve(
+      (this.screenshots.get(analysisId) ?? []).map(
+        ({ index, pageUrl, viewport, width, height }) => ({
+          index,
+          pageUrl,
+          viewport,
+          width,
+          height,
+        }),
+      ),
+    );
+  }
+
+  getScreenshotImage(analysisId: string, index: number): Promise<Buffer | undefined> {
+    return Promise.resolve(this.screenshots.get(analysisId)?.[index]?.data);
+  }
+
+  deleteScreenshots(analysisId: string): Promise<void> {
+    this.screenshots.delete(analysisId);
+    return Promise.resolve();
   }
 
   upsertReview(review: ReviewState): Promise<void> {

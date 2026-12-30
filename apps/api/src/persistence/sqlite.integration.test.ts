@@ -21,6 +21,7 @@ function record(overrides: Partial<AnalysisRecord> = {}): AnalysisRecord {
     source: "url",
     mode: "page",
     maxPages: null,
+    screenshots: true,
     submissionToken: randomUUID(),
     createdAt: "2026-11-12T10:00:00.000Z",
     startedAt: null,
@@ -236,7 +237,7 @@ describe("migraciones", () => {
     try {
       expect(migrate(db)).toEqual([]);
       const rows = db.prepare("SELECT version FROM schema_migrations").all();
-      expect(rows).toHaveLength(3);
+      expect(rows).toHaveLength(4);
     } finally {
       db.close();
     }

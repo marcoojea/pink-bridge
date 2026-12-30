@@ -7,7 +7,12 @@ import {
   type AnalysisSummary,
   type Finding,
 } from "@pink-bridge/shared";
-import { siteFindings, summarizeFindings } from "../analyzer/audit.js";
+import {
+  siteFindings,
+  siteScreenshots,
+  summarizeFindings,
+  type ScreenshotRecord,
+} from "../analyzer/audit.js";
 import { normalizeAxeResults } from "../analyzer/normalize.js";
 import {
   AnalysisRunError,
@@ -50,6 +55,8 @@ export interface AuditDeps {
   readonly runPage?: (options: RunOptions) => Promise<RunResult>;
   readonly runSite?: (options: SiteRunOptions) => Promise<SiteRunResult>;
   readonly now?: () => Date;
+  /** Hacer capturas en modo sitio. El CLI y la Action no las hacen: solo el snapshot de la demo. */
+  readonly capture?: boolean;
 }
 
 export interface AuditRun {
@@ -57,6 +64,7 @@ export interface AuditRun {
   readonly findings: Finding[];
   readonly summary: AnalysisSummary;
   readonly mode: "page" | "site";
+  readonly screenshots: readonly ScreenshotRecord[];
 }
 
 /**
@@ -76,6 +84,7 @@ export async function runAudit(options: AuditCliOptions, deps: AuditDeps = {}): 
     let findings: Finding[];
     let summary: AnalysisSummary;
     let axeVersion: string | null;
+    let screenshots: ScreenshotRecord[] = [];
 
     if (mode === "page") {
       if (target === undefined) {
@@ -98,6 +107,7 @@ export async function runAudit(options: AuditCliOptions, deps: AuditDeps = {}): 
         maxPages: options.maxPages,
         viewports: VIEWPORTS,
         pauseMs: options.pauseMs,
+        capture: deps.capture ?? false,
       });
       if (!site.pages.some((page) => page.ok)) {
         const failure = site.pages.find((page) => !page.ok);
@@ -109,6 +119,7 @@ export async function runAudit(options: AuditCliOptions, deps: AuditDeps = {}): 
       const built = siteFindings(site, analysisId, clock().toISOString());
       findings = [...built.findings];
       axeVersion = built.axeVersion;
+      screenshots = siteScreenshots(site);
       summary = summarizeFindings(built.findings, built.passedRules, site.pagesVisited);
     }
 
@@ -131,7 +142,7 @@ export async function runAudit(options: AuditCliOptions, deps: AuditDeps = {}): 
       errorCode: null,
       errorMessage: null,
     });
-    return { analysis, findings, summary, mode };
+    return { analysis, findings, summary, mode, screenshots };
   } catch (error) {
     if (error instanceof AnalysisRunError) {
       throw new AuditFailedError(error.code, error.message);

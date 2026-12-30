@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { analysisSchema, findingSchema, impactSchema } from "./analysis.js";
+import { analysisSchema, findingSchema, impactSchema, screenshotSchema } from "./analysis.js";
 
 export const MAX_URL_LENGTH = 2048;
 
@@ -9,6 +9,8 @@ export const createAnalysisRequestSchema = z
     target: z.enum(["demo", "demo-site"]).optional(),
     maxPages: z.number().int().min(1).max(10).optional(),
     submissionToken: z.uuid(),
+    /** Guardar capturas de las páginas. Por defecto, sí. */
+    screenshots: z.boolean().optional(),
   })
   .strict()
   .refine((value) => (value.url === undefined) !== (value.target === undefined), {
@@ -58,6 +60,13 @@ export const findingsResponseSchema = z
   })
   .strict();
 export type FindingsResponse = z.infer<typeof findingsResponseSchema>;
+
+export const listScreenshotsResponseSchema = z
+  .object({
+    items: z.array(screenshotSchema),
+  })
+  .strict();
+export type ListScreenshotsResponse = z.infer<typeof listScreenshotsResponseSchema>;
 
 export const REVIEW_STATUSES = ["pending", "reviewed", "accepted", "fixed"] as const;
 export const reviewStatusSchema = z.enum(REVIEW_STATUSES);
