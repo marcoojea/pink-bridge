@@ -11,6 +11,7 @@ import { AnalysisRunError, runAnalysis } from "./runAnalysis.js";
 let server: Server;
 let port: number;
 const requested: string[] = [];
+const received: string[] = [];
 
 const LARGE_BODY = `<!doctype html><html lang="es"><head><title>Grande</title></head><body><main><h1>Grande</h1><p>${"x".repeat(4096)}</p></main></body></html>`;
 
@@ -18,6 +19,7 @@ beforeAll(async () => {
   server = createServer((request, response) => {
     const path = request.url ?? "/";
     requested.push(path);
+    received.push(`${request.method ?? ""} ${path}`);
 
     switch (path) {
       case "/":
@@ -49,6 +51,12 @@ beforeAll(async () => {
         response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
         response.end(
           '<!doctype html><html lang="es"><head><title>Con animación</title><style>@keyframes ver{from{opacity:.2}to{opacity:1}}@keyframes girar{to{transform:rotate(1turn)}}main{animation:ver 1.2s both}i{display:block;width:9px;height:9px;animation:girar 1s infinite}</style></head><body><main><h1>Inicio</h1><p>Texto con buen contraste</p><i></i></main></body></html>',
+        );
+        return;
+      case "/formularios":
+        response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+        response.end(
+          '<!doctype html><html lang="es"><head><title>Formularios</title></head><body><main><h1>Contacto</h1><form action="/buscar"><label>Buscar <input name="q"></label><button>Buscar</button></form><form action="/enviar" method="post"><label>Correo <input type="email" name="correo"></label><button>Enviar</button></form></main></body></html>',
         );
         return;
       case "/big":
@@ -126,6 +134,15 @@ describe("runAnalysis (servidor local, ruta de éxito y límites)", () => {
     expect(result.finalUrl).toBe(`http://127.0.0.1:${String(port)}/`);
     expect(result.raw.testEngine.version).toBe(AXE_VERSION);
     expect(requested).toContain("/pixel.png");
+  }, 90_000);
+
+  it("nunca rellena ni envía los formularios de una web real, tampoco con las sondas activas", async () => {
+    received.length = 0;
+    const result = await runAnalysis(options("/formularios", { probe: true }));
+
+    expect(result.forms).toEqual([]);
+    expect(received).toContain("GET /formularios");
+    expect(received.filter((line) => /buscar|enviar/.test(line))).toEqual([]);
   }, 90_000);
 
   it("espera a que terminen las animaciones de entrada antes de medir el contraste", async () => {
