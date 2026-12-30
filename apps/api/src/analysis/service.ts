@@ -88,8 +88,6 @@ export interface AnalysisServiceOptions {
   readonly allowedPorts?: readonly number[];
   readonly logger?: AnalysisLogger | undefined;
   readonly maxPending?: number;
-  /** Prueba formularios y enlaces al recorrer un sitio. Por defecto, sí. */
-  readonly probe?: boolean;
   readonly now?: () => Date;
 }
 
@@ -159,7 +157,6 @@ export class AnalysisService {
   private readonly logger: AnalysisLogger | undefined;
   private readonly now: () => Date;
   private readonly maxPending: number;
-  private readonly probe: boolean;
 
   private readonly queue: string[] = [];
   private pumping: Promise<void> | null = null;
@@ -175,7 +172,6 @@ export class AnalysisService {
     this.logger = options.logger;
     this.now = options.now ?? (() => new Date());
     this.maxPending = options.maxPending ?? 20;
-    this.probe = options.probe ?? true;
   }
 
   /**
@@ -598,7 +594,6 @@ export class AnalysisService {
         maxPages: record.maxPages ?? DEFAULT_MAX_PAGES,
         viewports: ["desktop", "tablet", "mobile"] as const,
         capture: record.screenshots !== false,
-        probe: this.probe,
         ...(this.allowedPorts !== undefined ? { allowedPorts: this.allowedPorts } : {}),
         ...(this.runLimits !== undefined ? { limits: this.runLimits } : {}),
       };

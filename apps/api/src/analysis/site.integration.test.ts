@@ -2,6 +2,7 @@ import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { analysisSchema, findingSchema, type Finding } from "@pink-bridge/shared";
 import { createPinkBridge, type PinkBridgeApp } from "../app.js";
+import { PUBLIC_DEFAULTS } from "../http/publicMode.js";
 import { randomUUID } from "node:crypto";
 
 const FIXTURE = fileURLToPath(
@@ -85,3 +86,22 @@ describe("prompts para agentes", () => {
     expect(response.body).toMatch(/<dato-no-confiable-[0-9a-f]{16}>/);
   });
 });
+
+it("en modo público también sigue los enlaces y revisa varias páginas", async () => {
+  const open = createPinkBridge({
+    publicMode: PUBLIC_DEFAULTS,
+    service: { demoFixturePath: FIXTURE, demoSiteRoot: SITE },
+  });
+  try {
+    const created = await open.app.inject({
+      method: "POST",
+      url: "/api/analyses",
+      payload: { target: "demo-site", maxPages: 2, submissionToken: randomUUID() },
+    });
+    await open.service.drain();
+    const done = await open.service.get(created.json<{ id: string }>().id);
+    expect(done?.summary?.pagesAnalyzed).toBe(2);
+  } finally {
+    await open.app.close();
+  }
+}, 120_000);

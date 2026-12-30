@@ -52,7 +52,7 @@ export function createPinkBridge(options: BuildAppOptions = {}): PinkBridgeApp {
   const memory = new InMemoryAnalysisStore();
   const store = options.store ?? memory;
   const service = new AnalysisService({
-    ...(publicMode === undefined ? {} : { probe: false, maxPending: PUBLIC_MAX_PENDING }),
+    ...(publicMode === undefined ? {} : { maxPending: PUBLIC_MAX_PENDING }),
     ...options.service,
     store,
     logger: {
