@@ -21,6 +21,9 @@ export interface ReportFinding {
   readonly kind: Finding["kind"];
   readonly ruleId: string;
   readonly impact: Finding["impact"];
+  /** Página y tamaño donde aparece. `null` en revisiones guardadas antes de registrarlo. */
+  readonly pageUrl: string | null;
+  readonly viewport: Finding["viewport"] | null;
   readonly description: string;
   readonly recommendation: string;
   readonly wcagReferences: readonly string[];
@@ -94,6 +97,8 @@ export function buildReport(
         kind: finding.kind,
         ruleId: finding.ruleId,
         impact: finding.impact,
+        pageUrl: finding.pageUrl ?? null,
+        viewport: finding.viewport ?? null,
         description: text.description,
         recommendation: text.recommendation,
         wcagReferences: finding.wcagReferences,
@@ -154,10 +159,16 @@ function findingSection(finding: ReportFinding, language: Language): string {
       : texts.noWcag;
   const kind = texts.kinds[finding.kind];
 
+  const viewport = finding.viewport ? ` (${texts.viewports[finding.viewport]})` : "";
+  const where =
+    finding.pageUrl === null
+      ? ""
+      : `\n  <p>${texts.where}: ${escapeHtml(finding.pageUrl)}${viewport}</p>`;
+
   return `<article>
   <h3>${escapeHtml(finding.ruleId)}</h3>
   <p><span class="badge">${texts.impacts[finding.impact]}</span> <span class="badge">${kind}</span></p>
-  <p>${escapeHtml(finding.description)}</p>
+  <p>${escapeHtml(finding.description)}</p>${where}
   <p>${escapeHtml(wcag)}</p>
   <p><strong>${texts.recommendation}:</strong> ${escapeHtml(finding.recommendation)}</p>
   ${review}
@@ -181,7 +192,7 @@ export function renderReportHtml(model: ReportModel): string {
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
   <title>${texts.title}: ${escapeHtml(model.analysis.normalizedUrl)}</title>
   <style>
-    body { font-family: system-ui, sans-serif; line-height: 1.55; margin: 0 auto; max-width: 52rem; padding: 1.25rem; color: #1d1520; background: #fff; }
+    body { font-family: system-ui, sans-serif; line-height: 1.55; margin: 0 auto; max-width: 52rem; padding: 1.25rem; color: #1d1520; background: #fff; overflow-wrap: anywhere; }
     h1 { font-size: 1.6rem; } h2 { font-size: 1.25rem; margin-top: 2rem; } h3 { font-size: 1.05rem; }
     article { border: 1px solid #d8cdd6; border-radius: 0.6rem; padding: 0.9rem 1rem; margin-bottom: 1rem; }
     pre { background: #f1ecf7; padding: 0.5rem; border-radius: 0.4rem; white-space: pre-wrap; word-break: break-word; }

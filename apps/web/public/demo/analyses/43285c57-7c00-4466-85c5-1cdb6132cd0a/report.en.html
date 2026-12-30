@@ -6,7 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
   <title>Accessibility report: https://demo.pinkbridge.test/</title>
   <style>
-    body { font-family: system-ui, sans-serif; line-height: 1.55; margin: 0 auto; max-width: 52rem; padding: 1.25rem; color: #1d1520; background: #fff; }
+    body { font-family: system-ui, sans-serif; line-height: 1.55; margin: 0 auto; max-width: 52rem; padding: 1.25rem; color: #1d1520; background: #fff; overflow-wrap: anywhere; }
     h1 { font-size: 1.6rem; } h2 { font-size: 1.25rem; margin-top: 2rem; } h3 { font-size: 1.05rem; }
     article { border: 1px solid #d8cdd6; border-radius: 0.6rem; padding: 0.9rem 1rem; margin-bottom: 1rem; }
     pre { background: #f1ecf7; padding: 0.5rem; border-radius: 0.4rem; white-space: pre-wrap; word-break: break-word; }
@@ -38,6 +38,7 @@
   <h3>qa-broken-link</h3>
   <p><span class="badge">Serious</span> <span class="badge">Automatic issue</span></p>
   <p>Links to pages with an HTTP error: 404 https://demo.pinkbridge.test/no-existe.html</p>
+  <p>Where: https://demo.pinkbridge.test/ (desktop)</p>
   <p>No related WCAG criterion (best practice)</p>
   <p><strong>Recommendation:</strong> Fix the link destination or remove the link.</p>
   <p>Review status: pending</p>
@@ -48,11 +49,12 @@
   <h3>image-alt</h3>
   <p><span class="badge">Critical</span> <span class="badge">Automatic issue</span></p>
   <p>An image has no alternative text, so a screen reader cannot describe it.</p>
+  <p>Where: https://demo.pinkbridge.test/servicios.html (desktop)</p>
   <p>WCAG 1.1.1</p>
   <p><strong>Recommendation:</strong> Add a descriptive alt attribute. If the image is decorative, use alt=&quot;&quot; or aria-hidden=&quot;true&quot;.</p>
   <p>Review status: pending</p>
   <p>Affected elements: 1</p>
-  <ol><li><p>Selector: <code>img</code></p><pre><code>&lt;img src=&quot;/logo.png&quot; width=&quot;120&quot; height=&quot;40&quot;&gt;</code></pre><pre><code>Fix any of the following:
+  <ol><li><p>Selector: <code>img</code></p><pre><code>&lt;img src=&quot;/logo.png&quot; width=&quot;120&quot; height=&quot;40&quot;&gt;</code></pre><pre lang="en"><code>Fix any of the following:
   Element does not have an alt attribute
   aria-label attribute does not exist or is empty
   aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty
@@ -63,6 +65,7 @@
   <h3>qa-resource-error</h3>
   <p><span class="badge">Serious</span> <span class="badge">Automatic issue</span></p>
   <p>Resources that respond with an HTTP error: 404 https://demo.pinkbridge.test/logo.png</p>
+  <p>Where: https://demo.pinkbridge.test/servicios.html (desktop)</p>
   <p>No related WCAG criterion (best practice)</p>
   <p><strong>Recommendation:</strong> Fix or remove the broken resources (images, scripts, style sheets).</p>
   <p>Review status: pending</p>
@@ -73,11 +76,12 @@
   <h3>image-alt</h3>
   <p><span class="badge">Critical</span> <span class="badge">Automatic issue</span></p>
   <p>An image has no alternative text, so a screen reader cannot describe it.</p>
+  <p>Where: https://demo.pinkbridge.test/servicios.html (tablet)</p>
   <p>WCAG 1.1.1</p>
   <p><strong>Recommendation:</strong> Add a descriptive alt attribute. If the image is decorative, use alt=&quot;&quot; or aria-hidden=&quot;true&quot;.</p>
   <p>Review status: pending</p>
   <p>Affected elements: 1</p>
-  <ol><li><p>Selector: <code>img</code></p><pre><code>&lt;img src=&quot;/logo.png&quot; width=&quot;120&quot; height=&quot;40&quot;&gt;</code></pre><pre><code>Fix any of the following:
+  <ol><li><p>Selector: <code>img</code></p><pre><code>&lt;img src=&quot;/logo.png&quot; width=&quot;120&quot; height=&quot;40&quot;&gt;</code></pre><pre lang="en"><code>Fix any of the following:
   Element does not have an alt attribute
   aria-label attribute does not exist or is empty
   aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty
@@ -88,6 +92,7 @@
   <h3>qa-resource-error</h3>
   <p><span class="badge">Serious</span> <span class="badge">Automatic issue</span></p>
   <p>Resources that respond with an HTTP error: 404 https://demo.pinkbridge.test/logo.png</p>
+  <p>Where: https://demo.pinkbridge.test/servicios.html (tablet)</p>
   <p>No related WCAG criterion (best practice)</p>
   <p><strong>Recommendation:</strong> Fix or remove the broken resources (images, scripts, style sheets).</p>
   <p>Review status: pending</p>
@@ -98,11 +103,12 @@
   <h3>image-alt</h3>
   <p><span class="badge">Critical</span> <span class="badge">Automatic issue</span></p>
   <p>An image has no alternative text, so a screen reader cannot describe it.</p>
+  <p>Where: https://demo.pinkbridge.test/servicios.html (mobile)</p>
   <p>WCAG 1.1.1</p>
   <p><strong>Recommendation:</strong> Add a descriptive alt attribute. If the image is decorative, use alt=&quot;&quot; or aria-hidden=&quot;true&quot;.</p>
   <p>Review status: pending</p>
   <p>Affected elements: 1</p>
-  <ol><li><p>Selector: <code>img</code></p><pre><code>&lt;img src=&quot;/logo.png&quot; width=&quot;120&quot; height=&quot;40&quot;&gt;</code></pre><pre><code>Fix any of the following:
+  <ol><li><p>Selector: <code>img</code></p><pre><code>&lt;img src=&quot;/logo.png&quot; width=&quot;120&quot; height=&quot;40&quot;&gt;</code></pre><pre lang="en"><code>Fix any of the following:
   Element does not have an alt attribute
   aria-label attribute does not exist or is empty
   aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty
@@ -113,6 +119,7 @@
   <h3>qa-resource-error</h3>
   <p><span class="badge">Serious</span> <span class="badge">Automatic issue</span></p>
   <p>Resources that respond with an HTTP error: 404 https://demo.pinkbridge.test/logo.png</p>
+  <p>Where: https://demo.pinkbridge.test/servicios.html (mobile)</p>
   <p>No related WCAG criterion (best practice)</p>
   <p><strong>Recommendation:</strong> Fix or remove the broken resources (images, scripts, style sheets).</p>
   <p>Review status: pending</p>
@@ -123,6 +130,7 @@
   <h3>qa-page-unreachable</h3>
   <p><span class="badge">Serious</span> <span class="badge">Automatic issue</span></p>
   <p>The page could not be audited on desktop (http_error (HTTP 404)): The page responded with HTTP status 404.</p>
+  <p>Where: https://demo.pinkbridge.test/no-existe.html (desktop)</p>
   <p>No related WCAG criterion (best practice)</p>
   <p><strong>Recommendation:</strong> Check that the page loads at this size and in this environment.</p>
   <p>Review status: pending</p>
@@ -133,6 +141,7 @@
   <h3>qa-page-unreachable</h3>
   <p><span class="badge">Serious</span> <span class="badge">Automatic issue</span></p>
   <p>The page could not be audited on tablet (http_error (HTTP 404)): The page responded with HTTP status 404.</p>
+  <p>Where: https://demo.pinkbridge.test/no-existe.html (tablet)</p>
   <p>No related WCAG criterion (best practice)</p>
   <p><strong>Recommendation:</strong> Check that the page loads at this size and in this environment.</p>
   <p>Review status: pending</p>
@@ -143,6 +152,7 @@
   <h3>qa-page-unreachable</h3>
   <p><span class="badge">Serious</span> <span class="badge">Automatic issue</span></p>
   <p>The page could not be audited on mobile (http_error (HTTP 404)): The page responded with HTTP status 404.</p>
+  <p>Where: https://demo.pinkbridge.test/no-existe.html (mobile)</p>
   <p>No related WCAG criterion (best practice)</p>
   <p><strong>Recommendation:</strong> Check that the page loads at this size and in this environment.</p>
   <p>Review status: pending</p>
@@ -155,6 +165,7 @@
   <h3>qa-console-error</h3>
   <p><span class="badge">Moderate</span> <span class="badge">Manual review</span></p>
   <p>Errors in the browser console: Error de consola intencionado para la prueba QA</p>
+  <p>Where: https://demo.pinkbridge.test/ (desktop)</p>
   <p>No related WCAG criterion (best practice)</p>
   <p><strong>Recommendation:</strong> Check whether the error affects the page. It may come from a third party.</p>
   <p>Review status: pending</p>
@@ -165,6 +176,7 @@
   <h3>qa-console-error</h3>
   <p><span class="badge">Moderate</span> <span class="badge">Manual review</span></p>
   <p>Errors in the browser console: Error de consola intencionado para la prueba QA</p>
+  <p>Where: https://demo.pinkbridge.test/ (tablet)</p>
   <p>No related WCAG criterion (best practice)</p>
   <p><strong>Recommendation:</strong> Check whether the error affects the page. It may come from a third party.</p>
   <p>Review status: pending</p>
@@ -175,6 +187,7 @@
   <h3>qa-console-error</h3>
   <p><span class="badge">Moderate</span> <span class="badge">Manual review</span></p>
   <p>Errors in the browser console: Error de consola intencionado para la prueba QA</p>
+  <p>Where: https://demo.pinkbridge.test/ (mobile)</p>
   <p>No related WCAG criterion (best practice)</p>
   <p><strong>Recommendation:</strong> Check whether the error affects the page. It may come from a third party.</p>
   <p>Review status: pending</p>
@@ -185,6 +198,7 @@
   <h3>qa-console-error</h3>
   <p><span class="badge">Moderate</span> <span class="badge">Manual review</span></p>
   <p>Errors in the browser console: Failed to load resource: the server responded with a status of 404 (Not Found)</p>
+  <p>Where: https://demo.pinkbridge.test/servicios.html (desktop)</p>
   <p>No related WCAG criterion (best practice)</p>
   <p><strong>Recommendation:</strong> Check whether the error affects the page. It may come from a third party.</p>
   <p>Review status: pending</p>
@@ -195,6 +209,7 @@
   <h3>qa-console-error</h3>
   <p><span class="badge">Moderate</span> <span class="badge">Manual review</span></p>
   <p>Errors in the browser console: Failed to load resource: the server responded with a status of 404 (Not Found)</p>
+  <p>Where: https://demo.pinkbridge.test/servicios.html (tablet)</p>
   <p>No related WCAG criterion (best practice)</p>
   <p><strong>Recommendation:</strong> Check whether the error affects the page. It may come from a third party.</p>
   <p>Review status: pending</p>
@@ -205,6 +220,7 @@
   <h3>qa-console-error</h3>
   <p><span class="badge">Moderate</span> <span class="badge">Manual review</span></p>
   <p>Errors in the browser console: Failed to load resource: the server responded with a status of 404 (Not Found)</p>
+  <p>Where: https://demo.pinkbridge.test/servicios.html (mobile)</p>
   <p>No related WCAG criterion (best practice)</p>
   <p><strong>Recommendation:</strong> Check whether the error affects the page. It may come from a third party.</p>
   <p>Review status: pending</p>
@@ -215,6 +231,7 @@
   <h3>qa-form-no-feedback</h3>
   <p><span class="badge">Serious</span> <span class="badge">Manual review</span></p>
   <p>Form 1 accepts an empty submission without showing any error, although it has required fields (2) or typed fields.</p>
+  <p>Where: https://demo.pinkbridge.test/contacto.html (desktop)</p>
   <p>No related WCAG criterion (best practice)</p>
   <p><strong>Recommendation:</strong> Validate on client and server, and show the error next to the field (aria-invalid and visible text).</p>
   <p>Review status: pending</p>

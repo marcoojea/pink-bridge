@@ -1,0 +1,1 @@
+{"root":["./playwright.config.ts","./playwright.docs.config.ts","./tests/docs/capturas.spec.ts","./tests/e2e/app.spec.ts","./scripts/make-demo-snapshot.ts"],"version":"6.0.3"}

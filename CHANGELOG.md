@@ -32,3 +32,4 @@ Pink Bridge aún no tiene versiones publicadas.
 - Cada vista tiene su propio título de pestaña y recibe el foco al navegar.
 - Casilla de recorrido de sitio centrada en la interfaz.
 - Etiqueta de accesibilidad de los botones «Repetir revisión» y «Ver cómo arreglarlo».
+- El informe de un sitio no decía en qué página ni en qué tamaño estaba cada incidencia.
