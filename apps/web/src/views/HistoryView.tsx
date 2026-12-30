@@ -89,7 +89,7 @@ export function HistoryView() {
         </>
       )}
 
-      {items !== null && items.length === 0 && (
+      {items?.length === 0 && (
         <div className="empty">
           <p>Todavía no has revisado ninguna página.</p>
           <p>
