@@ -151,6 +151,30 @@ test("los números de la captura y la lista abren el mismo problema", async ({ p
   await expect(button).toBeInViewport();
 });
 
+test("el recorte ampliado guarda la proporción exacta para no desviar la imagen", async ({
+  page,
+}) => {
+  await runDemo(page);
+  const detail = await openProblem(page, IMAGE_PROBLEM);
+  const crop = detail.getByRole("img", { name: /^Detalle de la captura/ });
+  await expect(crop).toBeVisible();
+
+  // La imagen se coloca en porcentajes del hueco: si le falta 1 px de alto, en una página larga
+  // el recorte se desvía decenas de píxeles.
+  const missing = await page.evaluate(`(() => {
+    const element = document.querySelector(".crop");
+    const style = getComputedStyle(element);
+    const [width, height] = style.aspectRatio.split("/").map(Number);
+    const outer = element.getBoundingClientRect();
+    const borders = (...sides) =>
+      sides.reduce((sum, side) => sum + parseFloat(style["border" + side + "Width"]), 0);
+    const innerWidth = outer.width - borders("Left", "Right");
+    const innerHeight = outer.height - borders("Top", "Bottom");
+    return Math.abs((innerWidth * height) / width - innerHeight);
+  })()`);
+  expect(missing).toBeLessThan(0.1);
+});
+
 test("los resultados avisan de que la revisión manual no está aprobada", async ({ page }) => {
   await runDemo(page);
   await expect(page.getByText(/Pink Bridge ayuda a encontrar problemas/)).toBeVisible();
