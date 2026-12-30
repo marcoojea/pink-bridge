@@ -1,14 +1,20 @@
 import { createHash } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { createApiError } from "@pink-bridge/shared";
+import { createApiError, DEFAULT_LANGUAGE, languageSchema } from "@pink-bridge/shared";
 import type { AnalysisService } from "../analysis/service.js";
 import { ServiceError } from "../analysis/service.js";
 import { buildAgentPrompts } from "../reports/agentPrompts.js";
 import { buildReport, renderReportHtml, renderReportJson } from "../reports/report.js";
 
 const paramsSchema = z.object({ id: z.uuid() }).strict();
-const querySchema = z.object({ format: z.enum(["json", "html"]).default("json") }).strict();
+const querySchema = z
+  .object({
+    format: z.enum(["json", "html"]).default("json"),
+    lang: languageSchema.default(DEFAULT_LANGUAGE),
+  })
+  .strict();
+const promptQuerySchema = z.object({ lang: languageSchema.default(DEFAULT_LANGUAGE) }).strict();
 
 const HTML_CSP = "default-src 'none'; style-src 'unsafe-inline'";
 
@@ -37,7 +43,12 @@ export function registerReportRoutes(app: FastifyInstance, service: AnalysisServ
     if (!query.success) {
       return reply
         .code(400)
-        .send(createApiError("validation_error", "El formato debe ser json o html."));
+        .send(
+          createApiError(
+            "validation_error",
+            "El formato debe ser json o html, y el idioma, es o en.",
+          ),
+        );
     }
     if (!params.success) {
       return reply.code(404).send(createApiError("not_found", "Análisis no encontrado."));
@@ -50,7 +61,7 @@ export function registerReportRoutes(app: FastifyInstance, service: AnalysisServ
       }
       const filename = `pink-bridge-${params.data.id}.${query.data.format}`;
       // Un análisis completado no cambia; solo cambian sus revisiones. La clave lo refleja.
-      const key = `${params.data.id}|${query.data.format}|${digest(data.reviews)}`;
+      const key = `${params.data.id}|${query.data.format}|${query.data.lang}|${digest(data.reviews)}`;
       let body = reportCache.get(key);
       if (body === undefined) {
         const model = buildReport(
@@ -58,6 +69,7 @@ export function registerReportRoutes(app: FastifyInstance, service: AnalysisServ
           data.findings,
           data.reviews,
           new Date().toISOString(),
+          query.data.lang,
         );
         body = query.data.format === "html" ? renderReportHtml(model) : renderReportJson(model);
         rememberReport(reportCache, key, body);
@@ -84,6 +96,12 @@ export function registerReportRoutes(app: FastifyInstance, service: AnalysisServ
 
   app.get("/api/analyses/:id/agent-prompts", async (request, reply) => {
     const params = paramsSchema.safeParse(request.params);
+    const query = promptQuerySchema.safeParse(request.query);
+    if (!query.success) {
+      return reply
+        .code(400)
+        .send(createApiError("validation_error", "El idioma debe ser es o en."));
+    }
     if (!params.success) {
       return reply.code(404).send(createApiError("not_found", "Análisis no encontrado."));
     }
@@ -92,7 +110,12 @@ export function registerReportRoutes(app: FastifyInstance, service: AnalysisServ
       if (!data) {
         return await reply.code(404).send(createApiError("not_found", "Análisis no encontrado."));
       }
-      const markdown = buildAgentPrompts(data.analysis, data.findings, data.reviews);
+      const markdown = buildAgentPrompts(
+        data.analysis,
+        data.findings,
+        data.reviews,
+        query.data.lang,
+      );
       return await reply
         .header("content-type", "text/markdown; charset=utf-8")
         .header(
