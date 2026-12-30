@@ -35,7 +35,11 @@ function rememberReport(cache: Map<string, string>, key: string, body: string): 
   }
 }
 
-export function registerReportRoutes(app: FastifyInstance, service: AnalysisService): void {
+export function registerReportRoutes(
+  app: FastifyInstance,
+  service: AnalysisService,
+  options: { readonly cache: boolean } = { cache: true },
+): void {
   const reportCache = new Map<string, string>();
   app.get("/api/analyses/:id/report", async (request, reply) => {
     const params = paramsSchema.safeParse(request.params);
@@ -80,7 +84,7 @@ export function registerReportRoutes(app: FastifyInstance, service: AnalysisServ
           query.data.format === "html"
             ? renderReportHtml(model, data.findings, captures)
             : renderReportJson(model);
-        if (captures.length === 0) {
+        if (options.cache && captures.length === 0) {
           rememberReport(reportCache, key, body);
         }
       }

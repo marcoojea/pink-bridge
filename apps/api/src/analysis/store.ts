@@ -147,6 +147,28 @@ export class InMemoryAnalysisStore implements AnalysisStore {
     });
   }
 
+  /**
+   * Borra las revisiones terminadas antes de `before` y, si siguen siendo más de `maxStored`, las más
+   * antiguas. Solo existe en memoria: en SQLite el historial no se borra.
+   */
+  prune(before: string, maxStored: number): number {
+    const finished = [...this.analyses.values()]
+      .filter((item) => item.finishedAt !== null)
+      .sort((a, b) => (b.finishedAt ?? "").localeCompare(a.finishedAt ?? ""));
+    const expired = finished.filter(
+      (item, index) => index >= maxStored || (item.finishedAt ?? "") < before,
+    );
+    for (const { id } of expired) {
+      for (const finding of this.findingsByAnalysis.get(id) ?? []) {
+        this.reviews.delete(finding.id);
+      }
+      this.findingsByAnalysis.delete(id);
+      this.screenshots.delete(id);
+      this.analyses.delete(id);
+    }
+    return expired.length;
+  }
+
   listByStatus(statuses: readonly AnalysisStatus[]): Promise<AnalysisRecord[]> {
     return Promise.resolve(
       [...this.analyses.values()]
