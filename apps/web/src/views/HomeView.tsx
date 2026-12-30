@@ -6,6 +6,7 @@ import { useTexts, type Texts } from "../i18n/index.js";
 import { Glossary } from "../components/Glossary.js";
 import { analysisHref, navigateTo, routeHref } from "../router.js";
 
+import { useViewHeading } from "../viewHeading.js";
 import { DEMO } from "../demo.js";
 export type UrlProblem = keyof Texts["home"]["urlErrors"];
 
@@ -52,6 +53,7 @@ function writeDraft(value: string): void {
 
 export function HomeView() {
   const t = useTexts();
+  const headingRef = useViewHeading(t.home.title);
   const [url, setUrl] = useState(readDraft);
   const [fieldError, setFieldError] = useState<UrlProblem | null>(null);
   const [serverError, setServerError] = useState<unknown>(null);
@@ -114,7 +116,7 @@ export function HomeView() {
 
   return (
     <section aria-labelledby="titulo-inicio" className="card">
-      <h1 id="titulo-inicio" tabIndex={-1}>
+      <h1 id="titulo-inicio" tabIndex={-1} ref={headingRef}>
         {t.home.title}
       </h1>
       <p className="lead">{t.home.lead}</p>

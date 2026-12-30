@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { Analysis } from "@pink-bridge/shared";
 import { createAnalysis, listAnalyses } from "../api/client.js";
 import { CompareForm } from "../components/CompareForm.js";
@@ -7,6 +7,7 @@ import { messageOf } from "../errors.js";
 import { useTexts } from "../i18n/index.js";
 import { formatDate, formatDuration } from "../labels.js";
 
+import { useViewHeading } from "../viewHeading.js";
 import { DEMO } from "../demo.js";
 const PAGE_SIZE = 20;
 
@@ -17,11 +18,7 @@ export function HistoryView() {
   const [total, setTotal] = useState(0);
   const [error, setError] = useState<unknown>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
-  const headingRef = useRef<HTMLHeadingElement>(null);
-
-  useEffect(() => {
-    headingRef.current?.focus();
-  }, []);
+  const headingRef = useViewHeading(t.history.title);
 
   useEffect(() => {
     const controller = new AbortController();

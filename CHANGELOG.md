@@ -26,5 +26,7 @@ Pink Bridge aún no tiene versiones publicadas.
 
 ### Corregido
 
+- «Saltar al contenido» llevaba a «No encontramos esta página» en vez de saltar.
+- Cada vista tiene su propio título de pestaña y recibe el foco al navegar.
 - Casilla de recorrido de sitio centrada en la interfaz.
 - Etiqueta de accesibilidad de los botones «Repetir revisión» y «Ver cómo arreglarlo».

@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { HomeView } from "./views/HomeView.js";
 import { routeHref, useRoute } from "./router.js";
+import { useViewHeading } from "./viewHeading.js";
 
 // Las vistas poco frecuentes se cargan al abrirlas: la portada llega antes.
 import { DEMO } from "./demo.js";
@@ -23,7 +24,15 @@ export function App() {
 
   return (
     <>
-      <a className="skip-link" href="#contenido">
+      <a
+        className="skip-link"
+        href="#contenido"
+        onClick={(event) => {
+          // Las rutas van en el hash: seguir el enlace cambiaría de vista en vez de saltar.
+          event.preventDefault();
+          document.getElementById("contenido")?.focus();
+        }}
+      >
         {t.app.skip}
       </a>
       <header className="site-header">
@@ -75,18 +84,26 @@ export function App() {
             {route.name === "compare" && (
               <ComparisonView key={`${route.from}-${route.to}`} from={route.from} to={route.to} />
             )}
-            {route.name === "notFound" && (
-              <section className="card">
-                <h1 tabIndex={-1}>{t.app.notFoundTitle}</h1>
-                <p>{t.app.notFoundText}</p>
-                <p>
-                  <a href={routeHref("home")}>{t.common.backHome}</a>
-                </p>
-              </section>
-            )}
+            {route.name === "notFound" && <NotFoundView />}
           </Suspense>
         </div>
       </main>
     </>
+  );
+}
+
+function NotFoundView() {
+  const t = useTexts();
+  const headingRef = useViewHeading(t.app.notFoundTitle);
+  return (
+    <section className="card">
+      <h1 tabIndex={-1} ref={headingRef}>
+        {t.app.notFoundTitle}
+      </h1>
+      <p>{t.app.notFoundText}</p>
+      <p>
+        <a href={routeHref("home")}>{t.common.backHome}</a>
+      </p>
+    </section>
   );
 }
