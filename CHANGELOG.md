@@ -20,6 +20,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ### Corregido
 
+- Una página a la que llevan varias direcciones, como la portada con y sin `www`, se revisa y se cuenta una sola vez.
 - Al revisar varias páginas de una web real ya no se rellenan ni se envían sus formularios. Solo se prueban los de la demostración.
 - Las capturas ya no salen tapadas por avisos de cookies, chats o ventanas, esperan a las imágenes que cargan al bajar y colocan cada recuadro donde queda el elemento al acabar su animación. Tampoco se quedan sin hacer cuando la página tiene vídeos o publicaciones incrustadas que aún no han cargado.
 

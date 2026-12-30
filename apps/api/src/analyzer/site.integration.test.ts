@@ -53,7 +53,6 @@ it("revisa una sola vez la página a la que llevan varias direcciones", async ()
     allowedPorts: [port],
     testOnlyTrustedHosts: ["127.0.0.1", "localhost"],
     resolve: () => Promise.resolve(["127.0.0.1"]),
-    probe: false,
   });
 
   const reviewed = result.pages.map((entry) => (entry.ok ? entry.run.finalUrl : entry.code));
