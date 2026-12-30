@@ -157,6 +157,76 @@ export const PLAIN_EN: Readonly<Partial<Record<string, PlainText>>> = {
     what: "A screen reader may read only one, and the listener misses the rest.",
     fix: "Keep a single label with all the text.",
   },
+  "video-caption": {
+    title: "A video has no captions",
+    what: "People who can’t hear, or watch with the sound off, miss what is said.",
+    fix: "Add captions to the video. If it has no sound or is just decoration, it doesn’t need them.",
+  },
+  "scrollable-region-focusable": {
+    title: "A scrolling area doesn’t work with the keyboard",
+    what: "People who don’t use a mouse can’t scroll it, so they miss the hidden part.",
+    fix: "Make that area reachable with the Tab key.",
+  },
+  "aria-hidden-focus": {
+    title: "A hidden control can still be reached with the keyboard",
+    what: "Screen reader users land on it and hear nothing.",
+    fix: "If it is hidden, keep the focus out of it too. If it is needed, show it to everyone.",
+  },
+  "link-in-text-block": {
+    title: "A link blends in with the text",
+    what: "Only the color is different. People who don’t see colors well can’t tell it is a link.",
+    fix: "Underline the links inside a text.",
+  },
+  "svg-img-alt": {
+    title: "A drawing has no description",
+    what: "People who can’t see it don’t know what it shows.",
+    fix: "Write a short sentence saying what it shows. If it is just decoration, mark it as decorative.",
+  },
+  "role-img-alt": {
+    title: "An element used as an image has no description",
+    what: "People who can’t see it don’t know what it shows.",
+    fix: "Write a short sentence saying what it shows. If it is just decoration, mark it as decorative.",
+  },
+  "input-button-name": {
+    title: "A form button doesn’t say what it does",
+    what: "People who can’t see the screen reach this button and don’t know what it does.",
+    fix: "Give it a text that says what it does, such as “Send”.",
+  },
+  "aria-command-name": {
+    title: "A control doesn’t say what it does",
+    what: "People who can’t see the screen reach it and don’t know what it does.",
+    fix: "Give it a name that says what it does.",
+  },
+  "aria-input-field-name": {
+    title: "A field doesn’t say what to enter",
+    what: "People who can’t see the screen reach the field and don’t know what to type or choose.",
+    fix: "Give it a label that says what is asked for.",
+  },
+  "aria-dialog-name": {
+    title: "A pop-up window has no name",
+    what: "People who can’t see the screen don’t know which window has opened.",
+    fix: "Give it a title that says what it is for.",
+  },
+  "aria-required-children": {
+    title: "A group of controls is missing parts",
+    what: "A screen reader announces it as a list or a menu, but doesn’t find what it expects inside.",
+    fix: "Mark each item in the group as what it is, or remove the mark from the group.",
+  },
+  "aria-required-parent": {
+    title: "A control is outside its group",
+    what: "A screen reader can’t say which list or menu it belongs to.",
+    fix: "Put it inside its group, or remove that mark.",
+  },
+  "label-content-name-mismatch": {
+    title: "A control’s name doesn’t match what it shows",
+    what: "People who use their voice say what they see, and the control doesn’t respond.",
+    fix: "Make the internal name include the text on the screen.",
+  },
+  tabindex: {
+    title: "The keyboard order is forced",
+    what: "When you press Tab, the focus jumps around instead of following the page.",
+    fix: "Remove that manual order and let it follow the page.",
+  },
   "qa-resource-error": {
     title: "Some of the page’s files don’t load",
     what: "An image, a style or a feature may be missing.",
