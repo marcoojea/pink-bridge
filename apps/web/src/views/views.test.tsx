@@ -253,6 +253,15 @@ describe("Análisis", () => {
     expect(within(detail).getByText("img.logo")).toBeTruthy();
     expect(within(detail).getByText(/WCAG 1\.1\.1/)).toBeTruthy();
 
+    // Escape en la nota no cierra: se perdería lo escrito.
+    fireEvent.keyDown(within(detail).getByLabelText("Nota (opcional)"), { key: "Escape" });
+    expect(detail.isConnected).toBe(true);
+    fireEvent.keyDown(detail, { key: "Escape" });
+    expect(detail.isConnected).toBe(false);
+    expect(document.activeElement?.getAttribute("aria-label")).toBe(
+      "Ver cómo arreglarlo: Imagen sin descripción",
+    );
+
     fireEvent.click(
       screen.getByRole("button", {
         name: "Ver cómo arreglarlo: Regla técnica focus-order-semantics",
@@ -267,6 +276,31 @@ describe("Análisis", () => {
 });
 
 describe("Histórico", () => {
+  it("pasa de página y, en los extremos, el botón conserva el foco y no hace nada", async () => {
+    const mock = stubFetch(() => ({
+      status: 200,
+      body: { items: [makeAnalysis({ status: "completed" })], total: 25, limit: 20, offset: 0 },
+    }));
+    window.location.hash = "#/historial";
+    render(<App />);
+
+    expect(await screen.findByText("Página 1 de 2")).toBeTruthy();
+    const next = screen.getByRole("button", { name: "Siguiente" });
+    next.focus();
+    fireEvent.click(next);
+    expect(await screen.findByText("Página 2 de 2")).toBeTruthy();
+    expect(next.getAttribute("aria-disabled")).toBe("true");
+    expect(document.activeElement).toBe(next);
+
+    const requests = mock.mock.calls.length;
+    fireEvent.click(next);
+    expect(screen.getByText("Página 2 de 2")).toBeTruthy();
+    expect(mock.mock.calls).toHaveLength(requests);
+
+    fireEvent.click(screen.getByRole("button", { name: "Anterior" }));
+    expect(await screen.findByText("Página 1 de 2")).toBeTruthy();
+  });
+
   it("lista los análisis con su estado y permite repetir uno", async () => {
     const mock = stubFetch((url, init) => {
       if (url.startsWith("/api/analyses?") && (init?.method ?? "GET") === "GET") {
