@@ -48,9 +48,11 @@ export function AgentPromptPanel({ analysisId }: { readonly analysisId: string }
         <button
           type="button"
           className="secondary"
-          disabled={copy.kind === "busy"}
+          aria-disabled={copy.kind === "busy"}
           onClick={() => {
-            void copyPrompt();
+            if (copy.kind !== "busy") {
+              void copyPrompt();
+            }
           }}
         >
           {t.prompt.copy}

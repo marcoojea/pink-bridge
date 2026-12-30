@@ -39,6 +39,9 @@ export function HistoryView() {
   }, [offset]);
 
   async function repeat(analysis: Analysis): Promise<void> {
+    if (busyId !== null) {
+      return;
+    }
     setBusyId(analysis.id);
     setError(null);
     try {
@@ -113,7 +116,8 @@ export function HistoryView() {
               <button
                 type="button"
                 className="secondary"
-                disabled={busyId !== null || DEMO}
+                aria-disabled={busyId !== null}
+                disabled={DEMO}
                 aria-label={t.history.repeatOf(analysis.url)}
                 onClick={() => {
                   void repeat(analysis);
@@ -131,7 +135,7 @@ export function HistoryView() {
           <button
             type="button"
             className="secondary"
-            disabled={offset === 0}
+            aria-disabled={offset === 0}
             onClick={() => {
               setOffset(Math.max(0, offset - PAGE_SIZE));
             }}
@@ -142,9 +146,11 @@ export function HistoryView() {
           <button
             type="button"
             className="secondary"
-            disabled={offset + PAGE_SIZE >= total}
+            aria-disabled={offset + PAGE_SIZE >= total}
             onClick={() => {
-              setOffset(offset + PAGE_SIZE);
+              if (offset + PAGE_SIZE < total) {
+                setOffset(offset + PAGE_SIZE);
+              }
             }}
           >
             {t.history.next}

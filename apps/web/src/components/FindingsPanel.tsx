@@ -32,6 +32,8 @@ export function filterFindings(findings: readonly Finding[], filters: FindingFil
   );
 }
 
+const DETAIL_ID = "detalle-incidencia";
+
 const IMPACT_OPTIONS: readonly Impact[] = ["critical", "serious", "moderate", "minor", "unknown"];
 
 /** Lee los filtros de la query del hash; los valores desconocidos se ignoran. */
@@ -54,6 +56,7 @@ export function FindingsPanel({ analysisId }: { readonly analysisId: string }) {
   const [filters, setFilters] = useState<FindingFilters>(() => filtersFromParams(hashParams()));
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const detailRef = useRef<HTMLElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -98,9 +101,32 @@ export function FindingsPanel({ analysisId }: { readonly analysisId: string }) {
   const selected = findings?.find((finding) => finding.id === selectedId) ?? null;
 
   useEffect(() => {
-    if (selected !== null) {
-      detailRef.current?.focus();
+    const detail = detailRef.current;
+    if (selected !== null && detail !== null) {
+      // El detalle puede ser más alto que la pantalla: se lee desde su título, no desde la mitad.
+      detail.focus({ preventScroll: true });
+      detail.scrollIntoView({ block: "start" });
     }
+  }, [selected]);
+
+  // Escape cierra el detalle y devuelve el foco al botón que lo abrió. En la nota y el desplegable no
+  // hace nada: cerrar por error perdería lo escrito.
+  useEffect(() => {
+    if (selected === null) {
+      return;
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target;
+      const editing = target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement;
+      if (event.key === "Escape" && !editing) {
+        triggerRef.current?.focus();
+        setSelectedId(null);
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+    };
   }, [selected]);
 
   if (loadError !== null) {
@@ -247,7 +273,8 @@ export function FindingsPanel({ analysisId }: { readonly analysisId: string }) {
                     type="button"
                     className="secondary"
                     aria-expanded={selectedId === finding.id}
-                    aria-controls="detalle-incidencia"
+                    aria-controls={selectedId === finding.id ? DETAIL_ID : undefined}
+                    ref={selectedId === finding.id ? triggerRef : undefined}
                     aria-label={`${selectedId === finding.id ? t.findings.hide : t.findings.show}: ${t.ruleTitle(finding.ruleId)}`}
                     onClick={() => {
                       setSelectedId(selectedId === finding.id ? null : finding.id);
@@ -255,22 +282,21 @@ export function FindingsPanel({ analysisId }: { readonly analysisId: string }) {
                   >
                     {selectedId === finding.id ? t.findings.hide : t.findings.show}
                   </button>
+                  {selectedId === finding.id && (
+                    <FindingDetail
+                      finding={finding}
+                      detailRef={detailRef}
+                      review={reviews[finding.id]}
+                      onSaved={(saved) => {
+                        setReviews((current) => ({ ...current, [saved.findingId]: saved }));
+                      }}
+                    />
+                  )}
                 </li>
               ))}
             </ul>
           )}
         </>
-      )}
-
-      {selected !== null && (
-        <FindingDetail
-          finding={selected}
-          detailRef={detailRef}
-          review={reviews[selected.id]}
-          onSaved={(saved) => {
-            setReviews((current) => ({ ...current, [saved.findingId]: saved }));
-          }}
-        />
       )}
     </section>
   );
@@ -294,15 +320,15 @@ function FindingDetail({
 
   return (
     <section
-      id="detalle-incidencia"
+      id={DETAIL_ID}
       aria-labelledby="titulo-detalle"
       className="detail"
       tabIndex={-1}
       ref={detailRef}
     >
-      <h3 id="titulo-detalle">
+      <h4 id="titulo-detalle">
         {t.findings.detailTitle} {title}
-      </h3>
+      </h4>
       <p className="badges">
         <span className={`badge badge-${finding.impact}`}>{t.impacts[finding.impact]}</span>
         <span className="badge badge-kind">{t.kinds[finding.kind]}</span>
@@ -313,17 +339,17 @@ function FindingDetail({
 
       {isReview && <p className="notice">{t.findings.needsReviewHelp}</p>}
 
-      <h4>{t.findings.meaning}</h4>
+      <h5>{t.findings.meaning}</h5>
       <p>{text.description}</p>
 
-      <h4>{t.findings.wcagTitle}</h4>
+      <h5>{t.findings.wcagTitle}</h5>
       {finding.wcagReferences.length > 0 ? (
         <p>{t.findings.wcag(finding.wcagReferences.join(", "))}</p>
       ) : (
         <p>{t.findings.noWcag}</p>
       )}
 
-      <h4>{t.findings.fix}</h4>
+      <h5>{t.findings.fix}</h5>
       <p>{text.recommendation}</p>
 
       {finding.helpUrl !== null && (
@@ -334,7 +360,7 @@ function FindingDetail({
         </p>
       )}
 
-      <h4>{t.findings.location}</h4>
+      <h5>{t.findings.location}</h5>
       <p className="hint">{t.findings.locationHint}</p>
       {finding.nodes.length < finding.affectedNodeCount && (
         <p className="hint">
@@ -354,7 +380,10 @@ function FindingDetail({
                     <code>{item.content}</code>
                   </pre>
                 ) : (
-                  <p className="hint">{item.content}</p>
+                  // axe-core solo da este resumen en inglés.
+                  <p className="hint" lang="en">
+                    {item.content}
+                  </p>
                 )}
                 {item.redacted && <p className="hint">{t.findings.redacted}</p>}
               </div>

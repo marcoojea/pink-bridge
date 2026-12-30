@@ -329,7 +329,9 @@ button.secondary {
   border-color: var(--color-border);
 }
 
-button:disabled {
+/* aria-disabled: el botón conserva el foco mientras trabaja; con disabled se perdería. */
+button:disabled,
+button[aria-disabled="true"] {
   opacity: 0.6;
   cursor: progress;
 }
@@ -552,6 +554,12 @@ button:disabled {
   padding: 16px;
 }
 
+.finding-item > .detail {
+  flex: 1 1 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .finding-item > div,
 .history-item > div {
   flex: 1 1 16rem;
@@ -560,6 +568,7 @@ button:disabled {
 }
 
 .detail {
+  scroll-margin-top: 12px;
   border-top: 1px solid var(--color-border);
   padding-top: 16px;
 }
@@ -591,7 +600,7 @@ button {
     opacity 160ms var(--ease-out);
 }
 
-button:active:not(:disabled) {
+button:active:not(:disabled, [aria-disabled="true"]) {
   transform: scale(0.97);
 }
 
@@ -790,7 +799,7 @@ a.secondary-link {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  button:hover:not(:disabled) {
+  button:hover:not(:disabled, [aria-disabled="true"]) {
     opacity: 0.92;
   }
 }
@@ -819,7 +828,7 @@ a.secondary-link {
     transition: none !important;
   }
 
-  button:active:not(:disabled) {
+  button:active:not(:disabled, [aria-disabled="true"]) {
     transform: none;
   }
 }
@@ -868,6 +877,7 @@ a.secondary-link {
 
 .access-form input {
   min-width: 14rem;
+  min-height: 44px;
 }
 
 /* Cambio de idioma: a mano, pero con menos peso que las acciones de la página. */
@@ -876,4 +886,27 @@ a.secondary-link {
   min-height: 0;
   padding: 6px 12px;
   font-size: 0.9rem;
+}
+
+/* Objetivos táctiles de 24 px como mínimo (WCAG 2.5.8), también en enlaces sueltos. */
+.nav-list a,
+.access summary,
+.agent-panel summary {
+  display: inline-block;
+  padding-block: 4px;
+}
+
+.access summary,
+.agent-panel summary {
+  display: list-item;
+}
+
+/* Los subtítulos del detalle no pueden verse más pequeños que el texto que encabezan. */
+.detail h4 {
+  font-size: 1.15rem;
+}
+
+.detail h5 {
+  margin: 20px 0 4px;
+  font-size: 1rem;
 }

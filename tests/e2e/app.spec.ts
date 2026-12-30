@@ -252,6 +252,14 @@ test("el formulario de revisión se recorre completo con teclado", async ({ page
   await expect(detail.getByRole("button", { name: "Guardar mi seguimiento" })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(detail.getByRole("status")).toHaveText("Tu seguimiento está guardado.");
+  await expect(detail.getByRole("button", { name: "Guardar mi seguimiento" })).toBeFocused();
+
+  // Escape cierra el detalle y devuelve el foco al botón que lo abrió.
+  await page.keyboard.press("Escape");
+  await expect(detail).toBeHidden();
+  await expect(
+    page.getByRole("button", { name: "Ver cómo arreglarlo: Imagen sin descripción" }),
+  ).toBeFocused();
 });
 
 test("el recorrido de sitio muestra el resumen con páginas auditadas", async ({ page }) => {
@@ -313,4 +321,21 @@ test("en inglés, el recorrido completo y los informes salen en inglés y sin er
   // La elección se recuerda al volver a abrir la herramienta.
   await page.reload();
   await expect(page.getByRole("heading", { level: 1, name: "Results of the check" })).toBeVisible();
+});
+
+test("los resultados con un detalle abierto pasan axe en claro, oscuro y a 320 px", async ({
+  page,
+}) => {
+  await runDemo(page);
+  await page.getByRole("button", { name: "Ver cómo arreglarlo: Imagen sin descripción" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Cómo arreglar: Imagen sin descripción" }),
+  ).toBeInViewport();
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await expectNoAxeViolations(page);
+  }
+  await page.setViewportSize({ width: 320, height: 640 });
+  await expectNoAxeViolations(page);
+  await expectNoHorizontalScroll(page);
 });
