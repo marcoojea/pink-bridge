@@ -8,8 +8,6 @@ import { createFixedWindowLimiter } from "./guards.js";
  * conserva los identificadores de sus revisiones), nada se escribe en disco y todo caduca.
  */
 export interface PublicMode {
-  /** Carpeta con la interfaz compilada, que sirve la propia API. */
-  readonly webRoot?: string;
   readonly perVisitorPerDay: number;
   /** Tope diario entre todas las visitas: protege el gasto del alojamiento. */
   readonly perDay: number;

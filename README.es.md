@@ -57,6 +57,16 @@ Desde ese momento, el trabajo falla cuando aparece un problema nuevo grave o cr√
 
 ## En tu ordenador
 
+Con [Node 24](https://nodejs.org/es/download) instalado:
+
+```bash
+git clone https://github.com/marcoojea/pink-bridge.git
+cd pink-bridge
+npm start
+```
+
+Se abre en el navegador, escribes la direcci√≥n de tu web y listo. En un Mac, las siguientes veces basta con hacer doble clic en `Pink Bridge.command`. La primera vez tarda unos minutos, porque descarga el navegador con el que revisa.
+
 Con Docker:
 
 ```bash
@@ -65,7 +75,7 @@ cd pink-bridge
 docker compose up --build   # http://127.0.0.1:8080
 ```
 
-O desde la terminal, con Node 24:
+O solo desde la terminal:
 
 ```bash
 npm ci && npm run build:shared && npx playwright install chromium

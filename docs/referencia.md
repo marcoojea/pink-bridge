@@ -45,7 +45,9 @@ npx playwright install chromium
 
 ## Ejecución local
 
-En dos terminales:
+Para usarla, `npm start` (o doble clic en `Pink Bridge.command` en un Mac): instala lo que falte, compila, arranca en <http://127.0.0.1:4310> y abre el navegador.
+
+Para desarrollar, en dos terminales:
 
 ```bash
 PINK_BRIDGE_ENABLE_DEMO=1 npm run dev:api   # API en http://127.0.0.1:3001
@@ -67,7 +69,7 @@ npm run dev:web                             # Interfaz en http://127.0.0.1:5173 
 | `PINK_BRIDGE_CREATE_PER_MINUTE` | `10`                      | Creaciones de análisis permitidas por IP y minuto; después responde `429 rate_limited`                    |
 | `PINK_BRIDGE_PUBLIC`            | desactivada               | Con `1`, servicio abierto a cualquiera: ver «Servicio público»                                            |
 | `PINK_BRIDGE_PUBLIC_PER_DAY`    | `50`                      | Revisiones al día entre todas las visitas (solo en modo público)                                          |
-| `PINK_BRIDGE_WEB_ROOT`          | sin definir               | Carpeta con la interfaz compilada, que sirve la propia API (solo en modo público)                         |
+| `PINK_BRIDGE_WEB_ROOT`          | sin definir               | Carpeta con la interfaz compilada, que sirve la propia API                                                |
 
 ## Comandos
 

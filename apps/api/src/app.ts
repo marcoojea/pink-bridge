@@ -24,6 +24,8 @@ export interface BuildAppOptions {
   store?: AnalysisStore;
   /** Abierto a cualquiera: guarda en memoria y caduca. Incompatible con `store`. */
   publicMode?: PublicMode;
+  /** Carpeta con la interfaz compilada, que sirve la propia API. */
+  webRoot?: string;
   /** Opciones del servicio (fixture de demo, límites, puertos, runner de pruebas…). */
   service?: Omit<AnalysisServiceOptions, "store" | "logger">;
 }
@@ -141,8 +143,8 @@ export function createPinkBridge(options: BuildAppOptions = {}): PinkBridgeApp {
   registerReviewRoutes(app, service);
   registerReportRoutes(app, service, { cache: publicMode === undefined });
   registerCompareRoutes(app, service);
-  if (publicMode?.webRoot !== undefined) {
-    registerWeb(app, publicMode.webRoot);
+  if (options.webRoot !== undefined) {
+    registerWeb(app, options.webRoot);
   }
 
   app.setNotFoundHandler((_request, reply) => {
