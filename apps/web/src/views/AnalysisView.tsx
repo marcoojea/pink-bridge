@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import type { Analysis } from "@pink-bridge/shared";
 import { getAnalysis } from "../api/client.js";
-import { downloadWithToken, getToken } from "../api/token.js";
 import { AgentPromptPanel } from "../components/AgentPromptPanel.js";
+import { AnalysisMeta } from "../components/results/AnalysisMeta.js";
+import { DownloadLink } from "../components/results/DownloadLink.js";
 import { FindingsPanel } from "../components/FindingsPanel.js";
 import { Glossary } from "../components/Glossary.js";
 import { SummaryCards } from "../components/SummaryCards.js";
 import { messageOf } from "../errors.js";
 import { useLanguage, useTexts, type Texts } from "../i18n/index.js";
-import { formatDate, formatDuration, STAGE_ORDER } from "../labels.js";
+import { STAGE_ORDER } from "../labels.js";
 
 import { useDocumentTitle, useViewHeading } from "../viewHeading.js";
 import { apiHref } from "../demo.js";
@@ -118,7 +119,7 @@ export function AnalysisView({ id }: { readonly id: string }) {
         <h1 id="titulo-fallo" tabIndex={-1} ref={headingRef}>
           {t.analysis.failedTitle}
         </h1>
-        <Meta analysis={analysis} />
+        <AnalysisMeta analysis={analysis} />
         <p role="alert" className="notice notice-error">
           {analysis.errorMessage === null
             ? t.analysis.failedUnknown
@@ -144,7 +145,7 @@ export function AnalysisView({ id }: { readonly id: string }) {
           {t.analysis.resultsTitle}
         </h1>
         <p className="lead">{t.analysis.summarySentence(analysis.summary)}</p>
-        <Meta analysis={analysis} />
+        <AnalysisMeta analysis={analysis} />
         <p className="notice">{t.analysis.disclaimer}</p>
       </div>
 
@@ -195,76 +196,6 @@ export function AnalysisView({ id }: { readonly id: string }) {
       <FindingsPanel analysisId={analysis.id} />
       <Glossary />
     </section>
-  );
-}
-
-/** Enlace de descarga. Con token guardado descarga con la cabecera de autorización; sin él, es un enlace normal. */
-function DownloadLink({
-  href,
-  filename,
-  children,
-}: {
-  readonly href: string;
-  readonly filename: string;
-  readonly children: string;
-}) {
-  const t = useTexts();
-  const [failed, setFailed] = useState(false);
-  return (
-    <>
-      <a
-        className="button-link secondary-link"
-        href={href}
-        download={filename}
-        onClick={(event) => {
-          if (getToken() === null) {
-            return;
-          }
-          event.preventDefault();
-          setFailed(false);
-          downloadWithToken(href, filename).catch(() => {
-            setFailed(true);
-          });
-        }}
-      >
-        {children}
-      </a>
-      {failed && (
-        <span role="alert" className="hint">
-          {t.analysis.downloadFailed}
-        </span>
-      )}
-    </>
-  );
-}
-
-function Meta({ analysis }: { readonly analysis: Analysis }) {
-  const t = useTexts();
-  return (
-    <dl className="meta">
-      <div>
-        <dt>{t.analysis.metaUrl}</dt>
-        <dd>{analysis.url}</dd>
-      </div>
-      <div>
-        <dt>{t.analysis.metaStatus}</dt>
-        <dd>{t.statuses[analysis.status]}</dd>
-      </div>
-      <div>
-        <dt>{t.analysis.metaDate}</dt>
-        <dd>{formatDate(analysis.createdAt, t.locale)}</dd>
-      </div>
-      <div>
-        <dt>{t.analysis.metaDuration}</dt>
-        <dd>{formatDuration(analysis.durationMs, t.locale)}</dd>
-      </div>
-      {analysis.axeVersion !== null && (
-        <div>
-          <dt>{t.analysis.metaEngine}</dt>
-          <dd>axe-core {analysis.axeVersion}</dd>
-        </div>
-      )}
-    </dl>
   );
 }
 
