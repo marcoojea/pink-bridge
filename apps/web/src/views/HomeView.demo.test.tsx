@@ -58,3 +58,20 @@ it("en la demo avisa si el ejemplo no se puede abrir", async () => {
   expect(await screen.findByRole("alert")).toBeTruthy();
   expect(window.location.hash).toBe("#/");
 });
+
+it("con el servicio público en marcha, la demo enseña el campo y lleva allí la dirección", async () => {
+  vi.stubEnv("VITE_SERVICE_URL", "https://servicio.example/");
+  await renderDemo();
+  const assign = vi.fn();
+  vi.stubGlobal("location", { hash: "#/", assign });
+
+  fireEvent.change(screen.getByLabelText("Dirección de tu web"), {
+    target: { value: "tuweb.com" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Revisar" }));
+
+  expect(assign).toHaveBeenCalledWith(
+    "https://servicio.example/#/?direccion=https%3A%2F%2Ftuweb.com",
+  );
+  expect(screen.queryByRole("checkbox")).toBeNull();
+});

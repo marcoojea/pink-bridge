@@ -5,6 +5,15 @@
  */
 export const DEMO = import.meta.env.VITE_DEMO === "1";
 
+/**
+ * Dirección del servicio público, si está en marcha. La demo no puede revisar nada por sí misma: con
+ * esto enseña el campo «Dirección de tu web» y lleva allí a quien lo rellena.
+ */
+export const SERVICE_URL = ((import.meta.env.VITE_SERVICE_URL as string | undefined) ?? "").replace(
+  /\/+$/,
+  "",
+);
+
 /** Ruta de un fichero del snapshot, según la base pública de la web. */
 function demoFile(file: string): string {
   return `${import.meta.env.BASE_URL}demo/${file}`;

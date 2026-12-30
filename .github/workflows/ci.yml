@@ -97,6 +97,29 @@ jobs:
           done
           exit 1
 
-      - name: Limpiar el contenedor
+      # Servicio público: sirve la interfaz, revisa y no enseña la lista a quien no conoce el enlace.
+      - name: Construir y probar la imagen pública
+        run: |
+          docker rm -f api
+          docker build --target public -t pink-bridge-public:ci .
+          docker run -d --name public --security-opt seccomp=unconfined --memory 2g \
+            -p 127.0.0.1:8080:8080 pink-bridge-public:ci
+          curl -fsS --retry 20 --retry-delay 2 --retry-all-errors http://127.0.0.1:8080/ | grep -q "Pink Bridge"
+          ID=$(python3 -c "import uuid; print(uuid.uuid4())")
+          AID=$(curl -fsS -X POST http://127.0.0.1:8080/api/analyses \
+            -H 'content-type: application/json' \
+            -d "{\"target\":\"demo-site\",\"maxPages\":3,\"submissionToken\":\"$ID\"}" | jq -r .id)
+          for _ in $(seq 1 20); do
+            STATUS=$(curl -fsS "http://127.0.0.1:8080/api/analyses/$AID?wait=1" | jq -r .status)
+            if [ "$STATUS" = "completed" ] || [ "$STATUS" = "failed" ]; then break; fi
+          done
+          test "$STATUS" = "completed"
+          test "$(curl -fsS http://127.0.0.1:8080/api/analyses | jq .total)" = "0"
+
+      - name: Registros si algo falla
+        if: failure()
+        run: docker logs public || docker logs api
+
+      - name: Limpiar los contenedores
         if: always()
-        run: docker rm -f api || true
+        run: docker rm -f api public || true

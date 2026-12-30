@@ -1,4 +1,4 @@
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyReply } from "fastify";
 import { z } from "zod";
 import {
   createAnalysisRequestSchema,
@@ -7,6 +7,7 @@ import {
   findingsResponseSchema,
   listAnalysesQuerySchema,
   listAnalysesResponseSchema,
+  type ApiError,
   type FindingsResponse,
   type ListAnalysesResponse,
   type ListScreenshotsResponse,
@@ -19,20 +20,54 @@ const imageParamsSchema = z
   .object({ id: z.uuid(), index: z.coerce.number().int().min(0).max(1000) })
   .strict();
 
+const waitQuerySchema = z.object({ wait: z.enum(["0", "1"]).default("0") });
+const WAIT_MAX_MS = 20_000;
+
+/** Se activa si quien espera cierra la página. */
+function closeSignal(reply: FastifyReply): AbortSignal {
+  const controller = new AbortController();
+  reply.raw.once("close", () => {
+    controller.abort();
+  });
+  return controller.signal;
+}
+
+export interface AnalysisRouteOptions {
+  /** Sin historial común: solo se listan las revisiones cuyo identificador ya se conoce. */
+  readonly privateList?: boolean;
+  readonly maxPages?: number;
+  /** Se consulta con la IP antes de cada revisión nueva; si devuelve un error, no se hace. */
+  readonly admit?: (visitor: string) => ApiError | undefined;
+}
+
 function firstMessage(error: z.ZodError): string {
   return error.issues[0]?.message ?? "La solicitud no es válida.";
 }
 
-export function registerAnalysisRoutes(app: FastifyInstance, service: AnalysisService): void {
+export function registerAnalysisRoutes(
+  app: FastifyInstance,
+  service: AnalysisService,
+  options: AnalysisRouteOptions = {},
+): void {
   app.post("/api/analyses", async (request, reply) => {
     const parsed = createAnalysisRequestSchema.safeParse(request.body);
     if (!parsed.success) {
       return reply.code(400).send(createApiError("validation_error", firstMessage(parsed.error)));
     }
+    if (options.maxPages !== undefined && (parsed.data.maxPages ?? 1) > options.maxPages) {
+      return reply
+        .code(400)
+        .send(
+          createApiError(
+            "too_many_pages",
+            `Aquí se pueden revisar ${String(options.maxPages)} páginas como mucho.`,
+          ),
+        );
+    }
 
     let outcome: Awaited<ReturnType<AnalysisService["create"]>>;
     try {
-      outcome = await service.create(parsed.data);
+      outcome = await service.create(parsed.data, () => options.admit?.(request.ip));
     } catch (error) {
       if (error instanceof AnalysisInputError) {
         return reply.code(400).send(createApiError(error.code, error.message));
@@ -50,12 +85,19 @@ export function registerAnalysisRoutes(app: FastifyInstance, service: AnalysisSe
     if (!parsed.success) {
       return reply.code(400).send(createApiError("validation_error", firstMessage(parsed.error)));
     }
-    const page = await service.list(parsed.data.limit, parsed.data.offset);
+    const { limit, offset, ids } = parsed.data;
+    let page: Awaited<ReturnType<AnalysisService["list"]>>;
+    if (ids !== undefined || options.privateList === true) {
+      const known = await service.listByIds(ids ?? []);
+      page = { items: known.slice(offset, offset + limit), total: known.length };
+    } else {
+      page = await service.list(limit, offset);
+    }
     const body: ListAnalysesResponse = {
       items: page.items,
       total: page.total,
-      limit: parsed.data.limit,
-      offset: parsed.data.offset,
+      limit,
+      offset,
     };
     return listAnalysesResponseSchema.parse(body);
   });
@@ -65,7 +107,11 @@ export function registerAnalysisRoutes(app: FastifyInstance, service: AnalysisSe
     if (!params.success) {
       return reply.code(404).send(createApiError("not_found", "Análisis no encontrado."));
     }
-    const analysis = await service.get(params.data.id);
+    const query = waitQuerySchema.safeParse(request.query);
+    const analysis =
+      query.success && query.data.wait === "1"
+        ? await service.waitForChange(params.data.id, WAIT_MAX_MS, closeSignal(reply))
+        : await service.get(params.data.id);
     if (!analysis) {
       return reply.code(404).send(createApiError("not_found", "Análisis no encontrado."));
     }

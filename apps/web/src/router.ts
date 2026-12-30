@@ -38,6 +38,13 @@ export function routeHref(route: "home" | "history"): string {
   return route === "home" ? "#/" : historyHref();
 }
 
+/** Parámetro con el que otra página pide revisar una dirección. Va tras la almohadilla: no llega al servidor. */
+export const SHARED_ADDRESS = "direccion";
+
+export function addressHref(address: string): string {
+  return `#/?${new URLSearchParams({ [SHARED_ADDRESS]: address }).toString()}`;
+}
+
 export function historyHref(): string {
   return "#/historial";
 }

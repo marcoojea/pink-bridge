@@ -90,7 +90,7 @@ export interface RunOptions extends SessionOptions {
   readonly session?: BrowserSession;
   /** Tamaño de ventana. Por defecto, escritorio 1280×800. */
   readonly viewport?: { readonly width: number; readonly height: number };
-  /** Ejecuta sondas: enlaces, formularios (con mutaciones interceptadas). */
+  /** Ejecuta sondas: enlaces y, solo en la demostración, formularios. */
   readonly probe?: boolean;
   /** Ruta inicial dentro del origen de demostración (por defecto "/"). */
   readonly startPath?: string;
@@ -107,7 +107,7 @@ export interface RunResult {
   readonly observations: PageObservations;
   /** Enlaces de la página (solo con probe). */
   readonly links: readonly string[];
-  /** Sondas de formularios (solo con probe). */
+  /** Sondas de formularios (solo con probe y en la demostración). */
   readonly forms: readonly FormProbe[];
   /** Captura de la página (solo con capture, y si se pudo hacer). */
   readonly screenshot?: PageCapture;
@@ -445,7 +445,8 @@ async function runPage(options: RunOptions, session: BrowserSession): Promise<Ru
         screenshot = captured.capture;
       }
     }
-    if (options.probe) {
+    // Una web ajena nunca recibe datos inventados: solo se prueban los formularios de la demo.
+    if (options.probe && options.source.kind === "demo") {
       forms = await probeForms(page, startUrl, guard, limits.navigationMs).catch(() => []);
     }
 

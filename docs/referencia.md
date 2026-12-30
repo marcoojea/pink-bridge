@@ -16,7 +16,7 @@ Plataforma de auditoría de accesibilidad web y generación de informes QA. Anal
 - Histórico persistente en SQLite. Repetir un análisis crea otro nuevo y no sobrescribe el anterior.
 - Comparación de dos análisis completados de la misma URL: nuevas, resueltas y persistentes.
 - Recorrido de sitio: hasta 10 páginas del mismo dominio, cada una en móvil (390), tablet (768) y escritorio (1280). Cada incidencia indica página y tamaño.
-- Pruebas QA además de axe: errores de consola y de página, recursos con error HTTP, contenido mixto, enlaces rotos entre las páginas visitadas, y formularios probados con envío vacío y con datos de prueba (los envíos no-GET se interceptan y nunca salen a la red).
+- Pruebas QA además de axe: errores de consola y de página, recursos con error HTTP, contenido mixto, y enlaces rotos entre las páginas visitadas. Los formularios solo se prueban en la demostración; en una web real nunca se rellenan ni se envían.
 - Prompt exportable (Markdown) para Claude Code o Codex, con los fragmentos HTML delimitados como datos.
 - Demostración con un fixture de defectos documentados (ver [catálogo](fixture-catalog.md)); demo de sitio multipágina con `target: "demo-site"`.
 
@@ -65,6 +65,9 @@ npm run dev:web                             # Interfaz en http://127.0.0.1:5173 
 | `PINK_BRIDGE_ALLOW_REMOTE`      | desactivada               | Permite `HOST` distinto de loopback. Sin control de acceso delante, no usar                               |
 | `PINK_BRIDGE_TOKEN`             | desactivada               | Si se define (16 caracteres o más), toda la API salvo `/api/health` exige `Authorization: Bearer <token>` |
 | `PINK_BRIDGE_CREATE_PER_MINUTE` | `10`                      | Creaciones de análisis permitidas por IP y minuto; después responde `429 rate_limited`                    |
+| `PINK_BRIDGE_PUBLIC`            | desactivada               | Con `1`, servicio abierto a cualquiera: ver «Servicio público»                                            |
+| `PINK_BRIDGE_PUBLIC_PER_DAY`    | `50`                      | Revisiones al día entre todas las visitas (solo en modo público)                                          |
+| `PINK_BRIDGE_WEB_ROOT`          | sin definir               | Carpeta con la interfaz compilada, que sirve la propia API (solo en modo público)                         |
 
 ## Comandos
 
@@ -138,6 +141,21 @@ docs/
 - **Límite de creación:** ventana fija de un minuto por IP en `POST /api/analyses`.
 - **Proxy con credenciales:** cada sesión de navegador usa usuario y contraseña aleatorios; sin ellos el proxy responde 407.
 
+## Servicio público
+
+La etapa `public` del `Dockerfile` reúne interfaz y API en un contenedor para que cualquiera revise su web desde un enlace, sin cuenta:
+
+```bash
+docker build --target public -t pink-bridge-public .
+docker run --rm --security-opt seccomp=unconfined -p 127.0.0.1:8080:8080 pink-bridge-public
+```
+
+- **Privacidad.** No hay historial común. Cada revisión tiene un identificador aleatorio y solo la ve quien lo conoce; el navegador recuerda las suyas.
+- **Nada en disco.** Todo está en memoria. Se borra a las 24 horas, al reiniciar o cuando hay más de 30 revisiones terminadas.
+- **Límites.** Por visitante, 3 revisiones por minuto y 10 al día; 50 al día en total, 3 páginas por revisión y 5 en cola. Los contadores también están en memoria: con varias copias del servicio, cada una lleva los suyos, así que conviene limitarlo a una.
+- **Solo mira.** No prueba formularios en las webs revisadas.
+- **IP del visitante.** Se lee de la última dirección de `X-Forwarded-For`, la que añade el proxy del alojamiento. Hace falta exactamente un proxy delante; sin él, un visitante podría inventarse la cabecera y saltarse su límite (el total sigue valiendo).
+
 ## Limitaciones y riesgos residuales
 
 - **Automatización parcial.** axe-core no detecta todo: el fixture documenta tres defectos que no detecta (ver catálogo). Las pruebas no sustituyen la navegación con teclado, los lectores de pantalla, el zoom ni el reflow, ni las pruebas con personas usuarias.
@@ -146,13 +164,13 @@ docs/
 - **Resolución por sesión de análisis.** Dentro de un mismo análisis, cada nombre de host se resuelve una sola vez y todas sus conexiones usan esa respuesta. Cada conexión sigue validando las direcciones contra el guardia de IP antes de conectar, así que un DNS que cambie a mitad del análisis no lleva el tráfico a otro destino. Un fallo de resolución no se guarda, y un análisis nuevo vuelve a resolver. Como defensa en profundidad, el despliegue debería limitar la salida de red del proceso de la API.
 - **Comparación aproximada.** Las coincidencias aproximadas comparan regla y fragmento HTML, no selector; pueden no ser el mismo elemento. Una incidencia "resuelta" no está verificada como corregida.
 - **Revisiones por análisis.** Los estados de revisión son de cada análisis: una nueva ejecución empieza con las incidencias sin revisar.
-- **Acceso y cuotas.** Sin `PINK_BRIDGE_TOKEN` la API no pide autorización. El límite por IP (`PINK_BRIDGE_CREATE_PER_MINUTE`) solo cubre la creación de análisis, y la cola admite 20 pendientes (`429 queue_full`). Con token activo, la interfaz muestra un campo «Token de acceso» en la cabecera. El token se guarda solo en `sessionStorage` (se borra al cerrar la pestaña), nunca va en la URL, y la interfaz lo envía en cada petición y en las descargas. La demostración no tiene ese campo. No exponer en internet sin control de acceso delante. El arranque rechaza `HOST` no loopback salvo `PINK_BRIDGE_ALLOW_REMOTE=1`.
+- **Acceso y cuotas.** Sin `PINK_BRIDGE_TOKEN` la API no pide autorización. El límite por IP (`PINK_BRIDGE_CREATE_PER_MINUTE`) solo cubre la creación de análisis, y la cola admite 20 pendientes (`429 queue_full`). Con token activo, la interfaz muestra un campo «Token de acceso» en la cabecera. El token se guarda solo en `sessionStorage` (se borra al cerrar la pestaña), nunca va en la URL, y la interfaz lo envía en cada petición y en las descargas. La demostración no tiene ese campo. Salvo en modo público, no exponer en internet sin control de acceso delante. El arranque rechaza `HOST` no loopback salvo `PINK_BRIDGE_ALLOW_REMOTE=1`.
 - **Proxy de salida.** Exige credenciales aleatorias de un solo uso que solo conoce el navegador de cada sesión. El guardia SSRF sigue aplicando: solo alcanza destinos públicos.
 - **Tamaño de hallazgos.** Se guardan como mucho 50 elementos por incidencia; `affectedNodeCount` indica el total real. La API pagina las incidencias.
 - **Evidencias.** Solo se conservan atributos de una lista permitida; el resto se sustituye por `[omitido]` y la query de las URL se oculta.
 - **Recorrido de sitio.** Acotado por `maxPages` y mismo origen. Un solo Chromium sirve a todo el recorrido y se auditan 2 páginas a la vez; un sitio grande aun así tarda minutos. No sigue enlaces de otros dominios ni sitemaps.
 - **Cola.** Tras un reinicio, los análisis en cola se reanudan. Los que estaban en curso se marcan como interrumpidos y no se reintentan.
-- **Formularios.** Solo se prueban los 3 primeros de cada página, con datos de prueba fijos. Las peticiones no-GET se interceptan; las GET pueden navegar dentro del mismo origen.
+- **Formularios.** En una web real nunca se rellenan ni se envían. Solo se prueban en la demostración: los 3 primeros de cada página, con datos de prueba fijos y sin salir a la red.
 - **Enlaces rotos.** Solo se detectan entre las páginas visitadas por el recorrido.
 - **Pruebas de CI.** Los workflows de GitHub Actions (`ci.yml`, `a11y-demo.yml`) estaban en verde en `main` en la última comprobación; el estado actual está en la pestaña Actions del repositorio. Los mismos comandos de `CONTRIBUTING.md` se ejecutan en local.
 

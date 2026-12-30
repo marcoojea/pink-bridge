@@ -1,4 +1,5 @@
 import { apiHref, DEMO, demoRequest } from "../demo.js";
+import { knownReviews, PUBLIC, rememberReview } from "../public.js";
 import { authorizationHeaders } from "./token.js";
 import {
   analysisSchema,
@@ -97,6 +98,9 @@ export async function createAnalysis(request: CreateAnalysisRequest): Promise<Cr
   if (!parsed.success) {
     throw invalidResponse();
   }
+  if (PUBLIC) {
+    rememberReview(parsed.data.id);
+  }
   return { created: response.status === 202, analysis: parsed.data };
 }
 
@@ -122,8 +126,16 @@ function withSignal(signal?: AbortSignal): RequestInit {
   return signal ? { signal } : {};
 }
 
-export async function getAnalysis(id: string, signal?: AbortSignal): Promise<Analysis> {
-  const response = await send(`/api/analyses/${encodeURIComponent(id)}`, withSignal(signal));
+/** Con `wait`, el servidor no responde hasta que la revisión avanza (o pasan unos segundos). */
+export async function getAnalysis(
+  id: string,
+  signal?: AbortSignal,
+  wait = false,
+): Promise<Analysis> {
+  const response = await send(
+    `/api/analyses/${encodeURIComponent(id)}${wait ? "?wait=1" : ""}`,
+    withSignal(signal),
+  );
   const parsed = analysisSchema.safeParse(response.body);
   if (!parsed.success) {
     throw invalidResponse();
@@ -136,8 +148,16 @@ export async function listAnalyses(
   offset = 0,
   signal?: AbortSignal,
 ): Promise<ListAnalysesResponse> {
+  let mine = "";
+  if (PUBLIC) {
+    const ids = knownReviews();
+    if (ids.length === 0) {
+      return { items: [], total: 0, limit, offset };
+    }
+    mine = `&ids=${ids.join(",")}`;
+  }
   const response = await send(
-    `/api/analyses?limit=${String(limit)}&offset=${String(offset)}`,
+    `/api/analyses?limit=${String(limit)}&offset=${String(offset)}${mine}`,
     withSignal(signal),
   );
   const parsed = listAnalysesResponseSchema.safeParse(response.body);

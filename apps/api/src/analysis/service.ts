@@ -4,6 +4,7 @@ import type {
   Analysis,
   AnalysisErrorCode,
   AnalysisStage,
+  ApiError,
   CreateAnalysisRequest,
   Finding,
   FindingsQuery,
@@ -87,6 +88,8 @@ export interface AnalysisServiceOptions {
   readonly allowedPorts?: readonly number[];
   readonly logger?: AnalysisLogger | undefined;
   readonly maxPending?: number;
+  /** Prueba formularios y enlaces al recorrer un sitio. Por defecto, sí. */
+  readonly probe?: boolean;
   readonly now?: () => Date;
 }
 
@@ -118,6 +121,7 @@ export function toPublicAnalysis(record: AnalysisRecord): Analysis {
 }
 
 const DEFAULT_MAX_PAGES = 5;
+const WAIT_STEP_MS = 200;
 
 const SAFE_MESSAGES: Readonly<Record<AnalysisErrorCode, string>> = {
   invalid_url: "La URL no es válida.",
@@ -155,6 +159,7 @@ export class AnalysisService {
   private readonly logger: AnalysisLogger | undefined;
   private readonly now: () => Date;
   private readonly maxPending: number;
+  private readonly probe: boolean;
 
   private readonly queue: string[] = [];
   private pumping: Promise<void> | null = null;
@@ -170,13 +175,18 @@ export class AnalysisService {
     this.logger = options.logger;
     this.now = options.now ?? (() => new Date());
     this.maxPending = options.maxPending ?? 20;
+    this.probe = options.probe ?? true;
   }
 
   /**
    * Crea un análisis. Si el token de envío ya existe, devuelve el análisis existente
    * (evita duplicados por reenvíos accidentales; una repetición intencionada usa otro token).
    */
-  async create(request: CreateAnalysisRequest): Promise<CreateOutcome> {
+  /** `admit` se consulta solo si la revisión es válida, nueva y cabe en la cola. */
+  async create(
+    request: CreateAnalysisRequest,
+    admit?: () => ApiError | undefined,
+  ): Promise<CreateOutcome> {
     if (this.queue.length >= this.maxPending) {
       throw new ServiceError(
         429,
@@ -190,6 +200,10 @@ export class AnalysisService {
     }
 
     const source = this.resolveSource(request);
+    const refusal = admit?.();
+    if (refusal !== undefined) {
+      throw new ServiceError(429, refusal.error.code, refusal.error.message);
+    }
     const record: AnalysisRecord = {
       id: randomUUID(),
       url: source.url,
@@ -224,6 +238,40 @@ export class AnalysisService {
   async list(limit: number, offset: number): Promise<{ items: Analysis[]; total: number }> {
     const page = await this.store.listAnalyses(limit, offset);
     return { items: page.items.map(toPublicAnalysis), total: page.total };
+  }
+
+  /** Las revisiones pedidas que aún existan, de la más reciente a la más antigua. */
+  async listByIds(ids: readonly string[]): Promise<Analysis[]> {
+    const records = await Promise.all([...new Set(ids)].map((id) => this.store.getAnalysis(id)));
+    return records
+      .flatMap((record) => (record ? [toPublicAnalysis(record)] : []))
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  }
+
+  /**
+   * Espera a que la revisión cambie de etapa o termine, como mucho `maxMs`. Además de avisar antes,
+   * mantiene una petición abierta: hay alojamientos que solo dan procesador mientras la hay.
+   */
+  async waitForChange(
+    id: string,
+    maxMs: number,
+    signal?: AbortSignal,
+  ): Promise<Analysis | undefined> {
+    const first = await this.get(id);
+    const deadline = Date.now() + maxMs;
+    let current = first;
+    while (
+      current !== undefined &&
+      (current.status === "queued" || current.status === "running") &&
+      current.status === first?.status &&
+      current.stage === first.stage &&
+      Date.now() < deadline &&
+      signal?.aborted !== true
+    ) {
+      await new Promise((resolve) => setTimeout(resolve, WAIT_STEP_MS));
+      current = await this.get(id);
+    }
+    return current;
   }
 
   async findings(analysisId: string, query: FindingsQuery): Promise<Finding[] | undefined> {
@@ -550,6 +598,7 @@ export class AnalysisService {
         maxPages: record.maxPages ?? DEFAULT_MAX_PAGES,
         viewports: ["desktop", "tablet", "mobile"] as const,
         capture: record.screenshots !== false,
+        probe: this.probe,
         ...(this.allowedPorts !== undefined ? { allowedPorts: this.allowedPorts } : {}),
         ...(this.runLimits !== undefined ? { limits: this.runLimits } : {}),
       };
