@@ -2,27 +2,24 @@ import type { Finding, Language, ReviewState, ViewportName } from "@pink-bridge/
 
 interface ReportTexts {
   readonly title: string;
-  readonly generated: (tool: string, date: string) => string;
-  readonly url: string;
-  readonly date: string;
+  readonly generated: string;
   readonly duration: string;
   readonly engine: string;
   readonly ruleSet: (axeVersion: string | null) => string;
-  readonly summary: string;
   readonly noSummary: string;
+  /** Matiza el titular cuando no hay problemas automáticos. */
+  readonly notEverything: string;
   readonly automatic: string;
-  readonly noAutomatic: string;
   readonly manual: string;
-  readonly noManual: string;
   readonly notApproved: string;
   readonly passed: string;
   readonly affected: string;
-  readonly where: string;
-  readonly captures: string;
   readonly capturesNote: string;
-  readonly captureOf: string;
   readonly noMarks: string;
   readonly viewports: Readonly<Record<ViewportName, string>>;
+  readonly rule: string;
+  readonly kind: string;
+  readonly impact: string;
   readonly recommendation: string;
   readonly noWcag: string;
   readonly redacted: string;
@@ -32,40 +29,39 @@ interface ReportTexts {
   readonly kinds: Readonly<Record<Finding["kind"], string>>;
   readonly impacts: Readonly<Record<Finding["impact"], string>>;
   readonly limits: string;
-  /** Límites metodológicos que todo informe incluye. */
+  /** Límites metodológicos que todo informe incluye. Es el texto del JSON. */
   readonly limitations: readonly string[];
+  /** Los mismos límites, uno a uno, en lenguaje llano para el HTML. */
+  readonly plainLimitations: readonly string[];
 }
 
 /** Textos del informe HTML y JSON en cada idioma. */
 export const REPORT_TEXTS: Readonly<Record<Language, ReportTexts>> = {
   es: {
     title: "Informe de accesibilidad",
-    generated: (tool, date) => `Generado por ${tool} el ${date}.`,
-    url: "Dirección analizada",
-    date: "Fecha del análisis",
+    generated: "Informe generado por",
     duration: "Duración",
     engine: "Motor",
     ruleSet: (version) => `Reglas por defecto de axe-core ${version ?? "(versión desconocida)"}`,
-    summary: "Resumen",
-    noSummary: "Sin resumen disponible.",
+    noSummary: "Sin resumen disponible",
+    notEverything:
+      "Una revisión automática no lo ve todo. Conviene que la mire también una persona.",
     automatic: "Incidencias automáticas",
-    noAutomatic: "No se ha detectado ninguna incidencia automática.",
     manual: "Comprobaciones para revisión manual",
-    noManual: "No hay comprobaciones pendientes de revisión manual.",
     notApproved: "no están aprobadas",
     passed: "Comprobaciones superadas por axe",
     affected: "Elementos afectados",
-    where: "Dónde",
-    captures: "Los problemas sobre la página",
     capturesNote:
-      "Cada número señala un problema. Lo escrito en los formularios sale tapado en gris; el resto de la página se ve tal cual.",
-    captureOf: "Captura de",
+      "Cada número es el del problema en la lista; si se repite, va en el primer sitio. Lo escrito en los formularios sale tapado en gris; el resto de la página se ve tal cual.",
     noMarks: "En esta captura no hay ningún problema que se pueda señalar.",
     viewports: { mobile: "móvil", tablet: "tablet", desktop: "escritorio" },
+    rule: "Regla",
+    kind: "Tipo",
+    impact: "Gravedad técnica",
     recommendation: "Recomendación",
     noWcag: "Sin criterio WCAG asociado (buena práctica)",
     redacted: "Valores sensibles redactados.",
-    reviewStatus: "Estado de revisión",
+    reviewStatus: "Lo que ha decidido una persona",
     note: "Nota",
     reviewStatuses: {
       pending: "pendiente",
@@ -81,7 +77,7 @@ export const REPORT_TEXTS: Readonly<Record<Language, ReportTexts>> = {
       minor: "Menor",
       unknown: "Sin clasificar",
     },
-    limits: "Limitaciones de la prueba",
+    limits: "Lo que esta revisión no puede decirte",
     limitations: [
       "Las pruebas automáticas no sustituyen la navegación manual con teclado.",
       "No sustituyen las pruebas con lectores de pantalla ni con otros productos de apoyo.",
@@ -91,35 +87,40 @@ export const REPORT_TEXTS: Readonly<Record<Language, ReportTexts>> = {
       "Los estados de revisión son decisiones humanas y no se verifican automáticamente.",
       "Este informe no certifica la conformidad con WCAG 2.2.",
     ],
+    plainLimitations: [
+      "No prueba si la web se puede usar entera solo con el teclado: eso hay que hacerlo a mano.",
+      "No sustituye probarla con un lector de pantalla ni con otros productos de apoyo.",
+      "No comprueba si todo se sigue leyendo al ampliar la página al 200 % ni si el contenido se recoloca bien; solo detecta algunos problemas relacionados.",
+      "Solo mira la página recién cargada. No ve lo que aparece después ni lo que ocurre al usar menús, ventanas o formularios.",
+      "No sustituye probarla con personas reales ni en distintos navegadores y dispositivos.",
+      "Lo que apunta una persona, como «corregido», es decisión suya: la herramienta no lo comprueba.",
+      "Este informe no certifica la conformidad con WCAG 2.2.",
+    ],
   },
   en: {
     title: "Accessibility report",
-    generated: (tool, date) => `Generated by ${tool} on ${date}.`,
-    url: "Audited address",
-    date: "Audit date",
+    generated: "Report generated by",
     duration: "Duration",
     engine: "Engine",
     ruleSet: (version) => `Default rules of axe-core ${version ?? "(unknown version)"}`,
-    summary: "Summary",
-    noSummary: "No summary available.",
+    noSummary: "No summary available",
+    notEverything: "An automatic check does not see everything. A person should look at it too.",
     automatic: "Automatic issues",
-    noAutomatic: "No automatic issues were found.",
     manual: "Checks for manual review",
-    noManual: "There are no checks waiting for manual review.",
     notApproved: "these have not passed",
     passed: "Checks passed by axe",
     affected: "Affected elements",
-    where: "Where",
-    captures: "The issues on the page",
     capturesNote:
-      "Each number points to an issue. Anything typed in form fields is covered in grey; the rest of the page is shown as it is.",
-    captureOf: "Screenshot of",
+      "Each number matches the problem in the list; if it repeats, the number is on the first place. Anything typed in form fields is covered in grey; the rest of the page is shown as it is.",
     noMarks: "There is no issue to point to in this screenshot.",
     viewports: { mobile: "mobile", tablet: "tablet", desktop: "desktop" },
+    rule: "Rule",
+    kind: "Kind",
+    impact: "Technical severity",
     recommendation: "Recommendation",
     noWcag: "No related WCAG criterion (best practice)",
     redacted: "Sensitive values have been redacted.",
-    reviewStatus: "Review status",
+    reviewStatus: "What a person decided",
     note: "Note",
     reviewStatuses: {
       pending: "pending",
@@ -135,7 +136,7 @@ export const REPORT_TEXTS: Readonly<Record<Language, ReportTexts>> = {
       minor: "Minor",
       unknown: "Unclassified",
     },
-    limits: "Limits of this test",
+    limits: "What this check cannot tell you",
     limitations: [
       "Automated tests do not replace manual keyboard navigation.",
       "They do not replace testing with screen readers or other assistive technology.",
@@ -143,6 +144,15 @@ export const REPORT_TEXTS: Readonly<Record<Language, ReportTexts>> = {
       "They only assess the page as it loads: interactive flows and content that appears later are not covered.",
       "They do not replace testing with real users or with different browsers and devices.",
       "Review statuses are human decisions and are not verified automatically.",
+      "This report does not certify conformance with WCAG 2.2.",
+    ],
+    plainLimitations: [
+      "It does not test whether the whole site works with only a keyboard: that has to be done by hand.",
+      "It does not replace trying it with a screen reader or other assistive technology.",
+      "It does not check that everything stays readable at 200% zoom or that content rearranges well; it only detects some related problems.",
+      "It only looks at the page as it loads. It does not see what appears later or what happens when menus, dialogs or forms are used.",
+      "It does not replace trying it with real people or on different browsers and devices.",
+      "What a person records, such as “fixed”, is their decision: the tool does not check it.",
       "This report does not certify conformance with WCAG 2.2.",
     ],
   },

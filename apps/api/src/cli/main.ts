@@ -99,7 +99,7 @@ export async function main(
       const folder = resolve(options.report);
       await mkdir(folder, { recursive: true });
       const model = buildReport(run.analysis, run.findings, [], new Date().toISOString(), language);
-      await writeFile(join(folder, "report.html"), renderReportHtml(model), "utf8");
+      await writeFile(join(folder, "report.html"), renderReportHtml(model, run.findings), "utf8");
       await writeFile(join(folder, "report.json"), renderReportJson(model), "utf8");
     }
 

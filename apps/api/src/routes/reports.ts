@@ -5,7 +5,6 @@ import { createApiError, DEFAULT_LANGUAGE, languageSchema } from "@pink-bridge/s
 import type { AnalysisService } from "../analysis/service.js";
 import { ServiceError } from "../analysis/service.js";
 import { buildAgentPrompts } from "../reports/agentPrompts.js";
-import { renderCaptures } from "../reports/captures.js";
 import { buildReport, REPORT_CSP, renderReportHtml, renderReportJson } from "../reports/report.js";
 
 const paramsSchema = z.object({ id: z.uuid() }).strict();
@@ -79,7 +78,7 @@ export function registerReportRoutes(app: FastifyInstance, service: AnalysisServ
         );
         body =
           query.data.format === "html"
-            ? renderReportHtml(model, renderCaptures(captures, data.findings, query.data.lang))
+            ? renderReportHtml(model, data.findings, captures)
             : renderReportJson(model);
         if (captures.length === 0) {
           rememberReport(reportCache, key, body);
