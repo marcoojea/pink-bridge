@@ -30,6 +30,10 @@ inputs:
     description: Folder where report.html and report.json are written.
     required: false
     default: pink-bridge-report
+  language:
+    description: "Language of the output and the reports: en or es."
+    required: false
+    default: en
   demo-site:
     description: Set to true to audit the bundled demo site, without network access.
     required: false
@@ -50,7 +54,7 @@ runs:
       with:
         node-version: "24"
 
-    - name: Instalar Pink Bridge
+    - name: Install Pink Bridge
       shell: bash
       working-directory: ${{ github.action_path }}
       env:
@@ -62,7 +66,7 @@ runs:
 
     # Ubuntu reciente restringe los namespaces de usuario y el sandbox de Chromium no arranca.
     # Se ajusta el runner, que es desechable, en vez de abrir el navegador sin sandbox.
-    - name: Habilitar el sandbox de Chromium
+    - name: Enable the Chromium sandbox
       shell: bash
       run: |
         if sysctl -n kernel.apparmor_restrict_unprivileged_userns >/dev/null 2>&1; then
@@ -71,7 +75,7 @@ runs:
 
     # Las entradas llegan por variables de entorno, no interpoladas en el script: evita inyección.
     - id: audit
-      name: Auditar
+      name: Audit
       shell: bash
       env:
         PB_URL: ${{ inputs.url }}
@@ -80,5 +84,6 @@ runs:
         PB_MIN_IMPACT: ${{ inputs.min-impact }}
         PB_MAX_PAGES: ${{ inputs.max-pages }}
         PB_REPORT: ${{ inputs.report }}
+        PB_LANGUAGE: ${{ inputs.language }}
         PB_DEMO_SITE: ${{ inputs.demo-site }}
       run: bash "$GITHUB_ACTION_PATH/scripts/action-audit.sh"
