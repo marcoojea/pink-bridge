@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Inicio</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#c40056}a:hover{color:#8f003f}
+</style>
+</helmet>
+<div style="container-type: inline-size; font-family: 'Inter', -apple-system, 'SF Pro Text', 'Segoe UI', sans-serif; color: #111113; background: #ffffff; font-size: 17px; line-height: 1.5; overflow: hidden">
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding: 12px max(20px, 4cqi)">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; min-height: 44px; color: #111113; text-decoration: none; font-weight: 600"><svg aria-hidden="true" width="26" height="18" viewBox="0 0 26 18" fill="none" stroke="#d1005b" stroke-width="3" stroke-linecap="round"><path d="M3 14c0-6 4-10 10-10s10 4 10 10"/><circle cx="3" cy="14" r="1.6" fill="#d1005b"/><circle cx="23" cy="14" r="1.6" fill="#d1005b"/></svg>Pink Bridge</a>
+<nav aria-label="Principal" style="display: flex; align-items: center; gap: 20px; font-size: 15px">
+<a href="{{go}}" style="color: #111113; text-decoration: none; min-height: 44px; display: flex; align-items: center">Revisiones</a><button type="button" aria-label="Cambiar a inglés" style="min-width: 44px; min-height: 44px; border: 0; background: none; font: inherit; color: #111113; cursor: pointer">EN</button>
+</nav>
+</header>
+<main>
+<div style="max-width: 920px; margin: 0 auto; padding: clamp(36px, 6cqi, 76px) 20px clamp(32px, 4cqi, 52px); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 22px">
+<h1 style="margin: 0; font-family: 'Inter Tight', -apple-system, 'SF Pro Display', sans-serif; font-weight: 600; letter-spacing: -0.03em; line-height: 1.04; font-size: clamp(42px, 7cqi, 88px); text-wrap: balance">¿Puede usar tu web todo el mundo?</h1>
+<p style="margin: 0; max-width: 34em; font-size: clamp(17px, 1.7cqi, 21px); color: #55555c; text-wrap: balance">Te enseñamos qué falla, a quién le afecta y cómo se arregla. Con imágenes y sin palabras técnicas.</p>
+<sc-if value="{{demo}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 24px; align-items: center">
+<a href="{{go}}" style="display: inline-flex; align-items: center; min-height: 54px; padding: 0 30px; border-radius: 27px; background: #d1005b; color: #ffffff; font-weight: 600; text-decoration: none">Ver un ejemplo</a>
+<a href="https://github.com/marcoojea/pink-bridge" style="display: inline-flex; align-items: center; min-height: 44px; font-weight: 500">Usarlo con mi web</a>
+</div>
+</sc-if>
+<sc-if value="{{installed}}" hint-placeholder-val="{{ false }}">
+<div style="width: 100%; max-width: 640px; display: flex; flex-direction: column; gap: 14px">
+<label for="dir" style="font-weight: 600; font-size: 16px">Dirección de tu web</label>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<input id="dir" type="url" placeholder="https://tuweb.com" style="flex: 1 1 260px; min-width: 0; min-height: 54px; padding: 0 22px; border: 1.5px solid #77777f; border-radius: 27px; font: inherit; color: #111113; background: #ffffff; box-sizing: border-box">
+<a href="{{go}}" style="flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 30px; border-radius: 27px; background: #d1005b; color: #ffffff; font-weight: 600; text-decoration: none; box-sizing: border-box">Revisar</a>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 28px; font-size: 16px">
+<label style="display: flex; align-items: center; gap: 10px; min-height: 44px"><input type="checkbox" style="width: 20px; height: 20px; accent-color: #d1005b">Revisar también otras páginas</label>
+<a href="{{go}}" style="display: inline-flex; align-items: center; min-height: 44px; font-weight: 500">Ver un ejemplo</a>
+</div>
+<p style="margin: 0; font-size: 15px; color: #55555c">Las capturas se guardan solo en este ordenador.</p>
+</div>
+</sc-if>
+</div>
+<div style="background: #f3f3f5; padding: clamp(28px, 5cqi, 64px) max(20px, 4cqi) 0">
+<div style="position: relative; max-width: 980px; margin: 0 auto">
+<div style="border-radius: 20px 20px 0 0; overflow: hidden; box-shadow: 0 24px 70px rgba(17,17,19,.16)"><dc-import name="Pagina" active="{{ 1 }}" pins="{{ false }}" hint-size="100%,560px"></dc-import></div>
+<div style="position: absolute; right: 2cqi; top: 14cqi; width: min(300px, 42cqi); box-sizing: border-box; padding: clamp(12px, 1.6cqi, 20px); border-radius: 18px; background: #111113; color: #ffffff; text-align: left">
+<p style="margin: 0; font-size: 15px; color: #d0d0d6">Quien no ve la pantalla oye</p>
+<p style="margin: 2px 0 0; font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: clamp(24px, 3cqi, 34px); letter-spacing: -0.02em; line-height: 1.15">«Botón»</p>
+<p style="margin: 6px 0 0; font-size: 15px">y no sabe que sirve para buscar.</p>
+</div>
+</div>
+</div>
+</main>
+<footer style="padding: 24px 20px; text-align: center; font-size: 15px; color: #55555c">Encuentra una parte de los problemas. No certifica que una web cumpla las normas.</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"demo": {"editor": "boolean", "default": true}, "go": {"editor": null}, "$preview": {"width": 1280, "height": 1320}}'>
+class Component extends DCLogic {
+renderVals() {
+const demo = this.props.demo ?? true;
+return { demo, installed: !demo, go: this.props.go ?? 'Resultados.dc.html' };
+}
+}
+</script>
+</body>
+</html>

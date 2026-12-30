@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Resultados</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#c40056}a:hover{color:#8f003f}
+</style>
+</helmet>
+<div style="container-type: inline-size; font-family: 'Inter', -apple-system, 'SF Pro Text', 'Segoe UI', sans-serif; color: #111113; background: #ffffff; font-size: 17px; line-height: 1.5; overflow: hidden">
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding: 12px max(20px, 4cqi)">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; min-height: 44px; color: #111113; text-decoration: none; font-weight: 600"><svg aria-hidden="true" width="26" height="18" viewBox="0 0 26 18" fill="none" stroke="#d1005b" stroke-width="3" stroke-linecap="round"><path d="M3 14c0-6 4-10 10-10s10 4 10 10"/><circle cx="3" cy="14" r="1.6" fill="#d1005b"/><circle cx="23" cy="14" r="1.6" fill="#d1005b"/></svg>Pink Bridge</a>
+<nav aria-label="Principal" style="display: flex; align-items: center; gap: 20px; font-size: 15px">
+<a href="Main.dc.html" style="color: #111113; text-decoration: none; min-height: 44px; display: flex; align-items: center">Nueva revisión</a><button type="button" aria-label="Cambiar a inglés" style="min-width: 44px; min-height: 44px; border: 0; background: none; font: inherit; color: #111113; cursor: pointer">EN</button>
+</nav>
+</header>
+<main style="max-width: 1240px; margin: 0 auto; padding: clamp(24px, 4cqi, 52px) max(20px, 3cqi) 56px; box-sizing: border-box">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: clamp(24px, 3.4cqi, 44px)">
+<div style="flex: 1 1 560px; min-width: 0">
+<p style="margin: 0 0 10px; color: #55555c">hornoaurora.example, hoy a las 12:40</p>
+<h1 style="margin: 0; font-family: 'Inter Tight', -apple-system, 'SF Pro Display', sans-serif; font-weight: 600; letter-spacing: -0.03em; line-height: 1.04; font-size: clamp(36px, 5.2cqi, 66px); text-wrap: balance">Hay 2 cosas que impiden usar esta web</h1>
+<p style="margin: 14px 0 0; font-size: clamp(17px, 1.6cqi, 20px); color: #55555c">Le pasa a quien no ve la pantalla. Otras 3 cosas la hacen más difícil.</p>
+</div>
+<button type="button" style="min-height: 50px; padding: 0 26px; border: 0; border-radius: 25px; background: #111113; color: #ffffff; font: inherit; font-weight: 600; cursor: pointer">Compartir informe</button>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: clamp(20px, 3cqi, 44px)">
+<section aria-label="Captura de la página" style="flex: 1.25 1 480px; min-width: 0; background: #f3f3f5; border-radius: 28px; padding: clamp(12px, 2.4cqi, 32px); box-sizing: border-box">
+<div style="border-radius: 14px; overflow: hidden; box-shadow: 0 12px 40px rgba(17,17,19,.12)"><dc-import name="Pagina" active="{{sel}}" pick="{{choose}}" hint-size="100%,400px"></dc-import></div>
+<p style="margin: 16px 4px 0; font-size: 15px; color: #55555c">Pulsa un número para ver qué pasa ahí.</p>
+</section>
+<section aria-label="Problemas, del más grave al menos grave" style="flex: 1 1 400px; min-width: 0">
+<sc-for list="{{items}}" as="it" hint-placeholder-count="5">
+<article style="border-bottom: 1px solid #dcdce1">
+<h2 style="margin: 0; font-size: inherit"><button type="button" onClick="{{it.toggle}}" aria-expanded="{{it.open}}" style="width: 100%; min-height: 76px; display: flex; align-items: center; gap: 16px; padding: 12px 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer">
+<span style="flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: {{it.bg}}; color: #ffffff; font-weight: 600; font-size: 16px">{{it.n}}</span>
+<span style="flex: 1; min-width: 0"><span style="display: block; font-weight: 600; font-size: 19px; line-height: 1.3; letter-spacing: -0.01em">{{it.title}}</span><span style="display: block; font-size: 15px; color: {{it.sevColor}}">{{it.sev}}</span></span>
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#55555c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none; transform: rotate({{it.turn}}deg)"><path d="M4 7l5 5 5-5"/></svg>
+</button></h2>
+<sc-if value="{{it.open}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 18px; padding: 2px 0 26px">
+<div role="img" aria-label="{{it.alt}}" style="aspect-ratio: 5 / 2; overflow: hidden; border-radius: 16px; border: 1px solid #dcdce1">
+<div style="width: {{it.cw}}%; margin-left: {{it.cx}}%; margin-top: {{it.cy}}%"><dc-import name="Pagina" active="{{it.n}}" pins="{{ false }}" hint-size="100%,400px"></dc-import></div></div>
+<p style="margin: 0">{{it.what}}</p>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<div style="padding: 14px 16px; border-radius: 16px; background: #f3f3f5"><p style="margin: 0; font-size: 15px; color: #55555c">{{it.nowL}}</p><p style="margin: 4px 0 0; font-weight: 600; color: {{it.nowC}}">{{it.now}}</p></div>
+<div style="padding: 14px 16px; border-radius: 16px; background: #111113; color: #ffffff"><p style="margin: 0; font-size: 15px; color: #d0d0d6">Arreglado</p><p style="margin: 4px 0 0; font-weight: 600">{{it.then}}</p></div>
+</div>
+<p style="margin: 0"><strong style="font-weight: 600">Cómo se arregla.</strong> {{it.fix}}</p>
+<details style="font-size: 15px"><summary style="min-height: 44px; display: list-item; line-height: 44px; cursor: pointer; font-weight: 500">Detalles para quien programa</summary>
+<div style="padding: 12px 14px; border-radius: 12px; background: #f3f3f5; font-family: ui-monospace, Menlo, monospace; font-size: 14px; overflow-wrap: anywhere">{{it.code}}</div></details>
+</div>
+</sc-if>
+</article>
+</sc-for>
+</section>
+</div>
+<details style="margin-top: clamp(28px, 4cqi, 52px); font-size: 16px"><summary style="line-height: 44px; cursor: pointer; font-weight: 500">Más opciones</summary>
+<div style="display: flex; flex-wrap: wrap; gap: 0 28px"><a href="#" style="line-height: 44px">Comparar con la revisión anterior</a><a href="#" style="line-height: 44px">Filtrar problemas</a><a href="#" style="line-height: 44px">Apuntar el seguimiento</a><a href="#" style="line-height: 44px">Descargar los datos</a><a href="#" style="line-height: 44px">Instrucciones para un asistente de IA</a></div></details>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1280, "height": 1430}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { sel: 1 }; }
+renderVals() {
+const D = [
+['Un botón no dice para qué sirve','Impide usarla','Quien no ve la pantalla llega a este botón y no sabe que es el buscador.','Ahora se oye','«Botón»','«Buscar, botón»','Ponle al botón el nombre «Buscar».','<button aria-label="Buscar"> · button-name · WCAG 4.1.2',36.7,2.4,240],
+['Una foto no tiene descripción','Impide usarla','Quien no puede ver la foto no sabe qué hay en ella.','Ahora se oye','«Imagen»','«Hogaza de pan recién hecha»','Escribe una frase corta que cuente qué se ve.','<img alt="Hogaza de pan recién hecha"> · image-alt · WCAG 1.1.1',30,15.5,125],
+['Un texto casi no se ve','La hace difícil','El horario está en un gris tan claro que cuesta leerlo, sobre todo a pleno sol o con poca vista.','Ahora se ve','Abierto de 7:00 a 14:30','Abierto de 7:00 a 14:30','Usa un gris bastante más oscuro o negro.','color: #b9b9be → #55555c · color-contrast · WCAG 1.4.3',6.8,14.8,200],
+['Un enlace no dice adónde va','La hace difícil','La flecha lleva a otra página, pero no hay ninguna palabra que diga a cuál.','Ahora se oye','«Enlace»','«Ver todos los panes, enlace»','Añade al enlace un texto que diga adónde lleva.','<a href="/panes">Ver todos los panes</a> · link-name · WCAG 2.4.4',6,19.2,240],
+['Los títulos están desordenados','Molesta un poco','Quien no ve la pantalla salta de título en título, como en un índice. Aquí falta un nivel y el índice se rompe.','Ahora el índice','Título 1, título 4','Título 1, título 2','Marca «Encargos» como título de segundo nivel.','<h4> → <h2> · heading-order',8.7,23.1,200]];
+const sel = this.state.sel;
+const items = D.map((d, i) => {
+const n = i + 1, k = d[10] / 40, lo = -(d[10] - 100);
+const clamp = (v, a) => Math.min(0, Math.max(a, v));
+return { n, title: d[0], sev: d[1], what: d[2], nowL: d[3], now: d[4], then: d[5], fix: d[6], code: d[7], alt: 'Detalle de la captura: ' + d[0].toLowerCase(), cw: d[10], cx: clamp(50 - d[8] * k, lo), cy: clamp(20 - d[9] * k, 40 - 26 * k), nowC: n === 3 ? '#b9b9be' : '#111113', open: sel === n, turn: sel === n ? 180 : 0, bg: sel === n ? '#d1005b' : '#17140f', sevColor: i < 2 ? '#c40056' : '#55555c', toggle: () => this.setState({ sel: sel === n ? 0 : n }) };
+});
+return { items, sel, choose: (n) => this.setState({ sel: n }) };
+}
+}
+</script>
+</body>
+</html>
