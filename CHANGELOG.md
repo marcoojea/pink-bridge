@@ -7,6 +7,7 @@ Pink Bridge aún no tiene versiones publicadas.
 
 ### Añadido
 
+- GitHub Action (`action.yml`) para auditar una web desde cualquier repositorio, con resumen en la ejecución e informe.
 - CLI `npm run cli -- audit` para CI: línea base versionable, `--fail-on-new` por gravedad y códigos de salida estables.
 - Workflows de GitHub Actions: `a11y-demo.yml` (funcionando con el sitio de demostración) y `a11y-audit.example.yml` como plantilla.
 - Recorrido de sitio con un solo navegador, dos páginas a la vez y pausa configurable entre lotes.

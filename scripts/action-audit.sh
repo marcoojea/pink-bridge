@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Traduce las entradas de la GitHub Action (variables PB_*) a opciones del CLI.
+# Publica el resumen en la ejecución y conserva el código de salida del CLI.
+set -uo pipefail
+
+workspace="${GITHUB_WORKSPACE:-$PWD}"
+action_path="${GITHUB_ACTION_PATH:-$(cd "$(dirname "$0")/.." && pwd)}"
+
+# El CLI se ejecuta desde la carpeta de la Action: las rutas del usuario deben ser absolutas.
+absolute() {
+  case "$1" in
+    /*) printf '%s' "$1" ;;
+    *) printf '%s/%s' "$workspace" "$1" ;;
+  esac
+}
+
+args=(audit)
+if [ "${PB_DEMO_SITE:-false}" = "true" ]; then
+  args+=(--demo-site)
+else
+  args+=(--max-pages "${PB_MAX_PAGES:-1}")
+fi
+args+=(--min-impact "${PB_MIN_IMPACT:-serious}")
+
+if [ -n "${PB_BASELINE:-}" ]; then
+  args+=(--baseline "$(absolute "$PB_BASELINE")" --fail-on-new)
+fi
+if [ -n "${PB_WRITE_BASELINE:-}" ]; then
+  target="$(absolute "$PB_WRITE_BASELINE")"
+  mkdir -p "$(dirname "$target")"
+  args+=(--write-baseline "$target")
+fi
+report="$(absolute "${PB_REPORT:-pink-bridge-report}")"
+args+=(--report "$report")
+
+# La dirección va al final y tras «--»: un valor que empiece por «-» no se lee como opción.
+if [ -n "${PB_URL:-}" ]; then
+  args+=(-- "$PB_URL")
+fi
+
+output="$(cd "$action_path" && node_modules/.bin/tsx apps/api/src/cli/main.ts "${args[@]}" 2>&1)"
+code=$?
+printf '%s\n' "$output"
+
+if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+  {
+    printf '## Pink Bridge\n\n'
+    printf '%s\n' "$output" | sed 's/^/    /'
+    printf '\n'
+  } >>"$GITHUB_STEP_SUMMARY"
+fi
+if [ -n "${GITHUB_OUTPUT:-}" ]; then
+  printf 'report=%s\nexit-code=%s\n' "$report" "$code" >>"$GITHUB_OUTPUT"
+fi
+exit "$code"
