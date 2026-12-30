@@ -8,12 +8,18 @@ import type {
   FindingsQuery,
   ComparisonResult,
   ReviewState,
+  Screenshot,
   UpdateReviewRequest,
 } from "@pink-bridge/shared";
 import { compareAnalyses } from "./compare.js";
 import { normalizeAxeResults } from "../analyzer/normalize.js";
 import { runSite } from "../analyzer/site.js";
-import { siteFindings, summarizeFindings } from "../analyzer/audit.js";
+import {
+  siteFindings,
+  siteScreenshots,
+  summarizeFindings,
+  type ScreenshotRecord,
+} from "../analyzer/audit.js";
 import {
   AnalysisRunError,
   DEMO_ORIGIN,
@@ -190,6 +196,7 @@ export class AnalysisService {
       source: source.kind,
       mode: source.mode,
       maxPages: source.maxPages,
+      screenshots: request.screenshots ?? true,
       submissionToken: request.submissionToken,
       createdAt: this.now().toISOString(),
       startedAt: null,
@@ -229,6 +236,25 @@ export class AnalysisService {
       ...(query.ruleId !== undefined ? { ruleId: query.ruleId } : {}),
     };
     return this.store.listFindings(analysisId, filter);
+  }
+
+  /** Capturas de una revisión, sin las imágenes. Vacío si se hizo sin capturas o se borraron. */
+  async screenshots(analysisId: string): Promise<Screenshot[] | undefined> {
+    const analysis = await this.store.getAnalysis(analysisId);
+    return analysis ? this.store.listScreenshots(analysisId) : undefined;
+  }
+
+  async screenshotImage(analysisId: string, index: number): Promise<Buffer | undefined> {
+    return this.store.getScreenshotImage(analysisId, index);
+  }
+
+  /** Borra las capturas y conserva las incidencias. Devuelve false si la revisión no existe. */
+  async deleteScreenshots(analysisId: string): Promise<boolean> {
+    if (!(await this.store.getAnalysis(analysisId))) {
+      return false;
+    }
+    await this.store.deleteScreenshots(analysisId);
+    return true;
   }
 
   /**
@@ -451,6 +477,7 @@ export class AnalysisService {
     try {
       const result = await this.runner({
         source,
+        capture: record.screenshots !== false,
         ...(this.runLimits !== undefined ? { limits: this.runLimits } : {}),
         ...(this.allowedPorts !== undefined ? { allowedPorts: this.allowedPorts } : {}),
         onStage: (stage: AnalysisStage) => {
@@ -470,6 +497,11 @@ export class AnalysisService {
         await this.store.insertFindings(id, normalized.findings);
       } catch {
         throw new AnalysisRunError("persistence_error", SAFE_MESSAGES.persistence_error);
+      }
+      if (result.screenshot !== undefined) {
+        await this.saveScreenshots(id, [
+          { index: 0, pageUrl: record.normalizedUrl, viewport: "desktop", ...result.screenshot },
+        ]);
       }
 
       const finishedAt = this.now();
@@ -499,6 +531,7 @@ export class AnalysisService {
       const common = {
         maxPages: record.maxPages ?? DEFAULT_MAX_PAGES,
         viewports: ["desktop", "tablet", "mobile"] as const,
+        capture: record.screenshots !== false,
         ...(this.allowedPorts !== undefined ? { allowedPorts: this.allowedPorts } : {}),
         ...(this.runLimits !== undefined ? { limits: this.runLimits } : {}),
       };
@@ -525,6 +558,7 @@ export class AnalysisService {
 
       await this.store.updateAnalysis(id, { stage: "saving_report" });
       await this.store.insertFindings(id, findings);
+      await this.saveScreenshots(id, siteScreenshots(site));
 
       const summary = summarizeFindings(findings, passedRules, site.pagesVisited);
       const finishedAt = this.now();
@@ -540,6 +574,18 @@ export class AnalysisService {
       });
     } catch (error) {
       await this.fail(id, startedAt, error);
+    }
+  }
+
+  /** Las capturas son una ayuda: si no se pueden guardar, la revisión sigue siendo válida. */
+  private async saveScreenshots(
+    id: string,
+    screenshots: readonly ScreenshotRecord[],
+  ): Promise<void> {
+    try {
+      await this.store.insertScreenshots(id, screenshots);
+    } catch (error) {
+      this.logger?.error({ analysisId: id, err: error }, "No se pudieron guardar las capturas");
     }
   }
 

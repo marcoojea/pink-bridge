@@ -1,5 +1,5 @@
 import Database from "better-sqlite3";
-import type { AnalysisStatus, Finding, ReviewState } from "@pink-bridge/shared";
+import type { AnalysisStatus, Finding, ReviewState, Screenshot } from "@pink-bridge/shared";
 import {
   AnalysisStoreError,
   type AnalysisPatch,
@@ -7,6 +7,7 @@ import {
   type AnalysisStore,
   type FindingFilter,
 } from "../analysis/store.js";
+import type { ScreenshotRecord } from "../analyzer/audit.js";
 
 type Db = Database.Database;
 
@@ -90,6 +91,24 @@ const MIGRATIONS: readonly Migration[] = [
       ALTER TABLE analyses ADD COLUMN max_pages INTEGER;
     `,
   },
+  {
+    version: 4,
+    name: "capturas",
+    // Sin trigger que impida borrar: una captura puede mostrar datos que el usuario no quiera conservar.
+    sql: `
+      ALTER TABLE analyses ADD COLUMN screenshots INTEGER NOT NULL DEFAULT 1 CHECK (screenshots IN (0, 1));
+      CREATE TABLE screenshots (
+        analysis_id TEXT NOT NULL REFERENCES analyses (id),
+        position INTEGER NOT NULL,
+        page_url TEXT NOT NULL,
+        viewport TEXT NOT NULL CHECK (viewport IN ('mobile', 'tablet', 'desktop')),
+        width INTEGER NOT NULL,
+        height INTEGER NOT NULL,
+        data BLOB NOT NULL,
+        PRIMARY KEY (analysis_id, position)
+      );
+    `,
+  },
 ];
 
 /** Aplica las migraciones pendientes. Devuelve las versiones aplicadas en esta llamada. */
@@ -130,6 +149,8 @@ export function openDatabase(filename: string): Db {
   db.pragma("journal_mode = WAL");
   db.pragma("foreign_keys = ON");
   db.pragma("busy_timeout = 5000");
+  // Al borrar capturas, su contenido se sobrescribe en vez de quedar en páginas libres del fichero.
+  db.pragma("secure_delete = ON");
   migrate(db);
   return db;
 }
@@ -141,6 +162,7 @@ interface AnalysisRow {
   source: "url" | "demo";
   mode: "page" | "site";
   max_pages: number | null;
+  screenshots: 0 | 1;
   submission_token: string;
   created_at: string;
   started_at: string | null;
@@ -162,6 +184,7 @@ function toRecord(row: AnalysisRow): AnalysisRecord {
     source: row.source,
     mode: row.mode,
     maxPages: row.max_pages,
+    screenshots: row.screenshots === 1,
     submissionToken: row.submission_token,
     createdAt: row.created_at,
     startedAt: row.started_at,
@@ -220,9 +243,9 @@ export class SqliteAnalysisStore implements AnalysisStore {
 
   constructor(private readonly db: Db) {
     this.insertAnalysisStmt = db.prepare(`
-      INSERT INTO analyses (id, url, normalized_url, source, mode, max_pages, submission_token, created_at, started_at,
+      INSERT INTO analyses (id, url, normalized_url, source, mode, max_pages, screenshots, submission_token, created_at, started_at,
         finished_at, duration_ms, status, stage, axe_version, summary_json, error_code, error_message)
-      VALUES (@id, @url, @normalized_url, @source, @mode, @max_pages, @submission_token, @created_at, @started_at,
+      VALUES (@id, @url, @normalized_url, @source, @mode, @max_pages, @screenshots, @submission_token, @created_at, @started_at,
         @finished_at, @duration_ms, @status, @stage, @axe_version, @summary_json, @error_code, @error_message)
     `);
     this.getAnalysisStmt = db.prepare("SELECT * FROM analyses WHERE id = ?");
@@ -248,6 +271,7 @@ export class SqliteAnalysisStore implements AnalysisStore {
       source: record.source,
       mode: record.mode ?? "page",
       max_pages: record.maxPages ?? null,
+      screenshots: record.screenshots === false ? 0 : 1,
       submission_token: record.submissionToken,
       created_at: record.createdAt,
       started_at: record.startedAt,
@@ -363,6 +387,57 @@ export class SqliteAnalysisStore implements AnalysisStore {
   getFinding(findingId: string): Promise<Finding | undefined> {
     const row = this.getFindingStmt.get(findingId) as { payload_json: string } | undefined;
     return Promise.resolve(row ? (JSON.parse(row.payload_json) as Finding) : undefined);
+  }
+
+  insertScreenshots(analysisId: string, screenshots: readonly ScreenshotRecord[]): Promise<void> {
+    const insert = this.db.prepare(
+      `INSERT INTO screenshots (analysis_id, position, page_url, viewport, width, height, data)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    );
+    try {
+      this.db.transaction(() => {
+        for (const item of screenshots) {
+          insert.run(
+            analysisId,
+            item.index,
+            item.pageUrl,
+            item.viewport,
+            item.width,
+            item.height,
+            item.data,
+          );
+        }
+      })();
+      return Promise.resolve();
+    } catch (error) {
+      return Promise.reject(
+        error instanceof Error ? error : new AnalysisStoreError("Error de persistencia."),
+      );
+    }
+  }
+
+  listScreenshots(analysisId: string): Promise<Screenshot[]> {
+    const rows = this.db
+      .prepare(
+        `SELECT position AS "index", page_url AS pageUrl, viewport, width, height
+         FROM screenshots WHERE analysis_id = ? ORDER BY position`,
+      )
+      .all(analysisId) as Screenshot[];
+    return Promise.resolve(rows);
+  }
+
+  getScreenshotImage(analysisId: string, index: number): Promise<Buffer | undefined> {
+    const row = this.db
+      .prepare("SELECT data FROM screenshots WHERE analysis_id = ? AND position = ?")
+      .get(analysisId, index) as { data: Buffer } | undefined;
+    return Promise.resolve(row?.data);
+  }
+
+  deleteScreenshots(analysisId: string): Promise<void> {
+    this.db.prepare("DELETE FROM screenshots WHERE analysis_id = ?").run(analysisId);
+    // El registro WAL también guarda copias: se vuelca y se vacía.
+    this.db.pragma("wal_checkpoint(TRUNCATE)");
+    return Promise.resolve();
   }
 
   upsertReview(review: ReviewState): Promise<void> {

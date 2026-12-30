@@ -25,6 +25,7 @@ import {
   type MutationGuard,
   type PageObservations,
 } from "./probes.js";
+import { CAPTURE_MS, capturePage, type PageCapture } from "./capture.js";
 import type { RawAxeResults } from "./normalize.js";
 import { normalizeHostname, systemResolver, type Resolver } from "./ssrf.js";
 import { DEFAULT_ALLOWED_PORTS } from "./urlPolicy.js";
@@ -93,6 +94,8 @@ export interface RunOptions extends SessionOptions {
   readonly probe?: boolean;
   /** Ruta inicial dentro del origen de demostración (por defecto "/"). */
   readonly startPath?: string;
+  /** Guarda una captura de la página y la posición de cada problema. Por defecto, no. */
+  readonly capture?: boolean;
 }
 
 export interface RunResult {
@@ -106,6 +109,8 @@ export interface RunResult {
   readonly links: readonly string[];
   /** Sondas de formularios (solo con probe). */
   readonly forms: readonly FormProbe[];
+  /** Captura de la página (solo con capture, y si se pudo hacer). */
+  readonly screenshot?: PageCapture;
 }
 
 interface RunContext {
@@ -303,6 +308,9 @@ export async function openSession(options: SessionOptions): Promise<BrowserSessi
   };
 }
 
+/** Tiempo que la captura deja libre para terminar la auditoría dentro de su límite total. */
+const CAPTURE_MARGIN_MS = 5_000;
+
 /** Tope de espera: una página no puede retrasar la auditoría con animaciones largas. */
 const ANIMATIONS_MS = 2_000;
 
@@ -426,6 +434,17 @@ async function runPage(options: RunOptions, session: BrowserSession): Promise<Ru
     let forms: FormProbe[] = [];
     if (options.probe) {
       links = await collectLinks(page).catch(() => []);
+    }
+    let screenshot: PageCapture | undefined;
+    if (options.capture) {
+      const remaining = limits.totalMs - (Date.now() - startedAt) - CAPTURE_MARGIN_MS;
+      const captured = await capturePage(page, raw, Math.min(CAPTURE_MS, remaining));
+      if (captured !== null) {
+        raw = captured.raw;
+        screenshot = captured.capture;
+      }
+    }
+    if (options.probe) {
       forms = await probeForms(page, startUrl, guard, limits.navigationMs).catch(() => []);
     }
 
@@ -439,6 +458,7 @@ async function runPage(options: RunOptions, session: BrowserSession): Promise<Ru
       observations,
       links,
       forms,
+      ...(screenshot !== undefined ? { screenshot } : {}),
     };
   } catch (error) {
     throw mapError(error, context, "browser");

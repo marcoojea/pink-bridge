@@ -4,6 +4,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## Sin publicar
 
+### Añadido
+
+- Cada revisión guarda una captura de cada página y la posición de cada problema. Lo escrito en los formularios sale tapado, y las capturas se pueden desactivar o borrar. El CLI y la GitHub Action no hacen capturas.
+
 ## 0.1.0 - 2026-12-30
 
 Primera versión publicada.

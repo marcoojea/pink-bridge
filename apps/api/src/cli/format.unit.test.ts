@@ -45,6 +45,7 @@ function run(mode: "page" | "site" = "page"): AuditRun {
       byImpact: { critical: 0, serious: 0, moderate: 0, minor: 0, unknown: 0 },
     },
     mode,
+    screenshots: [],
   };
 }
 

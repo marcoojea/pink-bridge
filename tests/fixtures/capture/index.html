@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Página para probar capturas</title>
+    <style>
+      body {
+        margin: 0;
+        background: #fff;
+      }
+      .fijo {
+        position: absolute;
+        left: 40px;
+        width: 200px;
+        height: 60px;
+        border: 0;
+      }
+      .fuera {
+        position: absolute;
+        left: -9999px;
+        width: 50px;
+        height: 50px;
+      }
+      .larga {
+        height: 9000px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Capturas</h1>
+      <!-- Botón sin nombre, a la vista -->
+      <button id="visible" class="fijo" style="top: 100px"></button>
+      <!-- Botón sin nombre, fuera de la pantalla: no se puede señalar -->
+      <button id="escondido" class="fuera"></button>
+      <!-- Botón sin nombre por debajo del corte de la captura -->
+      <button id="profundo" class="fijo" style="top: 8000px"></button>
+      <!-- Dato ya escrito: debe salir tapado -->
+      <input
+        class="fijo"
+        style="top: 300px; background: #f00"
+        aria-label="Correo"
+        value="ana@ejemplo.com"
+      />
+      <!-- Campo vacío con ejemplo: no hay nada que tapar -->
+      <input
+        class="fijo"
+        style="top: 500px; background: #0f0"
+        aria-label="Ciudad"
+        placeholder="Ciudad"
+      />
+      <div class="larga"></div>
+    </main>
+  </body>
+</html>

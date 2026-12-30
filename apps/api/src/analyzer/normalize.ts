@@ -3,6 +3,7 @@ import {
   IMPACTS,
   type AffectedNode,
   type AnalysisSummary,
+  type Box,
   type Evidence,
   type Finding,
   type FindingKind,
@@ -17,6 +18,8 @@ export interface RawAxeNode {
   readonly target: readonly (string | readonly string[])[];
   readonly html: string;
   readonly failureSummary?: string | undefined;
+  /** Posición en la captura; la añade capturePage. No entra en las huellas. */
+  readonly box?: Box;
 }
 
 export interface RawAxeRule {
@@ -119,6 +122,7 @@ function buildNodes(
       target,
       selector: target.join(" > "),
       evidence,
+      ...(node.box !== undefined ? { box: node.box } : {}),
     });
   });
   return { nodes, keys };

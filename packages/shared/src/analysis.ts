@@ -109,6 +109,17 @@ export const evidenceSchema = z
   .strict();
 export type Evidence = z.infer<typeof evidenceSchema>;
 
+/** Rectángulo en px CSS desde la esquina superior izquierda del documento. */
+export const boxSchema = z
+  .object({
+    x: z.number().int().nonnegative(),
+    y: z.number().int().nonnegative(),
+    width: z.number().int().positive(),
+    height: z.number().int().positive(),
+  })
+  .strict();
+export type Box = z.infer<typeof boxSchema>;
+
 export const affectedNodeSchema = z
   .object({
     id: z.string().min(1),
@@ -116,6 +127,8 @@ export const affectedNodeSchema = z
     target: z.array(z.string()),
     selector: z.string(),
     evidence: z.array(evidenceSchema),
+    /** Dónde está en la captura. Falta si no hay captura o si el elemento no se ve en ella. */
+    box: boxSchema.optional(),
   })
   .strict();
 export type AffectedNode = z.infer<typeof affectedNodeSchema>;
@@ -123,6 +136,18 @@ export type AffectedNode = z.infer<typeof affectedNodeSchema>;
 export const VIEWPORT_NAMES = ["mobile", "tablet", "desktop"] as const;
 export const viewportNameSchema = z.enum(VIEWPORT_NAMES);
 export type ViewportName = z.infer<typeof viewportNameSchema>;
+
+/** Captura de una página en un tamaño de ventana. La imagen se pide aparte, por su índice. */
+export const screenshotSchema = z
+  .object({
+    index: z.number().int().nonnegative(),
+    pageUrl: z.string().min(1),
+    viewport: viewportNameSchema,
+    width: z.number().int().positive(),
+    height: z.number().int().positive(),
+  })
+  .strict();
+export type Screenshot = z.infer<typeof screenshotSchema>;
 
 export const findingSchema = z
   .object({
