@@ -36,7 +36,9 @@ describe("plainText", () => {
     for (const language of ["es", "en"] as const) {
       const text = plainText(ruleId, language);
       expect(text?.title).toBeTruthy();
-      expect(`${text?.title ?? ""} ${text?.what ?? ""}`).not.toMatch(/aria|iframe|HTTP|landmark/i);
+      expect(`${text?.title ?? ""} ${text?.what ?? ""}`).not.toMatch(
+        /\b(aria|iframe|HTTP|landmark)/i,
+      );
     }
   });
 });

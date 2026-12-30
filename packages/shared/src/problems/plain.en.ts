@@ -97,6 +97,76 @@ export const PLAIN_EN: Readonly<Partial<Record<string, PlainText>>> = {
     what: "A screen reader can’t say how many items it has.",
     fix: "Mark up the list and its items as a list in the code.",
   },
+  "skip-link": {
+    title: "The link to skip to the content doesn’t work",
+    what: "Keyboard users press it to skip the menu, but it takes them nowhere.",
+    fix: "Point it at the main content and make sure that target exists on the page.",
+  },
+  "nested-interactive": {
+    title: "A button or link sits inside another one",
+    what: "People using a keyboard or a screen reader may not be able to reach the inner one.",
+    fix: "Separate them: each button or link should stand on its own.",
+  },
+  "landmark-unique": {
+    title: "Two areas of the page have the same name",
+    what: "People who can’t see the screen jump from area to area and can’t tell them apart.",
+    fix: "Give each one a different name, like “Main menu” and “Footer menu”.",
+  },
+  "frame-tested": {
+    title: "Some embedded content couldn’t be checked",
+    what: "It’s a part that comes from another page, like a video or a map. We don’t know if it has problems.",
+    fix: "Ask a person to check it by hand.",
+  },
+  "frame-title-unique": {
+    title: "Two pieces of embedded content have the same name",
+    what: "People who can’t see the screen don’t know which is which, for example with two videos.",
+    fix: "Give each one a different title that says what it contains.",
+  },
+  "empty-heading": {
+    title: "A heading is empty",
+    what: "People who can’t see the screen reach a heading that says nothing.",
+    fix: "Write the missing text or remove the heading.",
+  },
+  "image-redundant-alt": {
+    title: "An image description repeats the text next to it",
+    what: "People who can’t see the screen hear the same thing twice.",
+    fix: "Leave the image description empty if the text already says it all.",
+  },
+  "aria-allowed-role": {
+    title: "An element is presented as something it isn’t",
+    what: "A screen reader may announce it wrongly and confuse the person using it.",
+    fix: "Use the right element, for example a real button, or remove the “role” attribute.",
+  },
+  "definition-list": {
+    title: "A list of terms isn’t built properly",
+    what: "A screen reader can’t say which explanation goes with each term.",
+    fix: "Keep only the terms and their explanations inside the list.",
+  },
+  "aria-valid-attr-value": {
+    title: "A hint for screen readers is written wrongly",
+    what: "The screen reader doesn’t understand it, so that help is lost.",
+    fix: "Correct the attribute’s value. If it points to another element, check that it exists.",
+  },
+  "aria-prohibited-attr": {
+    title: "A hint for screen readers is where it isn’t allowed",
+    what: "Many screen readers ignore it, so that help is lost.",
+    fix: "Remove it or put it on an element that supports it, like a button or a link.",
+  },
+  "form-field-multiple-labels": {
+    title: "A field has several labels",
+    what: "A screen reader may read only one, and the listener misses the rest.",
+    fix: "Keep a single label with all the text.",
+  },
+  "qa-resource-error": {
+    title: "Some of the page’s files don’t load",
+    what: "An image, a style or a feature may be missing.",
+    fix: "Ask whoever runs the site to fix or remove those files. The list is in the technical details.",
+  },
+  "qa-console-error": {
+    title: "The browser reports internal errors",
+    what: "You may notice nothing, or something on the page may not work.",
+    fix: "Ask whoever runs the site to look into them. The list is in the technical details.",
+  },
   "qa-broken-link": {
     title: "A link doesn’t work",
     what: "It leads to a page that shows an error.",
