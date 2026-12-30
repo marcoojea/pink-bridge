@@ -83,7 +83,11 @@ const HIDE_OVERLAYS = `(() => {
       if (element === document.body) continue;
       const style = getComputedStyle(element);
       if (style.position !== "fixed" || Number(style.zIndex) < 0) continue;
-      if (element.getBoundingClientRect().bottom <= window.innerHeight / 4) continue;
+      const cookieNotice =
+        /cookie/i.test(element.textContent) &&
+        !element.closest("header, nav") &&
+        !element.querySelector("header, nav");
+      if (!cookieNotice && element.getBoundingClientRect().bottom <= window.innerHeight / 4) continue;
       if (element.querySelector("main, [role=main], h1")) continue;
       element.style.setProperty("display", "none", "important");
     }

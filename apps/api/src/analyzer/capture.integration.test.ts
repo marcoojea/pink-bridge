@@ -106,6 +106,16 @@ describe("capturePage con elementos que flotan sobre la página", () => {
     }
   }, 60_000);
 
+  it("quita el aviso de cookies pegado arriba, pero no una cabecera con menú que las nombre", async () => {
+    const notice = await shoot(`<main></main>
+      <div style="position:fixed;inset:0 0 auto;height:117px;background:rgb(255,0,0)">Usamos Cookies <button>Aceptar</button></div>`);
+    expectColor((await colors(notice, [[640, 100]]))[0], GREEN);
+
+    const header = await shoot(`<main></main>
+      <div style="position:fixed;inset:0 0 auto;height:117px;background:rgb(255,0,0)"><nav>Galletas y cookies</nav></div>`);
+    expectColor((await colors(header, [[640, 100]]))[0], RED);
+  }, 60_000);
+
   it("conserva la cabecera fija de arriba, los fondos fijos y una aplicación de pantalla completa", async () => {
     const header = await shoot(
       `<div style="position:fixed;inset:0 0 auto;height:80px;background:rgb(255,0,0)">Menú</div><main></main>`,
