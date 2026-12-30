@@ -491,17 +491,17 @@ button:disabled {
     border-color 200ms var(--ease-out);
 }
 
-.stages li[data-state="hecho"]::before {
+.stages li[data-state="done"]::before {
   background: var(--color-muted);
 }
 
-.stages li[data-state="en curso"] {
+.stages li[data-state="current"] {
   background: var(--color-raised);
   color: var(--color-text);
   font-weight: 500;
 }
 
-.stages li[data-state="en curso"]::before {
+.stages li[data-state="current"]::before {
   border-color: var(--color-accent);
   background: var(--color-accent);
 }

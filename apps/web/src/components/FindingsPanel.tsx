@@ -2,16 +2,8 @@ import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import type { Finding, FindingKind, Impact, ReviewState } from "@pink-bridge/shared";
 import { getFindings, getReviews } from "../api/client.js";
 import { hashParams, setHashParams } from "../router.js";
-import { messageOf } from "../views/HomeView.js";
-import {
-  IMPACT_HELP,
-  IMPACT_LABELS,
-  KIND_HELP,
-  KIND_LABELS,
-  pluralize,
-  REVIEW_LABELS,
-  ruleTitle,
-} from "../labels.js";
+import { messageOf } from "../errors.js";
+import { useTexts } from "../i18n/index.js";
 import { ReviewEditor } from "./ReviewEditor.js";
 
 export interface FindingFilters {
@@ -47,16 +39,11 @@ function filtersFromParams(params: URLSearchParams): FindingFilters {
   };
 }
 
-const VIEWPORT_LABELS: Readonly<Record<"mobile" | "tablet" | "desktop", string>> = {
-  mobile: "móvil",
-  tablet: "tablet",
-  desktop: "escritorio",
-};
-
 export function FindingsPanel({ analysisId }: { readonly analysisId: string }) {
+  const t = useTexts();
   const [findings, setFindings] = useState<Finding[] | null>(null);
   const [reviews, setReviews] = useState<Record<string, ReviewState>>({});
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<unknown>(null);
   const [filters, setFilters] = useState<FindingFilters>(() => filtersFromParams(hashParams()));
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const detailRef = useRef<HTMLElement>(null);
@@ -73,7 +60,7 @@ export function FindingsPanel({ analysisId }: { readonly analysisId: string }) {
       })
       .catch((error: unknown) => {
         if (!controller.signal.aborted) {
-          setLoadError(messageOf(error));
+          setLoadError(error);
         }
       });
     return () => {
@@ -112,9 +99,9 @@ export function FindingsPanel({ analysisId }: { readonly analysisId: string }) {
   if (loadError !== null) {
     return (
       <section className="card">
-        <h2>Problemas encontrados</h2>
+        <h2>{t.findings.title}</h2>
         <p role="alert" className="notice notice-error">
-          {loadError}
+          {messageOf(loadError, t)}
         </p>
       </section>
     );
@@ -123,8 +110,8 @@ export function FindingsPanel({ analysisId }: { readonly analysisId: string }) {
   if (findings === null) {
     return (
       <section className="card">
-        <h2>Problemas encontrados</h2>
-        <p role="status">Cargando la lista de problemas…</p>
+        <h2>{t.findings.title}</h2>
+        <p role="status">{t.findings.loading}</p>
         <ul className="finding-list" aria-hidden="true">
           {[0, 1, 2].map((row) => (
             <li key={row} className="skeleton-row" />
@@ -138,21 +125,18 @@ export function FindingsPanel({ analysisId }: { readonly analysisId: string }) {
 
   return (
     <section aria-labelledby="titulo-incidencias" className="card stack">
-      <h2 id="titulo-incidencias">Problemas encontrados</h2>
+      <h2 id="titulo-incidencias">{t.findings.title}</h2>
 
       {findings.length === 0 ? (
-        <p>No hemos encontrado ningún problema automático ni comprobación pendiente de revisar.</p>
+        <p>{t.findings.none}</p>
       ) : (
         <>
-          <p>
-            Cada tarjeta es un problema. Pulsa «Ver cómo arreglarlo» para ver dónde está y qué
-            hacer.
-          </p>
+          <p>{t.findings.intro}</p>
           <fieldset className="filters">
-            <legend>Mostrar solo</legend>
+            <legend>{t.findings.filters}</legend>
             <div className="filter-row">
               <div className="field">
-                <label htmlFor="filtro-tipo">Tipo de problema</label>
+                <label htmlFor="filtro-tipo">{t.findings.kind}</label>
                 <select
                   id="filtro-tipo"
                   value={filters.kind}
@@ -160,13 +144,13 @@ export function FindingsPanel({ analysisId }: { readonly analysisId: string }) {
                     setFilters({ ...filters, kind: event.target.value as FindingKind | "" });
                   }}
                 >
-                  <option value="">Todos</option>
-                  <option value="automatic">{KIND_LABELS.automatic}</option>
-                  <option value="needs_review">{KIND_LABELS.needs_review}</option>
+                  <option value="">{t.findings.allKinds}</option>
+                  <option value="automatic">{t.kinds.automatic}</option>
+                  <option value="needs_review">{t.kinds.needs_review}</option>
                 </select>
               </div>
               <div className="field">
-                <label htmlFor="filtro-gravedad">Gravedad</label>
+                <label htmlFor="filtro-gravedad">{t.findings.impact}</label>
                 <select
                   id="filtro-gravedad"
                   value={filters.impact}
@@ -174,16 +158,16 @@ export function FindingsPanel({ analysisId }: { readonly analysisId: string }) {
                     setFilters({ ...filters, impact: event.target.value as Impact | "" });
                   }}
                 >
-                  <option value="">Todas</option>
+                  <option value="">{t.findings.allImpacts}</option>
                   {IMPACT_OPTIONS.map((impact) => (
                     <option key={impact} value={impact}>
-                      {IMPACT_LABELS[impact]}
+                      {t.impacts[impact]}
                     </option>
                   ))}
                 </select>
               </div>
               <div className="field">
-                <label htmlFor="filtro-regla">Regla técnica (para desarrolladores)</label>
+                <label htmlFor="filtro-regla">{t.findings.rule}</label>
                 <select
                   id="filtro-regla"
                   value={filters.ruleId}
@@ -191,10 +175,10 @@ export function FindingsPanel({ analysisId }: { readonly analysisId: string }) {
                     setFilters({ ...filters, ruleId: event.target.value });
                   }}
                 >
-                  <option value="">Todas</option>
+                  <option value="">{t.findings.allImpacts}</option>
                   {rules.map((rule) => (
                     <option key={rule} value={rule}>
-                      {ruleTitle(rule)}
+                      {t.ruleTitle(rule)}
                     </option>
                   ))}
                 </select>
@@ -204,22 +188,21 @@ export function FindingsPanel({ analysisId }: { readonly analysisId: string }) {
               {IMPACT_OPTIONS.map((impact) => (
                 <div key={impact}>
                   <dt>
-                    <span className={`badge badge-${impact}`}>{IMPACT_LABELS[impact]}</span>
+                    <span className={`badge badge-${impact}`}>{t.impacts[impact]}</span>
                   </dt>
-                  <dd className="hint">{IMPACT_HELP[impact]}</dd>
+                  <dd className="hint">{t.impactHelp[impact]}</dd>
                 </div>
               ))}
             </dl>
           </fieldset>
 
           <p className="hint" role="status" aria-live="polite">
-            Mostrando {pluralize(visible.length, "problema", "problemas")} de{" "}
-            {pluralize(findings.length, "problema", "problemas")}.
+            {t.findings.showing(visible.length, findings.length)}
           </p>
 
           {visible.length === 0 ? (
             <div className="empty">
-              <p>No hay problemas que coincidan con estos filtros.</p>
+              <p>{t.findings.noMatch}</p>
               {filtersActive && (
                 <button
                   type="button"
@@ -228,7 +211,7 @@ export function FindingsPanel({ analysisId }: { readonly analysisId: string }) {
                     setFilters(NO_FILTERS);
                   }}
                 >
-                  Quitar filtros
+                  {t.findings.clear}
                 </button>
               )}
             </div>
@@ -237,40 +220,33 @@ export function FindingsPanel({ analysisId }: { readonly analysisId: string }) {
               {visible.map((finding) => (
                 <li key={finding.id} className="finding-item">
                   <div>
-                    <h3>{ruleTitle(finding.ruleId)}</h3>
+                    <h3>{t.ruleTitle(finding.ruleId)}</h3>
                     <p className="badges">
                       <span className={`badge badge-${finding.impact}`}>
-                        {IMPACT_LABELS[finding.impact]}
+                        {t.impacts[finding.impact]}
                       </span>
-                      <span className="badge badge-kind">{KIND_LABELS[finding.kind]}</span>
+                      <span className="badge badge-kind">{t.kinds[finding.kind]}</span>
                     </p>
                     <p>{finding.description}</p>
                     {finding.pageUrl !== undefined && (
                       <p className="hint">
-                        Dónde: {finding.pageUrl}
-                        {finding.viewport !== undefined &&
-                          ` (${VIEWPORT_LABELS[finding.viewport]})`}
+                        {t.findings.where} {finding.pageUrl}
+                        {finding.viewport !== undefined && ` (${t.viewports[finding.viewport]})`}
                       </p>
                     )}
-                    <p className="hint">
-                      {pluralize(
-                        finding.affectedNodeCount,
-                        "elemento afectado",
-                        "elementos afectados",
-                      )}
-                    </p>
+                    <p className="hint">{t.findings.affected(finding.affectedNodeCount)}</p>
                   </div>
                   <button
                     type="button"
                     className="secondary"
                     aria-expanded={selectedId === finding.id}
                     aria-controls="detalle-incidencia"
-                    aria-label={`${selectedId === finding.id ? "Ocultar" : "Ver cómo arreglarlo"}: ${ruleTitle(finding.ruleId)}`}
+                    aria-label={`${selectedId === finding.id ? t.findings.hide : t.findings.show}: ${t.ruleTitle(finding.ruleId)}`}
                     onClick={() => {
                       setSelectedId(selectedId === finding.id ? null : finding.id);
                     }}
                   >
-                    {selectedId === finding.id ? "Ocultar" : "Ver cómo arreglarlo"}
+                    {selectedId === finding.id ? t.findings.hide : t.findings.show}
                   </button>
                 </li>
               ))}
@@ -304,8 +280,9 @@ function FindingDetail({
   readonly review: ReviewState | undefined;
   readonly onSaved: (review: ReviewState) => void;
 }) {
+  const t = useTexts();
   const isReview = finding.kind === "needs_review";
-  const title = ruleTitle(finding.ruleId);
+  const title = t.ruleTitle(finding.ruleId);
 
   return (
     <section
@@ -315,56 +292,52 @@ function FindingDetail({
       tabIndex={-1}
       ref={detailRef}
     >
-      <h3 id="titulo-detalle">Cómo arreglar: {title}</h3>
+      <h3 id="titulo-detalle">
+        {t.findings.detailTitle} {title}
+      </h3>
       <p className="badges">
-        <span className={`badge badge-${finding.impact}`}>{IMPACT_LABELS[finding.impact]}</span>
-        <span className="badge badge-kind">{KIND_LABELS[finding.kind]}</span>
+        <span className={`badge badge-${finding.impact}`}>{t.impacts[finding.impact]}</span>
+        <span className="badge badge-kind">{t.kinds[finding.kind]}</span>
         <span className="badge badge-pending">
-          Tu revisión: {REVIEW_LABELS[review?.status ?? "pending"]}
+          {t.findings.yourReview} {t.reviewStatuses[review?.status ?? "pending"]}
         </span>
       </p>
 
-      {isReview && <p className="notice">{KIND_HELP.needs_review}</p>}
+      {isReview && <p className="notice">{t.findings.needsReviewHelp}</p>}
 
-      <h4>Qué significa</h4>
+      <h4>{t.findings.meaning}</h4>
       <p>{finding.description}</p>
 
-      <h4>Norma WCAG relacionada</h4>
+      <h4>{t.findings.wcagTitle}</h4>
       {finding.wcagReferences.length > 0 ? (
-        <p>
-          WCAG {finding.wcagReferences.join(", ")}. Son las normas internacionales de accesibilidad
-          web.
-        </p>
+        <p>{t.findings.wcag(finding.wcagReferences.join(", "))}</p>
       ) : (
-        <p>No está ligado a una norma WCAG concreta: es una buena práctica.</p>
+        <p>{t.findings.noWcag}</p>
       )}
 
-      <h4>Cómo arreglarlo</h4>
+      <h4>{t.findings.fix}</h4>
       <p>{finding.recommendation}</p>
 
       {finding.helpUrl !== null && (
         <p>
           <a href={finding.helpUrl} target="_blank" rel="noopener noreferrer">
-            Leer la explicación de esta regla (se abre en otra pestaña)
+            {t.findings.helpLink}
           </a>
         </p>
       )}
 
-      <h4>Dónde está</h4>
-      <p className="hint">
-        Cada elemento es una parte concreta de la página. El selector sirve para localizarlo en el
-        código.
-      </p>
+      <h4>{t.findings.location}</h4>
+      <p className="hint">{t.findings.locationHint}</p>
       {finding.nodes.length < finding.affectedNodeCount && (
         <p className="hint">
-          Se muestran los primeros {finding.nodes.length} de {finding.affectedNodeCount} elementos.
+          {t.findings.truncated(finding.nodes.length, finding.affectedNodeCount)}
         </p>
       )}
       <ol className="node-list">
         {finding.nodes.map((node, index) => (
           <li key={node.id}>
             <p>
-              Elemento {index + 1}. Selector: <code>{node.selector}</code>
+              {t.findings.element(index + 1)} <code>{node.selector}</code>
             </p>
             {node.evidence.map((item) => (
               <div key={`${node.id}-${item.type}`}>
@@ -375,9 +348,7 @@ function FindingDetail({
                 ) : (
                   <p className="hint">{item.content}</p>
                 )}
-                {item.redacted && (
-                  <p className="hint">Algunos valores sensibles se han ocultado.</p>
-                )}
+                {item.redacted && <p className="hint">{t.findings.redacted}</p>}
               </div>
             ))}
           </li>
@@ -386,10 +357,7 @@ function FindingDetail({
 
       <ReviewEditor key={finding.id} finding={finding} review={review} onSaved={onSaved} />
 
-      <p className="hint">
-        Esta lista muestra lo que encontró la revisión. Tu seguimiento se guarda aparte y no cambia
-        el resultado.
-      </p>
+      <p className="hint">{t.findings.footer}</p>
     </section>
   );
 }

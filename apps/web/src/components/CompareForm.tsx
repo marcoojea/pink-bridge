@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import type { Analysis } from "@pink-bridge/shared";
 import { compareHref, navigateTo } from "../router.js";
+import { useTexts } from "../i18n/index.js";
 import { formatDate } from "../labels.js";
 
 /**
@@ -8,6 +9,7 @@ import { formatDate } from "../labels.js";
  * de modo que el servidor nunca recibe una comparación que sabemos inválida.
  */
 export function CompareForm({ items }: { readonly items: readonly Analysis[] }) {
+  const t = useTexts();
   const baseId = useId();
   const targetId = useId();
   const completed = items.filter((item) => item.status === "completed");
@@ -23,14 +25,11 @@ export function CompareForm({ items }: { readonly items: readonly Analysis[] }) 
 
   return (
     <section aria-labelledby={`${baseId}-title`} className="card stack">
-      <h2 id={`${baseId}-title`}>¿Quieres ver qué ha cambiado?</h2>
-      <p className="hint">
-        Elige dos revisiones completadas de la misma página. Te diremos qué problemas son nuevos,
-        cuáles han desaparecido y cuáles siguen igual.
-      </p>
+      <h2 id={`${baseId}-title`}>{t.compareForm.title}</h2>
+      <p className="hint">{t.compareForm.hint}</p>
       <div className="filter-row">
         <div className="field">
-          <label htmlFor={baseId}>Primera revisión (la más antigua)</label>
+          <label htmlFor={baseId}>{t.compareForm.first}</label>
           <select
             id={baseId}
             value={baseline}
@@ -39,7 +38,7 @@ export function CompareForm({ items }: { readonly items: readonly Analysis[] }) 
               setTarget("");
             }}
           >
-            <option value="">Elegir…</option>
+            <option value="">{t.compareForm.choose}</option>
             {completed.map((item) => (
               <option key={item.id} value={item.id}>
                 {item.url} · {formatDate(item.createdAt)}
@@ -48,7 +47,7 @@ export function CompareForm({ items }: { readonly items: readonly Analysis[] }) 
           </select>
         </div>
         <div className="field">
-          <label htmlFor={targetId}>Segunda revisión (la más reciente)</label>
+          <label htmlFor={targetId}>{t.compareForm.second}</label>
           <select
             id={targetId}
             value={target}
@@ -57,7 +56,7 @@ export function CompareForm({ items }: { readonly items: readonly Analysis[] }) 
               setTarget(event.target.value);
             }}
           >
-            <option value="">Elegir…</option>
+            <option value="">{t.compareForm.choose}</option>
             {targets.map((item) => (
               <option key={item.id} value={item.id}>
                 {item.url} · {formatDate(item.createdAt)}
@@ -74,7 +73,7 @@ export function CompareForm({ items }: { readonly items: readonly Analysis[] }) 
             navigateTo(compareHref(baseline, target));
           }}
         >
-          Comparar
+          {t.compareForm.submit}
         </button>
       </div>
     </section>

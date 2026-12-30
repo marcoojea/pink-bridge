@@ -1,20 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import type { Analysis, AnalysisSummary } from "@pink-bridge/shared";
+import type { Analysis } from "@pink-bridge/shared";
 import { getAnalysis } from "../api/client.js";
 import { downloadWithToken, getToken } from "../api/token.js";
 import { AgentPromptPanel } from "../components/AgentPromptPanel.js";
 import { FindingsPanel } from "../components/FindingsPanel.js";
 import { Glossary } from "../components/Glossary.js";
 import { SummaryCards } from "../components/SummaryCards.js";
-import {
-  formatDate,
-  formatDuration,
-  pluralize,
-  STAGE_LABELS,
-  STAGE_ORDER,
-  STATUS_LABELS,
-} from "../labels.js";
-import { messageOf } from "./HomeView.js";
+import { messageOf } from "../errors.js";
+import { useTexts } from "../i18n/index.js";
+import { formatDate, formatDuration, STAGE_ORDER } from "../labels.js";
 
 import { apiHref } from "../demo.js";
 const POLL_MS = 1000;
@@ -24,38 +18,10 @@ function isActive(analysis: Analysis): boolean {
   return analysis.status === "queued" || analysis.status === "running";
 }
 
-/** Frase de resumen en lenguaje llano: lo primero que debe leer quien llega a la revisión. */
-export function summarySentence(summary: AnalysisSummary | null): string {
-  if (summary === null) {
-    return "Todavía no hay resultados.";
-  }
-  const { automaticFindings, needsReview, byImpact } = summary;
-  if (automaticFindings === 0 && needsReview === 0) {
-    return "No hemos encontrado problemas automáticos. Eso no garantiza que la página sea accesible: algunas comprobaciones necesitan revisión a mano.";
-  }
-  const parts: string[] = [];
-  if (automaticFindings > 0) {
-    parts.push(
-      `Hemos encontrado ${pluralize(automaticFindings, "problema automático", "problemas automáticos")}.`,
-    );
-    const severe = byImpact.critical + byImpact.serious;
-    if (severe > 0) {
-      parts.push(
-        `${pluralize(severe, "es crítico o grave", "son críticos o graves")}. Empieza por ${severe === 1 ? "él" : "ellos"}.`,
-      );
-    }
-  }
-  if (needsReview > 0) {
-    parts.push(
-      `Además, ${pluralize(needsReview, "punto necesita", "puntos necesitan")} que lo revise una persona.`,
-    );
-  }
-  return parts.join(" ");
-}
-
 export function AnalysisView({ id }: { readonly id: string }) {
+  const t = useTexts();
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<unknown>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -77,7 +43,7 @@ export function AnalysisView({ id }: { readonly id: string }) {
         }
       } catch (error) {
         if (!controller.signal.aborted) {
-          setLoadError(messageOf(error));
+          setLoadError(error);
         }
       }
     };
@@ -102,13 +68,13 @@ export function AnalysisView({ id }: { readonly id: string }) {
     return (
       <section className="card">
         <h1 tabIndex={-1} ref={headingRef}>
-          No se pudo abrir esta revisión
+          {t.analysis.openErrorTitle}
         </h1>
         <p role="alert" className="notice notice-error">
-          {loadError}
+          {messageOf(loadError, t)}
         </p>
         <p>
-          <a href="#/">Volver al inicio</a>
+          <a href="#/">{t.common.backHome}</a>
         </p>
       </section>
     );
@@ -117,8 +83,8 @@ export function AnalysisView({ id }: { readonly id: string }) {
   if (analysis === null) {
     return (
       <section className="card">
-        <h1 tabIndex={-1}>Abriendo la revisión</h1>
-        <p role="status">Un momento, estamos cargando la información.</p>
+        <h1 tabIndex={-1}>{t.analysis.openingTitle}</h1>
+        <p role="status">{t.analysis.openingText}</p>
       </section>
     );
   }
@@ -131,23 +97,22 @@ export function AnalysisView({ id }: { readonly id: string }) {
     return (
       <section aria-labelledby="titulo-fallo" className="card">
         <h1 id="titulo-fallo" tabIndex={-1} ref={headingRef}>
-          No se pudo terminar la revisión
+          {t.analysis.failedTitle}
         </h1>
         <Meta analysis={analysis} />
         <p role="alert" className="notice notice-error">
-          {analysis.errorMessage ?? "La revisión terminó con un error."}
+          {analysis.errorMessage === null
+            ? t.analysis.failedUnknown
+            : t.common.apiError(analysis.errorCode ?? "", analysis.errorMessage)}
         </p>
-        <p className="hint">
-          Que la revisión no haya terminado no significa que la página no tenga problemas: no se ha
-          podido comprobar. Puedes intentarlo de nuevo.
-        </p>
+        <p className="hint">{t.analysis.failedHint}</p>
         {analysis.errorCode !== null && (
           <p className="hint">
-            Código técnico: <code>{analysis.errorCode}</code>
+            {t.analysis.errorCode} <code>{analysis.errorCode}</code>
           </p>
         )}
         <p>
-          <a href="#/">Revisar otra página</a>
+          <a href="#/">{t.analysis.checkAnother}</a>
         </p>
       </section>
     );
@@ -157,62 +122,51 @@ export function AnalysisView({ id }: { readonly id: string }) {
     <section aria-labelledby="titulo-resultados" className="stack-lg">
       <div className="card">
         <h1 id="titulo-resultados" tabIndex={-1} ref={headingRef}>
-          Resultados de la revisión
+          {t.analysis.resultsTitle}
         </h1>
-        <p className="lead">{summarySentence(analysis.summary)}</p>
+        <p className="lead">{t.analysis.summarySentence(analysis.summary)}</p>
         <Meta analysis={analysis} />
-        <p className="notice">
-          Pink Bridge ayuda a encontrar problemas. No certifica que la página cumpla WCAG ni
-          sustituye las pruebas con personas que usan tecnologías de apoyo.
-        </p>
+        <p className="notice">{t.analysis.disclaimer}</p>
       </div>
 
       <section aria-labelledby="titulo-pasos" className="card">
-        <h2 id="titulo-pasos">Qué hacer ahora</h2>
+        <h2 id="titulo-pasos">{t.analysis.nextTitle}</h2>
         <ol className="steps">
-          <li>
-            Revisa los problemas, empezando por los críticos. Usa el filtro «Gravedad» en la lista
-            de abajo.
-          </li>
-          <li>
-            Corrígelos en tu proyecto. Si usas un asistente de programación, descarga sus
-            instrucciones.
-          </li>
-          <li>Vuelve a revisar la página para comprobar que los problemas han desaparecido.</li>
+          {t.analysis.nextSteps.map((step) => (
+            <li key={step}>{step}</li>
+          ))}
         </ol>
       </section>
 
       <section aria-labelledby="titulo-guardar" className="card">
-        <h2 id="titulo-guardar">Guardar o compartir</h2>
+        <h2 id="titulo-guardar">{t.analysis.saveTitle}</h2>
         <ul className="download-list">
           <li>
             <DownloadLink
               href={apiHref(`/api/analyses/${analysis.id}/report?format=html`)}
-              filename={`informe-${analysis.id}.html`}
+              filename={`${t.analysis.reportHtmlFile}-${analysis.id}.html`}
             >
-              Informe para compartir (HTML)
+              {t.analysis.reportHtml}
             </DownloadLink>
-            <span className="hint">Se abre en cualquier navegador. Envíalo a tu equipo.</span>
+            <span className="hint">{t.analysis.reportHtmlHint}</span>
           </li>
           <li>
             <DownloadLink
               href={apiHref(`/api/analyses/${analysis.id}/report?format=json`)}
-              filename={`datos-${analysis.id}.json`}
+              filename={`${t.analysis.reportJsonFile}-${analysis.id}.json`}
             >
-              Datos completos (JSON)
+              {t.analysis.reportJson}
             </DownloadLink>
-            <span className="hint">Para programas que quieran procesar los resultados.</span>
+            <span className="hint">{t.analysis.reportJsonHint}</span>
           </li>
           <li>
             <DownloadLink
               href={apiHref(`/api/analyses/${analysis.id}/agent-prompts`)}
-              filename={`instrucciones-${analysis.id}.md`}
+              filename={`${t.analysis.promptsFile}-${analysis.id}.md`}
             >
-              Instrucciones para un asistente de programación (Markdown)
+              {t.analysis.prompts}
             </DownloadLink>
-            <span className="hint">
-              Sirven para pedir a Claude Code o Codex que corrijan los problemas.
-            </span>
+            <span className="hint">{t.analysis.promptsHint}</span>
           </li>
         </ul>
         <AgentPromptPanel analysisId={analysis.id} />
@@ -235,6 +189,7 @@ function DownloadLink({
   readonly filename: string;
   readonly children: string;
 }) {
+  const t = useTexts();
   const [failed, setFailed] = useState(false);
   return (
     <>
@@ -257,7 +212,7 @@ function DownloadLink({
       </a>
       {failed && (
         <span role="alert" className="hint">
-          No se pudo descargar. Comprueba el token de acceso.
+          {t.analysis.downloadFailed}
         </span>
       )}
     </>
@@ -265,27 +220,28 @@ function DownloadLink({
 }
 
 function Meta({ analysis }: { readonly analysis: Analysis }) {
+  const t = useTexts();
   return (
     <dl className="meta">
       <div>
-        <dt>Página revisada</dt>
+        <dt>{t.analysis.metaUrl}</dt>
         <dd>{analysis.url}</dd>
       </div>
       <div>
-        <dt>Estado</dt>
-        <dd>{STATUS_LABELS[analysis.status]}</dd>
+        <dt>{t.analysis.metaStatus}</dt>
+        <dd>{t.statuses[analysis.status]}</dd>
       </div>
       <div>
-        <dt>Fecha</dt>
+        <dt>{t.analysis.metaDate}</dt>
         <dd>{formatDate(analysis.createdAt)}</dd>
       </div>
       <div>
-        <dt>Tiempo que tardó</dt>
+        <dt>{t.analysis.metaDuration}</dt>
         <dd>{formatDuration(analysis.durationMs)}</dd>
       </div>
       {analysis.axeVersion !== null && (
         <div>
-          <dt>Motor de comprobación</dt>
+          <dt>{t.analysis.metaEngine}</dt>
           <dd>axe-core {analysis.axeVersion}</dd>
         </div>
       )}
@@ -294,20 +250,25 @@ function Meta({ analysis }: { readonly analysis: Analysis }) {
 }
 
 function Progress({ analysis }: { readonly analysis: Analysis }) {
+  const t = useTexts();
   const current = analysis.stage;
   const currentIndex = current === null ? -1 : STAGE_ORDER.indexOf(current);
-  const label = current === null ? "En cola, esperando su turno" : STAGE_LABELS[current];
+  const label = current === null ? t.analysis.queued : t.stages[current];
+
+  const stateTexts = {
+    done: t.analysis.stageDone,
+    current: t.analysis.stageCurrent,
+    pending: t.analysis.stagePending,
+  };
 
   return (
     <section aria-labelledby="titulo-progreso" className="card">
       <h1 id="titulo-progreso" tabIndex={-1}>
-        Estamos revisando la página
+        {t.analysis.progressTitle}
       </h1>
-      <p className="lead">
-        Esto tarda unos segundos. No hace falta que hagas nada más mientras esperas.
-      </p>
+      <p className="lead">{t.analysis.progressLead}</p>
       <p>
-        <span className="sr-only">Página: </span>
+        <span className="sr-only">{t.common.page}</span>
         <code>{analysis.url}</code>
       </p>
       <p role="status" aria-live="polite" className="progress-label">
@@ -316,15 +277,15 @@ function Progress({ analysis }: { readonly analysis: Analysis }) {
       <ol className="stages">
         {STAGE_ORDER.map((stage, index) => {
           const state =
-            index < currentIndex ? "hecho" : index === currentIndex ? "en curso" : "pendiente";
+            index < currentIndex ? "done" : index === currentIndex ? "current" : "pending";
           return (
             <li
               key={stage}
               aria-current={index === currentIndex ? "step" : undefined}
               data-state={state}
             >
-              <span>{STAGE_LABELS[stage]}</span>
-              <span className="sr-only"> ({state})</span>
+              <span>{t.stages[stage]}</span>
+              <span className="sr-only"> ({stateTexts[state]})</span>
             </li>
           );
         })}

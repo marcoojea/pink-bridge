@@ -1,22 +1,23 @@
 import { useState } from "react";
 import { getAgentPromptText } from "../api/client.js";
-import { messageOf } from "../views/HomeView.js";
+import { messageOf } from "../errors.js";
+import { useTexts, type Texts } from "../i18n/index.js";
+
+type ManualReason = keyof Pick<Texts["prompt"], "noClipboard" | "copyFailed">;
 
 type CopyState =
   | { readonly kind: "idle" }
   | { readonly kind: "busy" }
   | { readonly kind: "done" }
-  | { readonly kind: "error"; readonly message: string }
+  | { readonly kind: "error"; readonly cause: unknown }
   // Sin portapapeles: el texto queda visible y seleccionable para copiarlo a mano.
-  | { readonly kind: "manual"; readonly text: string; readonly message: string };
-
-const NO_CLIPBOARD = "Este navegador no permite copiar al portapapeles.";
-const DOWNLOAD_HINT = "Descarga el archivo con el enlace de arriba.";
+  | { readonly kind: "manual"; readonly text: string; readonly reason: ManualReason };
 
 /** Copia el prompt para agentes y muestra los comandos para ejecutarlo en la terminal. */
 export function AgentPromptPanel({ analysisId }: { readonly analysisId: string }) {
+  const t = useTexts();
   const [copy, setCopy] = useState<CopyState>({ kind: "idle" });
-  const fileName = `pink-bridge-${analysisId}-agente.md`;
+  const fileName = `pink-bridge-${analysisId}-${t.prompt.fileSuffix}.md`;
 
   async function copyPrompt(): Promise<void> {
     setCopy({ kind: "busy" });
@@ -24,19 +25,19 @@ export function AgentPromptPanel({ analysisId }: { readonly analysisId: string }
     try {
       text = await getAgentPromptText(analysisId);
     } catch (caught) {
-      setCopy({ kind: "error", message: `${messageOf(caught)} ${DOWNLOAD_HINT}` });
+      setCopy({ kind: "error", cause: caught });
       return;
     }
     const clipboard = navigator.clipboard as Clipboard | undefined;
     if (clipboard === undefined) {
-      setCopy({ kind: "manual", text, message: NO_CLIPBOARD });
+      setCopy({ kind: "manual", text, reason: "noClipboard" });
       return;
     }
     try {
       await clipboard.writeText(text);
       setCopy({ kind: "done" });
     } catch {
-      setCopy({ kind: "manual", text, message: "No se pudo copiar automáticamente." });
+      setCopy({ kind: "manual", text, reason: "copyFailed" });
     }
   }
 
@@ -51,22 +52,24 @@ export function AgentPromptPanel({ analysisId }: { readonly analysisId: string }
             void copyPrompt();
           }}
         >
-          Copiar instrucciones para el asistente
+          {t.prompt.copy}
         </button>
       </div>
       {copy.kind === "done" && (
         <p role="status" className="notice">
-          Instrucciones copiadas. Pégalas en Claude Code o Codex.
+          {t.prompt.copied}
         </p>
       )}
       {copy.kind === "manual" && (
         <div className="notice">
-          <p>{copy.message} Selecciona el texto de abajo y cópialo con Ctrl+C o Cmd+C.</p>
+          <p>
+            {t.prompt[copy.reason]} {t.prompt.copyByHand}
+          </p>
           <textarea
             className="prompt-text"
             readOnly
             rows={8}
-            aria-label="Instrucciones para el asistente"
+            aria-label={t.prompt.textLabel}
             value={copy.text}
             onFocus={(event) => {
               event.currentTarget.select();
@@ -76,26 +79,22 @@ export function AgentPromptPanel({ analysisId }: { readonly analysisId: string }
       )}
       {copy.kind === "error" && (
         <p role="alert" className="notice notice-error">
-          {copy.message}
+          {messageOf(copy.cause, t)} {t.prompt.downloadHint}
         </p>
       )}
       <details>
-        <summary>Cómo usarlas desde la terminal</summary>
+        <summary>{t.prompt.terminalTitle}</summary>
         <p className="hint">
-          Primero descarga el archivo <code>{fileName}</code>. Después, en la terminal y dentro de
-          la carpeta del proyecto que quieres corregir, cambia <code>ARCHIVO</code> por la ruta de
-          ese archivo y ejecuta uno de estos comandos.
+          {t.prompt.terminalBefore} <code>{fileName}</code>. {t.prompt.terminalMiddle}{" "}
+          <code>{t.prompt.file}</code> {t.prompt.terminalAfter}
         </p>
         <pre>
-          <code>{`claude "$(cat ARCHIVO)"`}</code>
+          <code>{`claude "$(cat ${t.prompt.file})"`}</code>
         </pre>
         <pre>
-          <code>{`codex "$(cat ARCHIVO)"`}</code>
+          <code>{`codex "$(cat ${t.prompt.file})"`}</code>
         </pre>
-        <p className="hint">
-          Las instrucciones incluyen texto de la web revisada. Revisa cada cambio que proponga el
-          asistente antes de aceptarlo.
-        </p>
+        <p className="hint">{t.prompt.warning}</p>
       </details>
     </div>
   );

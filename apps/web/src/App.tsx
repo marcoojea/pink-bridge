@@ -4,6 +4,7 @@ import { routeHref, useRoute } from "./router.js";
 
 // Las vistas poco frecuentes se cargan al abrirlas: la portada llega antes.
 import { DEMO } from "./demo.js";
+import { useTexts } from "./i18n/index.js";
 import { AccessForm } from "./components/AccessForm.js";
 const AnalysisView = lazy(() =>
   import("./views/AnalysisView.js").then((module) => ({ default: module.AnalysisView })),
@@ -17,11 +18,12 @@ const HistoryView = lazy(() =>
 
 export function App() {
   const route = useRoute();
+  const t = useTexts();
 
   return (
     <>
       <a className="skip-link" href="#contenido">
-        Saltar al contenido
+        {t.app.skip}
       </a>
       <header className="site-header">
         <p className="brand">
@@ -38,11 +40,11 @@ export function App() {
           </svg>
           Pink Bridge
         </p>
-        <nav aria-label="Principal">
+        <nav aria-label={t.app.nav}>
           <ul className="nav-list">
             <li>
               <a href={routeHref("home")} aria-current={route.name === "home" ? "page" : undefined}>
-                Revisar una página
+                {t.app.check}
               </a>
             </li>
             <li>
@@ -50,7 +52,7 @@ export function App() {
                 href={routeHref("history")}
                 aria-current={route.name === "history" ? "page" : undefined}
               >
-                Mis revisiones
+                {t.app.history}
               </a>
             </li>
           </ul>
@@ -60,12 +62,11 @@ export function App() {
       <main id="contenido" tabIndex={-1}>
         {DEMO && (
           <p role="note" className="demo-banner">
-            Demostración con datos de ejemplo. Es de solo lectura: no se puede analizar ni guardar
-            nada.
+            {t.app.demo}
           </p>
         )}
         <div key={route.name === "analysis" ? route.id : route.name} className="view-enter">
-          <Suspense fallback={<p role="status">Cargando…</p>}>
+          <Suspense fallback={<p role="status">{t.common.loading}</p>}>
             {route.name === "home" && <HomeView />}
             {route.name === "history" && <HistoryView />}
             {route.name === "analysis" && <AnalysisView key={route.id} id={route.id} />}
@@ -74,10 +75,10 @@ export function App() {
             )}
             {route.name === "notFound" && (
               <section className="card">
-                <h1 tabIndex={-1}>No encontramos esta página</h1>
-                <p>Puede que la dirección esté mal escrita o que la página ya no exista.</p>
+                <h1 tabIndex={-1}>{t.app.notFoundTitle}</h1>
+                <p>{t.app.notFoundText}</p>
                 <p>
-                  <a href={routeHref("home")}>Volver al inicio</a>
+                  <a href={routeHref("home")}>{t.common.backHome}</a>
                 </p>
               </section>
             )}
