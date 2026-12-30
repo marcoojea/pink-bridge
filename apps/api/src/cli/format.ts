@@ -1,27 +1,81 @@
-import type { ComparisonEntry, Impact } from "@pink-bridge/shared";
+import type { ComparisonEntry, Impact, Language } from "@pink-bridge/shared";
 import type { AuditRun } from "./audit.js";
 import type { CiComparison } from "./gate.js";
 
-const IMPACT_NAMES: Readonly<Record<Impact, string>> = {
-  critical: "crítico",
-  serious: "grave",
-  moderate: "moderado",
-  minor: "menor",
-  unknown: "sin clasificar",
-};
+const TEXTS = {
+  es: {
+    impacts: {
+      critical: "crítico",
+      serious: "grave",
+      moderate: "moderado",
+      minor: "menor",
+      unknown: "sin clasificar",
+    },
+    title: { page: "auditoría de página", site: "auditoría de sitio" },
+    address: "Dirección",
+    pages: "Páginas revisadas",
+    automatic: "Incidencias automáticas",
+    affected: "Elementos afectados",
+    review: "Para revisar a mano",
+    bySeverity: "Por gravedad:",
+    comparison: "Comparación con la línea base:",
+    added: "Nuevas",
+    resolved: "Resueltas (sin comprobar)",
+    persistent: "Persistentes",
+    elements: "elem.",
+    blocks: "(bloquea el CI)",
+    noBaseline: "Resultado: auditoría completada (sin línea base, nada que comparar).",
+    fail: (count: number, severity: string) =>
+      `Resultado: FALLO. ${String(count)} nueva(s) incidencia(s) con gravedad ${severity} o superior.`,
+    warn: (count: number, severity: string) =>
+      `Resultado: ${String(count)} nueva(s) incidencia(s) con gravedad ${severity} o superior. Sin --fail-on-new, no falla.`,
+    pass: (severity: string) =>
+      `Resultado: sin nuevas incidencias con gravedad ${severity} o superior.`,
+  },
+  en: {
+    impacts: {
+      critical: "critical",
+      serious: "serious",
+      moderate: "moderate",
+      minor: "minor",
+      unknown: "unclassified",
+    },
+    title: { page: "page audit", site: "site audit" },
+    address: "Address",
+    pages: "Pages audited",
+    automatic: "Automatic issues",
+    affected: "Affected elements",
+    review: "For manual review",
+    bySeverity: "By severity:",
+    comparison: "Compared with the baseline:",
+    added: "New",
+    resolved: "Resolved (not verified)",
+    persistent: "Still present",
+    elements: "elem.",
+    blocks: "(blocks CI)",
+    noBaseline: "Result: audit completed (no baseline, nothing to compare).",
+    fail: (count: number, severity: string) =>
+      `Result: FAILED. ${String(count)} new issue(s) with severity ${severity} or higher.`,
+    warn: (count: number, severity: string) =>
+      `Result: ${String(count)} new issue(s) with severity ${severity} or higher. Without --fail-on-new it does not fail.`,
+    pass: (severity: string) => `Result: no new issues with severity ${severity} or higher.`,
+  },
+} as const;
 
 function countLine(label: string, value: number, indent = 1): string {
   return `${"  ".repeat(indent)}${label}: ${String(value)}`;
 }
 
-function entryLine(entry: ComparisonEntry, blocking: boolean): string {
-  const tag = blocking ? " (bloquea el CI)" : "";
-  return `  - [${IMPACT_NAMES[entry.impact]}] ${entry.ruleId} · ${String(entry.affectedNodeCount)} elem.${tag}`;
+function entryLine(entry: ComparisonEntry, blocking: boolean, language: Language): string {
+  const texts = TEXTS[language];
+  const tag = blocking ? ` ${texts.blocks}` : "";
+  return `  - [${texts.impacts[entry.impact]}] ${entry.ruleId} · ${String(entry.affectedNodeCount)} ${texts.elements}${tag}`;
 }
 
 export interface FormatOptions {
   readonly failOnNew: boolean;
   readonly minImpact: Impact;
+  readonly language: Language;
 }
 
 /** Resumen legible para el log de CI. Una línea por dato; sin HTML ni fragmentos de la página. */
@@ -31,51 +85,48 @@ export function formatAuditLines(
   options: FormatOptions,
 ): string[] {
   const { summary } = run;
+  const texts = TEXTS[options.language];
   const lines: string[] = [
-    `Pink Bridge · auditoría ${run.mode === "site" ? "de sitio" : "de página"}`,
-    `Dirección: ${run.analysis.normalizedUrl}`,
+    `Pink Bridge · ${texts.title[run.mode]}`,
+    `${texts.address}: ${run.analysis.normalizedUrl}`,
   ];
   if (run.mode === "site") {
-    lines.push(countLine("Páginas revisadas", summary.pagesAnalyzed ?? 0));
+    lines.push(countLine(texts.pages, summary.pagesAnalyzed ?? 0));
   }
   lines.push(
-    countLine("Incidencias automáticas", summary.automaticFindings),
-    countLine("Elementos afectados", summary.affectedNodes),
-    countLine("Para revisar a mano", summary.needsReview),
-    "Por gravedad:",
-    countLine("crítico", summary.byImpact.critical),
-    countLine("grave", summary.byImpact.serious),
-    countLine("moderado", summary.byImpact.moderate),
-    countLine("menor", summary.byImpact.minor),
+    countLine(texts.automatic, summary.automaticFindings),
+    countLine(texts.affected, summary.affectedNodes),
+    countLine(texts.review, summary.needsReview),
+    texts.bySeverity,
+    countLine(texts.impacts.critical, summary.byImpact.critical),
+    countLine(texts.impacts.serious, summary.byImpact.serious),
+    countLine(texts.impacts.moderate, summary.byImpact.moderate),
+    countLine(texts.impacts.minor, summary.byImpact.minor),
   );
 
   if (comparison !== undefined) {
     const blockingIds = new Set(comparison.blocking.map((entry) => entry.targetFindingId));
     lines.push(
-      "Comparación con la línea base:",
-      countLine("Nuevas", comparison.newFindings.length),
-      countLine("Resueltas (sin comprobar)", comparison.resolvedFindings.length),
-      countLine("Persistentes", comparison.persistentFindings.length),
+      texts.comparison,
+      countLine(texts.added, comparison.newFindings.length),
+      countLine(texts.resolved, comparison.resolvedFindings.length),
+      countLine(texts.persistent, comparison.persistentFindings.length),
     );
     for (const entry of comparison.newFindings) {
-      lines.push(entryLine(entry, blockingIds.has(entry.targetFindingId)));
+      lines.push(entryLine(entry, blockingIds.has(entry.targetFindingId), options.language));
     }
   }
 
-  const threshold = IMPACT_NAMES[options.minImpact];
+  const threshold = texts.impacts[options.minImpact];
   const blocking = comparison?.blocking.length ?? 0;
   if (comparison === undefined) {
-    lines.push("Resultado: auditoría completada (sin línea base, nada que comparar).");
+    lines.push(texts.noBaseline);
   } else if (blocking > 0 && options.failOnNew) {
-    lines.push(
-      `Resultado: FALLO. ${String(blocking)} nueva(s) incidencia(s) con gravedad ${threshold} o superior.`,
-    );
+    lines.push(texts.fail(blocking, threshold));
   } else if (blocking > 0) {
-    lines.push(
-      `Resultado: ${String(blocking)} nueva(s) incidencia(s) con gravedad ${threshold} o superior. Sin --fail-on-new, no falla.`,
-    );
+    lines.push(texts.warn(blocking, threshold));
   } else {
-    lines.push(`Resultado: sin nuevas incidencias con gravedad ${threshold} o superior.`);
+    lines.push(texts.pass(threshold));
   }
   return lines;
 }

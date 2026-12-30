@@ -30,6 +30,19 @@ describe("demoRequest", () => {
     );
   });
 
+  it("usa los ficheros en inglés cuando se piden", () => {
+    const base = `${import.meta.env.BASE_URL}demo/analyses/${ID}`;
+    expect(demoRequest(`/api/analyses/${ID}/report?format=html&lang=en`, "GET")).toBe(
+      `${base}/report.en.html`,
+    );
+    expect(demoRequest(`/api/analyses/${ID}/agent-prompts?lang=en`, "GET")).toBe(
+      `${base}/agent-prompts.en.md`,
+    );
+    expect(demoRequest(`/api/analyses/${ID}/report?format=json&lang=es`, "GET")).toBe(
+      `${base}/report.json`,
+    );
+  });
+
   it("traduce la comparación según el orden de los dos análisis", () => {
     expect(demoRequest(`/api/analyses/compare?from=${ID}&to=${OTHER}`, "GET")).toBe(
       `${import.meta.env.BASE_URL}demo/compare/${ID}__${OTHER}.json`,

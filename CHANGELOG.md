@@ -7,7 +7,8 @@ Pink Bridge aún no tiene versiones publicadas.
 
 ### Añadido
 
-- Informes HTML y JSON e instrucciones para asistentes en inglés, con `?lang=en` en la API.
+- Interfaz en español e inglés, con botón para cambiar. Al entrar sigue el idioma del navegador; `?lang=en` y `?lang=es` lo fijan en un enlace.
+- Informes HTML y JSON e instrucciones para asistentes en inglés, con `?lang=en` en la API, `--lang en` en el CLI y `language` en la GitHub Action (inglés por defecto).
 - GitHub Action (`action.yml`) para auditar una web desde cualquier repositorio, con resumen en la ejecución e informe.
 - CLI `npm run cli -- audit` para CI: línea base versionable, `--fail-on-new` por gravedad y códigos de salida estables.
 - Workflows de GitHub Actions: `a11y-demo.yml` (funcionando con el sitio de demostración) y `a11y-audit.example.yml` como plantilla.
@@ -25,5 +26,7 @@ Pink Bridge aún no tiene versiones publicadas.
 
 ### Corregido
 
+- «Saltar al contenido» llevaba a «No encontramos esta página» en vez de saltar.
+- Cada vista tiene su propio título de pestaña y recibe el foco al navegar.
 - Casilla de recorrido de sitio centrada en la interfaz.
 - Etiqueta de accesibilidad de los botones «Repetir revisión» y «Ver cómo arreglarlo».

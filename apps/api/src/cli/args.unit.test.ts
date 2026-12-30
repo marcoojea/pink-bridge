@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseCliArgs, UsageError } from "./args.js";
+import { parseCliArgs, requestedLanguage, UsageError } from "./args.js";
 
 function audit(argv: string[]) {
   const parsed = parseCliArgs(["audit", ...argv]);
@@ -20,6 +20,7 @@ describe("parseCliArgs", () => {
       maxPages: 1,
       pauseMs: 500,
       demoSite: false,
+      language: "es",
     });
   });
 
@@ -59,8 +60,8 @@ describe("parseCliArgs", () => {
   });
 
   it("pide ayuda con -h o --help", () => {
-    expect(parseCliArgs(["--help"])).toEqual({ kind: "help" });
-    expect(parseCliArgs(["-h"])).toEqual({ kind: "help" });
+    expect(parseCliArgs(["--help"])).toEqual({ kind: "help", language: "es" });
+    expect(parseCliArgs(["-h"])).toEqual({ kind: "help", language: "es" });
   });
 
   const invalid: [string, string[]][] = [
@@ -81,5 +82,18 @@ describe("parseCliArgs", () => {
 
   it.each(invalid)("rechaza %s con un error de uso", (_name, argv) => {
     expect(() => parseCliArgs(argv)).toThrow(UsageError);
+  });
+
+  it("acepta el idioma y rechaza los que no existen", () => {
+    expect(audit(["https://ejemplo.com/", "--lang", "en"]).language).toBe("en");
+    expect(() => audit(["https://ejemplo.com/", "--lang", "fr"])).toThrow(UsageError);
+    expect(parseCliArgs(["--help", "--lang=en"])).toEqual({ kind: "help", language: "en" });
+  });
+
+  it("conoce el idioma aunque la orden esté mal escrita", () => {
+    expect(requestedLanguage(["audit", "--lang", "en", "--no-existe"])).toBe("en");
+    expect(requestedLanguage(["--lang=en"])).toBe("en");
+    expect(requestedLanguage(["--lang", "fr"])).toBe("es");
+    expect(requestedLanguage([])).toBe("es");
   });
 });

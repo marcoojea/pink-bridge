@@ -6,13 +6,14 @@ import {
   type BaselineFinding,
   type Finding,
 } from "@pink-bridge/shared";
+import { LocalizedError } from "./localizedError.js";
 
 /** Tope de lectura: una línea base de sitio grande cabe de sobra; más de esto es un error. */
 export const MAX_BASELINE_BYTES = 5 * 1024 * 1024;
 
-export class BaselineError extends Error {
-  constructor(message: string) {
-    super(message);
+export class BaselineError extends LocalizedError {
+  constructor(message: string, english: string) {
+    super(message, english);
     this.name = "BaselineError";
   }
 }
@@ -73,24 +74,36 @@ export async function readBaseline(path: string): Promise<Baseline> {
   try {
     size = (await stat(path)).size;
   } catch {
-    throw new BaselineError(`No se encuentra la línea base: ${path}`);
+    throw new BaselineError(
+      `No se encuentra la línea base: ${path}`,
+      `Baseline not found: ${path}`,
+    );
   }
   if (size > MAX_BASELINE_BYTES) {
-    throw new BaselineError("La línea base supera el tamaño máximo permitido.");
+    throw new BaselineError(
+      "La línea base supera el tamaño máximo permitido.",
+      "The baseline is larger than allowed.",
+    );
   }
 
   let parsed: unknown;
   try {
     parsed = JSON.parse(await readFile(path, "utf8"));
   } catch {
-    throw new BaselineError(`La línea base no es JSON válido: ${path}`);
+    throw new BaselineError(
+      `La línea base no es JSON válido: ${path}`,
+      `The baseline is not valid JSON: ${path}`,
+    );
   }
 
   const result = baselineSchema.safeParse(parsed);
   if (!result.success) {
     const issue = result.error.issues[0];
-    const where = issue === undefined || issue.path.length === 0 ? "raíz" : issue.path.join(".");
-    throw new BaselineError(`La línea base no es válida en «${where}».`);
+    const where = issue === undefined || issue.path.length === 0 ? "" : issue.path.join(".");
+    throw new BaselineError(
+      `La línea base no es válida en «${where === "" ? "raíz" : where}».`,
+      `The baseline is not valid at "${where === "" ? "root" : where}".`,
+    );
   }
   return result.data;
 }

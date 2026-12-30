@@ -1,12 +1,13 @@
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { AXE_VERSION } from "../test/axeVersion.js";
 import { AnalysisRunError, runAnalysis } from "./runAnalysis.js";
 
 const FIXTURE_PATH = fileURLToPath(
   new URL("../../../../tests/fixtures/demo/index.html", import.meta.url),
 );
 
-// Reglas que axe 4.14.0 detecta en el fixture (ver docs/fixture-catalog.md).
+// Reglas que axe detecta en el fixture (ver docs/fixture-catalog.md).
 const EXPECTED_FIXTURE_RULES = [
   "button-name",
   "color-contrast",
@@ -22,7 +23,7 @@ describe("runAnalysis (integración con Chromium)", () => {
       limits: { totalMs: 90_000, navigationMs: 30_000 },
     });
 
-    expect(result.raw.testEngine.version).toBe("4.14.0");
+    expect(result.raw.testEngine.version).toBe(AXE_VERSION);
     expect(result.raw.violations.map((rule) => rule.id).sort()).toEqual(EXPECTED_FIXTURE_RULES);
     expect(result.finalUrl).toBe("https://demo.pinkbridge.test/");
   }, 120_000);
@@ -70,7 +71,7 @@ describe("runAnalysis (integración con Chromium)", () => {
 
     expect(result.blockedHosts).toEqual(expect.arrayContaining(["169.254.169.254", "10.0.0.1"]));
     expect(result.blockedHosts).toContain("no-existe.invalid");
-    expect(result.raw.testEngine.version).toBe("4.14.0");
+    expect(result.raw.testEngine.version).toBe(AXE_VERSION);
   }, 120_000);
 
   it("notifica las etapas reales en orden", async () => {

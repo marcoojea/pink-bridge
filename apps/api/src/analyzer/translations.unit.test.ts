@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { errorMessageFor, findingText, RULES_EN, type Finding } from "@pink-bridge/shared";
+import {
+  comparisonLimitationsIn,
+  errorMessageFor,
+  findingText,
+  RULES_EN,
+  type Finding,
+} from "@pink-bridge/shared";
+import { COMPARISON_LIMITATIONS } from "../analysis/compare.js";
 import { pageErrorFinding, qaFindings, type QaContext } from "./qa.js";
 import { RULE_CATALOG } from "./ruleCatalog.js";
 
@@ -101,5 +108,14 @@ describe("traducción de incidencias", () => {
     );
     expect(errorMessageFor("dns_error", "No se pudo…", "es")).toBe("No se pudo…");
     expect(errorMessageFor("raro", "Mensaje", "en")).toBe("Mensaje");
+  });
+
+  it("traduce todos los límites que envía la comparación", () => {
+    const versions =
+      "Las versiones de axe-core difieren (4.14.0 frente a 4.15.0); las diferencias pueden deberse a las reglas.";
+    const english = comparisonLimitationsIn([...COMPARISON_LIMITATIONS, versions], "en");
+    expect(english.join(" ")).not.toMatch(/[áéíóúñ]|análisis|incidencia/);
+    expect(english.at(-1)).toContain("(4.14.0 and 4.15.0)");
+    expect(comparisonLimitationsIn(COMPARISON_LIMITATIONS, "es")).toBe(COMPARISON_LIMITATIONS);
   });
 });

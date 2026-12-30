@@ -20,7 +20,7 @@ if [ "${PB_DEMO_SITE:-false}" = "true" ]; then
 else
   args+=(--max-pages "${PB_MAX_PAGES:-1}")
 fi
-args+=(--min-impact "${PB_MIN_IMPACT:-serious}")
+args+=(--min-impact "${PB_MIN_IMPACT:-serious}" --lang "${PB_LANGUAGE:-en}")
 
 if [ -n "${PB_BASELINE:-}" ]; then
   args+=(--baseline "$(absolute "$PB_BASELINE")" --fail-on-new)

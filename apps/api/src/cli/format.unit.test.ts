@@ -70,7 +70,11 @@ function comparison(newEntries: ComparisonEntry[], blocking: ComparisonEntry[]):
 
 describe("formatAuditLines", () => {
   it("sin línea base indica que no hay nada que comparar", () => {
-    const lines = formatAuditLines(run(), undefined, { failOnNew: false, minImpact: "serious" });
+    const lines = formatAuditLines(run(), undefined, {
+      failOnNew: false,
+      minImpact: "serious",
+      language: "es",
+    });
     expect(lines).toContain("Pink Bridge · auditoría de página");
     expect(lines).toContain("  Incidencias automáticas: 2");
     expect(lines.at(-1)).toBe(
@@ -82,6 +86,7 @@ describe("formatAuditLines", () => {
     const lines = formatAuditLines(run("site"), undefined, {
       failOnNew: false,
       minImpact: "serious",
+      language: "es",
     });
     expect(lines).toContain("Pink Bridge · auditoría de sitio");
     expect(lines).toContain("  Páginas revisadas: 3");
@@ -92,6 +97,7 @@ describe("formatAuditLines", () => {
     const lines = formatAuditLines(run(), comparison(blocking, blocking), {
       failOnNew: true,
       minImpact: "serious",
+      language: "es",
     });
     expect(lines).toContain("  - [crítico] image-alt · 1 elem. (bloquea el CI)");
     expect(lines.at(-1)).toBe(
@@ -104,6 +110,7 @@ describe("formatAuditLines", () => {
     const lines = formatAuditLines(run(), comparison(blocking, blocking), {
       failOnNew: false,
       minImpact: "serious",
+      language: "es",
     });
     expect(lines.at(-1)).toContain("Sin --fail-on-new, no falla.");
   });
@@ -112,7 +119,27 @@ describe("formatAuditLines", () => {
     const lines = formatAuditLines(run(), comparison([entry("label", "minor")], []), {
       failOnNew: true,
       minImpact: "serious",
+      language: "es",
     });
     expect(lines.at(-1)).toBe("Resultado: sin nuevas incidencias con gravedad grave o superior.");
+  });
+
+  it("en inglés no mezcla textos en español", () => {
+    const blocking = [entry("image-alt", "critical")];
+    const options = { minImpact: "serious", language: "en" } as const;
+    const failed = formatAuditLines(run("site"), comparison(blocking, blocking), {
+      ...options,
+      failOnNew: true,
+    });
+    expect(failed).toContain("Pink Bridge · site audit");
+    expect(failed).toContain("  - [critical] image-alt · 1 elem. (blocks CI)");
+    expect(failed.at(-1)).toBe("Result: FAILED. 1 new issue(s) with severity serious or higher.");
+
+    const others = [
+      formatAuditLines(run(), undefined, { ...options, failOnNew: false }),
+      formatAuditLines(run(), comparison(blocking, blocking), { ...options, failOnNew: false }),
+      formatAuditLines(run(), comparison([], []), { ...options, failOnNew: true }),
+    ];
+    expect([...failed, ...others.flat()].join("\n")).not.toMatch(/[áéíóúñ]|Resultado/i);
   });
 });

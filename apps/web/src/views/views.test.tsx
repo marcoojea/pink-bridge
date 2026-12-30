@@ -31,13 +31,9 @@ describe("localUrlError", () => {
   it("acepta http y https y rechaza lo demás antes de llamar a la API", () => {
     expect(localUrlError("https://ejemplo.com")).toBeNull();
     expect(localUrlError("http://ejemplo.com/ruta")).toBeNull();
-    expect(localUrlError("   ")).toBe("Escribe la dirección de la página que quieres revisar.");
-    expect(localUrlError("ejemplo")).toBe(
-      "Esto no parece una dirección web. Empieza por https:// y escribe el resto, por ejemplo https://ejemplo.com",
-    );
-    expect(localUrlError("ftp://ejemplo.com")).toBe(
-      "Solo se pueden revisar páginas web. La dirección debe empezar por https:// o http://",
-    );
+    expect(localUrlError("   ")).toBe("empty");
+    expect(localUrlError("ejemplo")).toBe("invalid");
+    expect(localUrlError("ftp://ejemplo.com")).toBe("protocol");
   });
 });
 

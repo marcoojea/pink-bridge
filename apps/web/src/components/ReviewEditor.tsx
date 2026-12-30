@@ -1,17 +1,12 @@
 import { useId, useState, type SyntheticEvent } from "react";
 import type { Finding, ReviewState, ReviewStatus } from "@pink-bridge/shared";
 import { saveReview } from "../api/client.js";
-import { messageOf } from "../views/HomeView.js";
+import { messageOf } from "../errors.js";
+import { useTexts } from "../i18n/index.js";
 import { formatDate } from "../labels.js";
 
 import { DEMO } from "../demo.js";
-/** Estados que el usuario elige, con texto pensado para quien no conoce la herramienta. */
-const STATUS_OPTIONS: readonly (readonly [ReviewStatus, string])[] = [
-  ["pending", "Todavía no lo he mirado"],
-  ["reviewed", "Lo he revisado"],
-  ["accepted", "Lo acepto tal cual, no lo voy a corregir"],
-  ["fixed", "Ya lo he corregido"],
-];
+const STATUSES: readonly ReviewStatus[] = ["pending", "reviewed", "accepted", "fixed"];
 
 /**
  * Seguimiento humano del problema. Se guarda aparte de la revisión automática: cambiar el
@@ -26,13 +21,14 @@ export function ReviewEditor({
   readonly review: ReviewState | undefined;
   readonly onSaved: (review: ReviewState) => void;
 }) {
+  const t = useTexts();
   const statusId = useId();
   const noteId = useId();
   const [status, setStatus] = useState<ReviewStatus>(review?.status ?? "pending");
   const [note, setNote] = useState(review?.note ?? "");
   const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [justSaved, setJustSaved] = useState(false);
+  const [error, setError] = useState<unknown>(null);
 
   async function onSubmit(event: SyntheticEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
@@ -41,7 +37,7 @@ export function ReviewEditor({
     }
     setSaving(true);
     setError(null);
-    setMessage(null);
+    setJustSaved(false);
     try {
       const trimmed = note.trim();
       const saved = await saveReview(finding.id, {
@@ -49,9 +45,9 @@ export function ReviewEditor({
         ...(trimmed === "" ? {} : { note: trimmed }),
       });
       onSaved(saved);
-      setMessage("Tu seguimiento está guardado.");
+      setJustSaved(true);
     } catch (caught) {
-      setError(messageOf(caught));
+      setError(caught);
     } finally {
       setSaving(false);
     }
@@ -63,13 +59,10 @@ export function ReviewEditor({
       className="review-editor stack"
       aria-labelledby={`${statusId}-title`}
     >
-      <h4 id={`${statusId}-title`}>Tu seguimiento</h4>
-      <p className="hint">
-        Sirve para que tu equipo sepa en qué punto está este problema. No cambia el resultado de la
-        revisión.
-      </p>
+      <h4 id={`${statusId}-title`}>{t.review.title}</h4>
+      <p className="hint">{t.review.hint}</p>
       <div className="field">
-        <label htmlFor={statusId}>¿En qué punto estás?</label>
+        <label htmlFor={statusId}>{t.review.status}</label>
         <select
           id={statusId}
           value={status}
@@ -78,15 +71,15 @@ export function ReviewEditor({
           }}
           disabled={saving}
         >
-          {STATUS_OPTIONS.map(([value, text]) => (
+          {STATUSES.map((value) => (
             <option key={value} value={value}>
-              {text}
+              {t.review.options[value]}
             </option>
           ))}
         </select>
       </div>
       <div className="field">
-        <label htmlFor={noteId}>Nota (opcional)</label>
+        <label htmlFor={noteId}>{t.review.note}</label>
         <textarea
           id={noteId}
           maxLength={500}
@@ -98,28 +91,25 @@ export function ReviewEditor({
           disabled={saving}
         />
       </div>
-      {status === "fixed" && (
-        <p className="notice">
-          Pink Bridge no comprueba por sí sola que el problema esté corregido. Para confirmarlo,
-          vuelve a revisar la página cuando hayas hecho el cambio.
-        </p>
-      )}
+      {status === "fixed" && <p className="notice">{t.review.fixedNotice}</p>}
       <div className="actions">
         <button type="submit" disabled={saving || DEMO}>
-          {saving ? "Guardando…" : "Guardar mi seguimiento"}
+          {saving ? t.review.saving : t.review.save}
         </button>
         {review && (
-          <span className="hint">Última vez guardado: {formatDate(review.updatedAt)}</span>
+          <span className="hint">
+            {t.review.lastSaved} {formatDate(review.updatedAt, t.locale)}
+          </span>
         )}
       </div>
-      {message !== null && (
+      {justSaved && (
         <p role="status" className="hint">
-          {message}
+          {t.review.saved}
         </p>
       )}
       {error !== null && (
         <p role="alert" className="notice notice-error">
-          {error}
+          {messageOf(error, t)}
         </p>
       )}
     </form>

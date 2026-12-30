@@ -51,6 +51,25 @@ test("el enlace de salto aparece con el teclado y lleva al contenido", async ({ 
   await expect(skipLink).toBeVisible();
   await page.keyboard.press("Enter");
   await expect(page.locator("#contenido")).toBeFocused();
+  // Saltar no es navegar: la página y su contenido siguen siendo los mismos.
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Revisa si tu página web es accesible" }),
+  ).toBeVisible();
+});
+
+test("cada vista tiene su título y recibe el foco al navegar, pero no en la primera carga", async ({
+  page,
+}) => {
+  await page.goto("/#/");
+  await expect(page).toHaveTitle("Revisa si tu página web es accesible · Pink Bridge");
+  await expect(page.locator("body")).toBeFocused();
+
+  await page.getByRole("link", { name: "Ver mis revisiones anteriores" }).click();
+  await expect(page).toHaveTitle("Mis revisiones · Pink Bridge");
+  await page.getByRole("link", { name: "Revisar una página", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Revisa si tu página web es accesible" }),
+  ).toBeFocused();
 });
 
 test("una URL que resuelve a loopback se bloquea y se informa como fallo, no como ausencia de incidencias", async ({
@@ -75,7 +94,7 @@ test("la demostración muestra progreso, resultados filtrables y detalle", async
 
   await expect(
     page.getByRole("heading", { level: 1, name: "Estamos revisando la página" }),
-  ).toBeVisible();
+  ).toBeFocused();
   await expect(
     page.getByRole("heading", { level: 1, name: "Resultados de la revisión" }),
   ).toBeVisible({
@@ -109,8 +128,9 @@ test("el histórico conserva los análisis y repetir uno crea otro nuevo", async
   await runDemo(page);
   const firstUrl = page.url();
 
-  await page.goto("/#/historial");
+  await page.getByRole("link", { name: "Mis revisiones", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Mis revisiones" })).toBeFocused();
+  await expect(page).toHaveTitle("Mis revisiones · Pink Bridge");
   await expect(
     page.getByRole("link", { name: "https://demo.pinkbridge.test/" }).first(),
   ).toBeVisible();
@@ -264,4 +284,33 @@ test("los filtros de problemas se conservan al recargar la página", async ({ pa
   await expect(page).toHaveURL(/gravedad=critical/);
   await page.reload();
   await expect(page.getByLabel("Gravedad")).toHaveValue("critical");
+});
+
+test("en inglés, el recorrido completo y los informes salen en inglés y sin errores de axe", async ({
+  page,
+}) => {
+  await page.goto("/#/");
+  await page.getByRole("button", { name: "English" }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expectNoAxeViolations(page);
+
+  await page.getByRole("button", { name: "See a page example" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Results of the check" })).toBeVisible({
+    timeout: 60_000,
+  });
+  await expect(page.getByText("Showing 5 of 5 problems.")).toBeVisible();
+  await expect(
+    page.getByText("An image has no alternative text, so a screen reader cannot describe it."),
+  ).toBeVisible();
+  await expectNoAxeViolations(page);
+
+  const href = await page
+    .getByRole("link", { name: "Report to share (HTML)" })
+    .getAttribute("href");
+  const report = await page.request.get(href ?? "");
+  expect(await report.text()).toContain('<html lang="en">');
+
+  // La elección se recuerda al volver a abrir la herramienta.
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1, name: "Results of the check" })).toBeVisible();
 });

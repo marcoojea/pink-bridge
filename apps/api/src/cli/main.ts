@@ -1,13 +1,15 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { errorMessageFor } from "@pink-bridge/shared";
 import { AnalysisInputError } from "../analyzer/urlPolicy.js";
 import { buildReport, renderReportHtml, renderReportJson } from "../reports/report.js";
-import { CLI_USAGE, parseCliArgs, UsageError } from "./args.js";
+import { CLI_USAGE, parseCliArgs, requestedLanguage, UsageError } from "./args.js";
 import { AuditFailedError, auditTarget, runAudit } from "./audit.js";
-import { BaselineError, readBaseline, toBaseline, writeBaseline } from "./baseline.js";
+import { readBaseline, toBaseline, writeBaseline } from "./baseline.js";
 import { assertComparable, compareWithBaseline } from "./gate.js";
 import { formatAuditLines } from "./format.js";
+import { LocalizedError } from "./localizedError.js";
 
 /** Códigos de salida estables: el pipeline puede distinguir fallo de la herramienta y fallo de calidad. */
 export const EXIT = {
@@ -15,6 +17,19 @@ export const EXIT = {
   newFindings: 1,
   usage: 2,
   failed: 3,
+} as const;
+
+const MAIN_TEXTS = {
+  es: {
+    failed: (message: string, code: string) =>
+      `La auditoría no se pudo completar: ${message} (código ${code}).`,
+    unexpected: "Error inesperado al ejecutar la auditoría.",
+  },
+  en: {
+    failed: (message: string, code: string) =>
+      `The audit could not be completed: ${message} (code ${code}).`,
+    unexpected: "Unexpected error while running the audit.",
+  },
 } as const;
 
 /**
@@ -35,18 +50,21 @@ export async function main(
     command = parseCliArgs(argv);
   } catch (error) {
     if (error instanceof UsageError) {
-      err(error.message);
-      err(CLI_USAGE);
+      const language = requestedLanguage(argv);
+      err(error.messageIn(language));
+      err(CLI_USAGE[language]);
       return EXIT.usage;
     }
     throw error;
   }
   if (command.kind === "help") {
-    out(CLI_USAGE);
+    out(CLI_USAGE[command.language]);
     return EXIT.ok;
   }
 
   const options = command.options;
+  const { language } = options;
+  const texts = MAIN_TEXTS[language];
   try {
     const baseline =
       options.baseline !== undefined ? await readBaseline(options.baseline) : undefined;
@@ -80,7 +98,7 @@ export async function main(
     if (options.report !== undefined) {
       const folder = resolve(options.report);
       await mkdir(folder, { recursive: true });
-      const model = buildReport(run.analysis, run.findings, [], new Date().toISOString());
+      const model = buildReport(run.analysis, run.findings, [], new Date().toISOString(), language);
       await writeFile(join(folder, "report.html"), renderReportHtml(model), "utf8");
       await writeFile(join(folder, "report.json"), renderReportJson(model), "utf8");
     }
@@ -88,6 +106,7 @@ export async function main(
     for (const line of formatAuditLines(run, comparison, {
       failOnNew: options.failOnNew,
       minImpact: options.minImpact,
+      language,
     })) {
       out(line);
     }
@@ -95,20 +114,20 @@ export async function main(
     const blocking = comparison?.blocking.length ?? 0;
     return options.failOnNew && blocking > 0 ? EXIT.newFindings : EXIT.ok;
   } catch (error) {
-    if (
-      error instanceof UsageError ||
-      error instanceof BaselineError ||
-      error instanceof AnalysisInputError
-    ) {
-      err(error.message);
+    if (error instanceof LocalizedError) {
+      err(error.messageIn(language));
+      return EXIT.usage;
+    }
+    if (error instanceof AnalysisInputError) {
+      err(errorMessageFor(error.code, error.message, language));
       return EXIT.usage;
     }
     if (error instanceof AuditFailedError) {
-      err(`La auditoría no se pudo completar: ${error.message} (código ${error.code}).`);
+      err(texts.failed(errorMessageFor(error.code, error.message, language), error.code));
       return EXIT.failed;
     }
     // Cualquier otro error es de la herramienta, nunca «sin incidencias».
-    err("Error inesperado al ejecutar la auditoría.");
+    err(texts.unexpected);
     return EXIT.failed;
   }
 }

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { AXE_VERSION } from "../test/axeVersion.js";
 import { apiErrorSchema, comparisonResultSchema } from "@pink-bridge/shared";
 import { createPinkBridge, type PinkBridgeApp } from "../app.js";
 import { InMemoryAnalysisStore } from "../analysis/store.js";
@@ -67,8 +68,8 @@ describe("informes", () => {
       limitations: string[];
     }>();
     expect(body.schemaVersion).toBe(1);
-    expect(body.analysis.axeVersion).toBe("4.14.0");
-    expect(body.analysis.ruleSet).toContain("4.14.0");
+    expect(body.analysis.axeVersion).toBe(AXE_VERSION);
+    expect(body.analysis.ruleSet).toContain(AXE_VERSION);
     expect(body.findings).toHaveLength(5);
     expect(body.limitations.join(" ")).toContain("no certifica la conformidad");
     expect(response.body).not.toContain("submissionToken");
