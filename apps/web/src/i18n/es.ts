@@ -141,8 +141,9 @@ export const es = {
     description: "Pink Bridge: auditoría de accesibilidad web e informes QA.",
     skip: "Saltar al contenido",
     nav: "Principal",
-    check: "Revisar una página",
-    history: "Mis revisiones",
+    check: "Nueva revisión",
+    history: "Revisiones",
+    limits: "Encuentra una parte de los problemas. No certifica que una web cumpla las normas.",
     demo: "Demostración con datos de ejemplo. Es de solo lectura: no se puede analizar ni guardar nada.",
     notFoundTitle: "No encontramos esta página",
     notFoundText: "Puede que la dirección esté mal escrita o que la página ya no exista.",
@@ -156,15 +157,10 @@ export const es = {
   },
 
   home: {
-    title: "Revisa si tu página web es accesible",
-    lead: "Pink Bridge busca problemas que pueden impedir usar una web a personas con discapacidad, como quien usa un lector de pantalla o solo el teclado. Te dice dónde está cada problema y cómo arreglarlo.",
-    steps: [
-      "Pega la dirección de la página.",
-      "Elige si revisas solo esa página o varias del mismo sitio.",
-      "Pulsa el botón y espera unos segundos.",
-    ],
-    urlLabel: "Dirección de la página",
-    urlHint: "Empieza por https://. Por ejemplo: https://ejemplo.com",
+    title: "¿Puede usar tu web todo el mundo?",
+    lead: "Te enseñamos qué falla, a quién le afecta y cómo se arregla. Sin palabras técnicas.",
+    urlLabel: "Dirección de tu web",
+    urlPlaceholder: "https://tuweb.com",
     urlErrors: {
       empty: "Escribe la dirección de la página que quieres revisar.",
       invalid:
@@ -172,23 +168,20 @@ export const es = {
       protocol:
         "Solo se pueden revisar páginas web. La dirección debe empezar por https:// o http://",
     },
-    scope: "¿Qué quieres revisar?",
-    onePage: "Solo esta página",
-    onePageHint: "La más rápida. Recomendada si es tu primera vez.",
-    site: "Varias páginas del mismo sitio",
+    site: "Revisar también otras páginas",
     siteHint:
-      "Sigue los enlaces internos y revisa cada página en móvil, tablet y escritorio. Tarda más.",
+      "Sigue los enlaces de tu web y mira cada página en móvil, tablet y ordenador. Tarda más. Nunca envía formularios.",
     maxPages: "Número máximo de páginas (de 1 a 10)",
-    formsHint: "Pink Bridge nunca envía formularios de la web: los bloquea para no cambiar nada.",
     submitting: "Revisando…",
-    submitSite: "Revisar el sitio",
-    submitPage: "Revisar la página",
-    exampleTitle: "¿Primera vez? Prueba con un ejemplo",
-    exampleHint:
-      "Son páginas de prueba con problemas conocidos. No necesitas escribir ninguna dirección.",
-    examplePage: "Ver un ejemplo de página",
-    exampleSite: "Ver un ejemplo de sitio",
-    seeHistory: "Ver mis revisiones anteriores",
+    submit: "Revisar",
+    noScreenshots: "No guardar capturas",
+    screenshotsHint: "Las capturas se guardan solo en este ordenador.",
+    example: "Ver un ejemplo",
+    opening: "Abriendo…",
+    useIt: "Usarlo con mi web",
+    heardBefore: "Quien no ve la pantalla oye",
+    heard: "«Botón»",
+    heardAfter: "y no sabe que sirve para buscar.",
   },
 
   glossary: {
@@ -369,7 +362,7 @@ export const es = {
   },
 
   history: {
-    title: "Mis revisiones",
+    title: "Revisiones",
     lead: "Aquí queda guardada cada revisión que haces. Puedes abrir una, repetirla o comparar dos.",
     hint: "Repetir una revisión crea una nueva. La anterior no se modifica, así puedes ver cómo cambia la página con el tiempo.",
     loading: "Cargando tus revisiones…",
@@ -379,6 +372,9 @@ export const es = {
       count(value, "problema automático", "problemas automáticos"),
     repeat: "Repetir revisión",
     repeatOf: (url: string): string => `Repetir revisión de ${url}`,
+    comparePrevious: "Comparar con la anterior",
+    comparePreviousOf: (url: string, date: string): string =>
+      `Comparar con la anterior: ${url}, ${date}`,
     pages: "Páginas del historial",
     previous: "Anterior",
     next: "Siguiente",

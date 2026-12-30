@@ -9,6 +9,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - El informe HTML puede incluir las capturas con cada problema numerado encima. Hay que pedirlo (`images=1`), porque pueden enseñar datos de la página.
 - Página de ejemplo nueva, una panadería inventada con cinco problemas, y demo con capturas.
 - Cada revisión guarda una captura de cada página y la posición de cada problema. Lo escrito en los formularios sale tapado, y las capturas se pueden desactivar o borrar. El CLI y la GitHub Action no hacen capturas.
+- Casilla «No guardar capturas» en la portada y enlace «Comparar con la anterior» en cada revisión de la lista.
+
+### Cambiado
+
+- Portada, cabecera y colores nuevos, más sencillos, en claro y en oscuro. La tipografía Inter se sirve desde el propio proyecto, sin peticiones a terceros.
+- En la demo publicada, «Ver un ejemplo» abre una revisión ya hecha y ya no hay botones que no funcionan.
 
 ## 0.1.0 - 2026-12-30
 

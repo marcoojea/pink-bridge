@@ -41,10 +41,10 @@ describe("Inicio", () => {
   it("muestra el título, el formulario y el histórico", () => {
     render(<App />);
     expect(
-      screen.getByRole("heading", { level: 1, name: "Revisa si tu página web es accesible" }),
+      screen.getByRole("heading", { level: 1, name: "¿Puede usar tu web todo el mundo?" }),
     ).toBeTruthy();
-    expect(screen.getByLabelText("Dirección de la página")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Ver mis revisiones anteriores" })).toBeTruthy();
+    expect(screen.getByLabelText("Dirección de tu web")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Revisiones" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Saltar al contenido" })).toBeTruthy();
   });
 
@@ -52,12 +52,12 @@ describe("Inicio", () => {
     const mock = stubFetch(() => ({ status: 500, body: {} }));
     render(<App />);
 
-    fireEvent.change(screen.getByLabelText("Dirección de la página"), {
+    fireEvent.change(screen.getByLabelText("Dirección de tu web"), {
       target: { value: "no-valida" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Revisar la página" }));
+    fireEvent.click(screen.getByRole("button", { name: "Revisar" }));
 
-    const input = screen.getByLabelText("Dirección de la página");
+    const input = screen.getByLabelText("Dirección de tu web");
     expect(input.getAttribute("aria-invalid")).toBe("true");
     expect(
       screen.getByText(
@@ -76,10 +76,10 @@ describe("Inicio", () => {
     });
     render(<App />);
 
-    fireEvent.change(screen.getByLabelText("Dirección de la página"), {
+    fireEvent.change(screen.getByLabelText("Dirección de tu web"), {
       target: { value: "https://ejemplo.com" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Revisar la página" }));
+    fireEvent.click(screen.getByRole("button", { name: "Revisar" }));
 
     await waitFor(() => {
       expect(window.location.hash).toBe(`#/analisis/${ANALYSIS_ID}`);
@@ -99,10 +99,10 @@ describe("Inicio", () => {
     }));
     render(<App />);
 
-    fireEvent.change(screen.getByLabelText("Dirección de la página"), {
+    fireEvent.change(screen.getByLabelText("Dirección de tu web"), {
       target: { value: "https://ejemplo.com" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Revisar la página" }));
+    fireEvent.click(screen.getByRole("button", { name: "Revisar" }));
 
     expect((await screen.findByRole("alert")).textContent).toBe("El destino no está permitido.");
   });
@@ -111,13 +111,37 @@ describe("Inicio", () => {
     const mock = stubFetch(() => ({ status: 202, body: makeAnalysis({ source: "demo" }) }));
     render(<App />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Ver un ejemplo de página" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ver un ejemplo" }));
 
     await waitFor(() => {
       expect(mock).toHaveBeenCalledTimes(1);
     });
     const body = JSON.parse(requestBody(mock.mock.calls[0])) as { target: string };
     expect(body.target).toBe("demo");
+  });
+
+  it("solo pide no guardar capturas cuando se marca la casilla", async () => {
+    const mock = stubFetch(() => ({ status: 202, body: makeAnalysis() }));
+    const { unmount } = render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Ver un ejemplo" }));
+    await waitFor(() => {
+      expect(mock).toHaveBeenCalled();
+    });
+    expect(JSON.parse(requestBody(mock.mock.calls[0]))).not.toHaveProperty("screenshots");
+
+    unmount();
+    mock.mockClear();
+    window.location.hash = "#/";
+    render(<App />);
+    fireEvent.change(screen.getByLabelText("Dirección de tu web"), {
+      target: { value: "https://ejemplo.com" },
+    });
+    fireEvent.click(screen.getByLabelText("No guardar capturas"));
+    fireEvent.click(screen.getByRole("button", { name: "Revisar" }));
+    await waitFor(() => {
+      expect(mock).toHaveBeenCalled();
+    });
+    expect(JSON.parse(requestBody(mock.mock.calls[0]))).toMatchObject({ screenshots: false });
   });
 });
 
@@ -333,6 +357,29 @@ describe("Histórico", () => {
     expect(posts).toHaveLength(1);
   });
 
+  it("ofrece comparar con la anterior de la misma dirección, no con otras", async () => {
+    const older = "11111111-1111-4111-8111-111111111111";
+    const other = "22222222-2222-4222-8222-222222222222";
+    const items = [
+      makeAnalysis({ status: "completed" }),
+      makeAnalysis({
+        id: other,
+        status: "completed",
+        url: "https://otra.com/",
+        normalizedUrl: "https://otra.com/",
+      }),
+      makeAnalysis({ id: older, status: "completed" }),
+    ];
+    stubFetch(() => ({ status: 200, body: { items, total: 3, limit: 20, offset: 0 } }));
+    window.location.hash = "#/historial";
+    render(<App />);
+
+    const links = await screen.findAllByRole("link", { name: /Comparar .*anterior/ });
+    expect(links.map((link) => link.getAttribute("href"))).toEqual([
+      `#/comparar/${older}/${ANALYSIS_ID}`,
+    ]);
+  });
+
   it("muestra un estado vacío cuando no hay análisis", async () => {
     stubFetch(() => ({ status: 200, body: { items: [], total: 0, limit: 20, offset: 0 } }));
     window.location.hash = "#/historial";
@@ -354,7 +401,7 @@ describe("Navegación", () => {
     stubFetch(() => ({ status: 200, body: { items: [], total: 0, limit: 20, offset: 0 } }));
     render(<App />);
     window.location.hash = "#/historial";
-    expect(await screen.findByRole("heading", { level: 1, name: "Mis revisiones" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: "Revisiones" })).toBeTruthy();
   });
 });
 
@@ -363,10 +410,10 @@ describe("Inicio: recorrido de sitio", () => {
     const mock = stubFetch(() => ({ status: 202, body: makeAnalysis({ id: ANALYSIS_ID }) }));
     render(<App />);
 
-    fireEvent.change(screen.getByLabelText("Dirección de la página"), {
+    fireEvent.change(screen.getByLabelText("Dirección de tu web"), {
       target: { value: "https://ejemplo.com" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Revisar la página" }));
+    fireEvent.click(screen.getByRole("button", { name: "Revisar" }));
     await waitFor(() => {
       expect(mock).toHaveBeenCalledTimes(1);
     });
@@ -377,7 +424,7 @@ describe("Inicio: recorrido de sitio", () => {
     const mock = stubFetch(() => ({ status: 202, body: makeAnalysis({ id: ANALYSIS_ID }) }));
     render(<App />);
 
-    fireEvent.click(screen.getByLabelText(/Varias páginas del mismo sitio/));
+    fireEvent.click(screen.getByLabelText("Revisar también otras páginas"));
     const pages = screen.getByLabelText<HTMLInputElement>(/Número máximo de páginas/);
     fireEvent.change(pages, { target: { value: "99" } });
     expect(pages.value).toBe("10");
@@ -385,10 +432,10 @@ describe("Inicio: recorrido de sitio", () => {
     expect(pages.value).toBe("1");
 
     fireEvent.change(pages, { target: { value: "4" } });
-    fireEvent.change(screen.getByLabelText("Dirección de la página"), {
+    fireEvent.change(screen.getByLabelText("Dirección de tu web"), {
       target: { value: "https://ejemplo.com" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Revisar el sitio" }));
+    fireEvent.click(screen.getByRole("button", { name: "Revisar" }));
     await waitFor(() => {
       expect(mock).toHaveBeenCalledTimes(1);
     });
@@ -398,7 +445,8 @@ describe("Inicio: recorrido de sitio", () => {
   it("lanza el recorrido del demo de sitio con target demo-site", async () => {
     const mock = stubFetch(() => ({ status: 202, body: makeAnalysis({ source: "demo" }) }));
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: "Ver un ejemplo de sitio" }));
+    fireEvent.click(screen.getByLabelText("Revisar también otras páginas"));
+    fireEvent.click(screen.getByRole("button", { name: "Ver un ejemplo" }));
     await waitFor(() => {
       expect(mock).toHaveBeenCalledTimes(1);
     });

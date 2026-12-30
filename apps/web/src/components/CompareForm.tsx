@@ -24,7 +24,7 @@ export function CompareForm({ items }: { readonly items: readonly Analysis[] }) 
   }
 
   return (
-    <section aria-labelledby={`${baseId}-title`} className="card stack">
+    <section aria-labelledby={`${baseId}-title`} className="compare-form stack">
       <h2 id={`${baseId}-title`}>{t.compareForm.title}</h2>
       <p className="hint">{t.compareForm.hint}</p>
       <div className="filter-row">

@@ -36,27 +36,31 @@ export function App() {
         {t.app.skip}
       </a>
       <header className="site-header">
-        <p className="brand">
-          <svg className="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <circle cx="4.5" cy="17" r="3" fill="currentColor" />
-            <circle cx="19.5" cy="17" r="3" fill="currentColor" />
+        <a
+          className="brand"
+          href={routeHref("home")}
+          aria-current={route.name === "home" ? "page" : undefined}
+        >
+          <svg className="brand-mark" viewBox="0 0 26 18" aria-hidden="true" focusable="false">
             <path
-              d="M7 17C8.5 7 15.5 7 17 17"
+              d="M3 14c0-6 4-10 10-10s10 4 10 10"
               fill="none"
               stroke="currentColor"
-              strokeWidth="2.2"
+              strokeWidth="3"
               strokeLinecap="round"
             />
+            <circle cx="3" cy="14" r="3" fill="currentColor" />
+            <circle cx="23" cy="14" r="3" fill="currentColor" />
           </svg>
           Pink Bridge
-        </p>
+        </a>
         <nav aria-label={t.app.nav}>
           <ul className="nav-list">
-            <li>
-              <a href={routeHref("home")} aria-current={route.name === "home" ? "page" : undefined}>
-                {t.app.check}
-              </a>
-            </li>
+            {route.name !== "home" && !DEMO && (
+              <li>
+                <a href={routeHref("home")}>{t.app.check}</a>
+              </li>
+            )}
             <li>
               <a
                 href={routeHref("history")}
@@ -68,10 +72,9 @@ export function App() {
           </ul>
         </nav>
         <LanguageSwitch />
-        {!DEMO && <AccessForm />}
       </header>
-      <main id="contenido" tabIndex={-1}>
-        {DEMO && (
+      <main id="contenido" tabIndex={-1} className={route.name === "home" ? "home" : undefined}>
+        {DEMO && route.name !== "home" && (
           <p role="note" className="demo-banner">
             {t.app.demo}
           </p>
@@ -88,6 +91,10 @@ export function App() {
           </Suspense>
         </div>
       </main>
+      <footer className="site-footer">
+        <p>{t.app.limits}</p>
+        {!DEMO && <AccessForm />}
+      </footer>
     </>
   );
 }

@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState, type SyntheticEvent } from "react";
 import type { CreateAnalysisRequest } from "@pink-bridge/shared";
-import { createAnalysis } from "../api/client.js";
+import { createAnalysis, listAnalyses } from "../api/client.js";
 import { messageOf } from "../errors.js";
 import { useTexts, type Texts } from "../i18n/index.js";
 import { Glossary } from "../components/Glossary.js";
+import { HomeIllustration } from "../components/HomeIllustration.js";
 import { analysisHref, navigateTo, routeHref } from "../router.js";
 
 import { useViewHeading } from "../viewHeading.js";
 import { DEMO } from "../demo.js";
+
+const REPOSITORY_URL = "https://github.com/marcoojea/pink-bridge";
 export type UrlProblem = keyof Texts["home"]["urlErrors"];
 
 /** Problema de la dirección que se puede detectar sin llamar a la API. */
@@ -60,6 +63,7 @@ export function HomeView() {
   const [submitting, setSubmitting] = useState(false);
   const [site, setSite] = useState(false);
   const [maxPages, setMaxPages] = useState(5);
+  const [screenshots, setScreenshots] = useState(true);
   const tokenRef = useRef<string>(crypto.randomUUID());
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -97,158 +101,156 @@ export function HomeView() {
       url: url.trim(),
       submissionToken: tokenRef.current,
       ...(site ? { maxPages } : {}),
+      ...(screenshots ? {} : { screenshots: false }),
     });
   }
 
-  function onDemo(): void {
-    if (submitting) {
-      return;
+  /** En la demo publicada no se puede analizar: se abre la revisión más reciente ya guardada. */
+  async function openSavedExample(): Promise<void> {
+    setSubmitting(true);
+    setServerError(null);
+    try {
+      const example = (await listAnalyses(1)).items[0];
+      if (example === undefined) {
+        navigateTo(routeHref("history"));
+        return;
+      }
+      navigateTo(analysisHref(example.id));
+    } catch (error) {
+      setServerError(error);
+    } finally {
+      setSubmitting(false);
     }
-    void launch({ target: "demo", submissionToken: tokenRef.current });
   }
 
-  function onDemoSite(): void {
+  function onExample(): void {
     if (submitting) {
       return;
     }
-    void launch({ target: "demo-site", maxPages, submissionToken: tokenRef.current });
+    if (DEMO) {
+      void openSavedExample();
+      return;
+    }
+    void launch({
+      ...(site ? { target: "demo-site", maxPages } : { target: "demo" }),
+      submissionToken: tokenRef.current,
+      ...(screenshots ? {} : { screenshots: false }),
+    });
   }
 
   return (
-    <section aria-labelledby="titulo-inicio" className="card">
-      <h1 id="titulo-inicio" tabIndex={-1} ref={headingRef}>
-        {t.home.title}
-      </h1>
-      <p className="lead">{t.home.lead}</p>
+    <>
+      <section className="home-hero" aria-labelledby="titulo-inicio">
+        <h1 id="titulo-inicio" tabIndex={-1} ref={headingRef}>
+          {t.home.title}
+        </h1>
+        <p className="home-lead">{t.home.lead}</p>
 
-      <ol className="steps">
-        {t.home.steps.map((step) => (
-          <li key={step}>{step}</li>
-        ))}
-      </ol>
-
-      <form onSubmit={onSubmit} noValidate className="stack">
-        <div className="field">
-          <label htmlFor="url-input">{t.home.urlLabel}</label>
-          <p id="url-hint" className="hint">
-            {t.home.urlHint}
-          </p>
-          <input
-            id="url-input"
-            ref={inputRef}
-            type="url"
-            inputMode="url"
-            autoComplete="url"
-            value={url}
-            onChange={(event) => {
-              setUrl(event.target.value);
-            }}
-            aria-invalid={fieldError !== null}
-            aria-describedby={fieldError !== null ? "url-error url-hint" : "url-hint"}
-            disabled={submitting || DEMO}
-          />
-          {fieldError !== null && (
-            <p id="url-error" className="field-error">
-              {t.home.urlErrors[fieldError]}
-            </p>
-          )}
-        </div>
-
-        <fieldset className="scope">
-          <legend>{t.home.scope}</legend>
-          <div className="option">
-            <input
-              id="alcance-pagina"
-              type="radio"
-              name="alcance"
-              checked={!site}
-              onChange={() => {
-                setSite(false);
-              }}
-              disabled={submitting}
-            />
-            <label htmlFor="alcance-pagina">
-              <strong>{t.home.onePage}</strong>
-              <span className="hint">{t.home.onePageHint}</span>
-            </label>
+        {DEMO ? (
+          <div className="home-actions">
+            <button
+              type="button"
+              className="button-pill"
+              aria-disabled={submitting}
+              onClick={onExample}
+            >
+              {submitting ? t.home.opening : t.home.example}
+            </button>
+            <a className="home-link" href={REPOSITORY_URL}>
+              {t.home.useIt}
+            </a>
           </div>
-          <div className="option">
-            <input
-              id="alcance-sitio"
-              type="radio"
-              name="alcance"
-              checked={site}
-              onChange={() => {
-                setSite(true);
-              }}
-              disabled={submitting}
-            />
-            <label htmlFor="alcance-sitio">
-              <strong>{t.home.site}</strong>
-              <span className="hint">{t.home.siteHint}</span>
-            </label>
-          </div>
-          {site && (
-            <label className="check">
-              {t.home.maxPages}
+        ) : (
+          <form className="home-form" onSubmit={onSubmit} noValidate>
+            <label htmlFor="url-input">{t.home.urlLabel}</label>
+            <div className="home-field">
               <input
-                type="number"
-                min={1}
-                max={10}
-                value={maxPages}
-                onChange={(event) => {
-                  setMaxPages(Math.min(10, Math.max(1, Number(event.target.value) || 1)));
-                }}
+                id="url-input"
+                ref={inputRef}
+                type="url"
+                inputMode="url"
+                autoComplete="url"
+                placeholder={t.home.urlPlaceholder}
+                value={url}
+                aria-invalid={fieldError !== null}
+                aria-describedby={fieldError !== null ? "url-error" : undefined}
                 disabled={submitting}
+                onChange={(event) => {
+                  setUrl(event.target.value);
+                }}
               />
-            </label>
-          )}
-          <p className="hint">{t.home.formsHint}</p>
-        </fieldset>
+              <button type="submit" className="button-pill" aria-disabled={submitting}>
+                {submitting ? t.home.submitting : t.home.submit}
+              </button>
+            </div>
+            {fieldError !== null && (
+              <p id="url-error" className="field-error">
+                {t.home.urlErrors[fieldError]}
+              </p>
+            )}
+            <div className="home-options">
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={site}
+                  aria-describedby={site ? "site-hint" : undefined}
+                  onChange={(event) => {
+                    setSite(event.target.checked);
+                  }}
+                />
+                {t.home.site}
+              </label>
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={!screenshots}
+                  aria-describedby="screenshots-hint"
+                  onChange={(event) => {
+                    setScreenshots(!event.target.checked);
+                  }}
+                />
+                {t.home.noScreenshots}
+              </label>
+              <button type="button" className="link-button" onClick={onExample}>
+                {t.home.example}
+              </button>
+            </div>
+            {site && (
+              <div className="home-pages">
+                <p id="site-hint" className="hint">
+                  {t.home.siteHint}
+                </p>
+                <label htmlFor="max-pages">{t.home.maxPages}</label>
+                <input
+                  id="max-pages"
+                  type="number"
+                  min={1}
+                  max={10}
+                  value={maxPages}
+                  onChange={(event) => {
+                    setMaxPages(Math.min(10, Math.max(1, Number(event.target.value) || 1)));
+                  }}
+                />
+              </div>
+            )}
+            <p id="screenshots-hint" className="hint">
+              {t.home.screenshotsHint}
+            </p>
+          </form>
+        )}
 
-        <div className="actions">
-          <button type="submit" aria-disabled={submitting} disabled={DEMO}>
-            {submitting ? t.home.submitting : site ? t.home.submitSite : t.home.submitPage}
-          </button>
-        </div>
-      </form>
-
-      {serverError !== null && (
-        <p role="alert" className="notice notice-error">
-          {messageOf(serverError, t)}
-        </p>
-      )}
-
-      <section aria-labelledby="titulo-ejemplo" className="example">
-        <h2 id="titulo-ejemplo">{t.home.exampleTitle}</h2>
-        <p className="hint">{t.home.exampleHint}</p>
-        <div className="secondary-actions">
-          <button
-            type="button"
-            className="secondary"
-            onClick={onDemo}
-            aria-disabled={submitting}
-            disabled={DEMO}
-          >
-            {t.home.examplePage}
-          </button>
-          <button
-            type="button"
-            className="secondary"
-            onClick={onDemoSite}
-            aria-disabled={submitting}
-            disabled={DEMO}
-          >
-            {t.home.exampleSite}
-          </button>
-        </div>
+        {serverError !== null && (
+          <p role="alert" className="notice notice-error">
+            {messageOf(serverError, t)}
+          </p>
+        )}
       </section>
 
-      <p>
-        <a href={routeHref("history")}>{t.home.seeHistory}</a>
-      </p>
+      <HomeIllustration />
 
-      <Glossary />
-    </section>
+      <div className="home-glossary">
+        <Glossary />
+      </div>
+    </>
   );
 }
