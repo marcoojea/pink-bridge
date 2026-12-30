@@ -8,6 +8,8 @@ import { useProblemTitle } from "./useProblemTitle.js";
 
 /** Zona pulsable de cada número, en píxeles de pantalla. */
 const PIN_SIZE = 44;
+/** El número va por fuera de la esquina para no tapar lo que señala. */
+const PIN_OFFSET = 12;
 const percent = (value: number, total: number): string => `${String((value / total) * 100)}%`;
 
 /** La página tal y como se veía, con un número en cada problema. */
@@ -60,8 +62,8 @@ export function CapturePane({
   });
   const spots = spreadPins(
     marked.map(({ first }) => ({
-      x: Math.max(0, first.x) * scale,
-      y: Math.max(0, first.y) * scale,
+      x: Math.max(0, first.x) * scale - PIN_OFFSET,
+      y: Math.max(0, first.y) * scale - PIN_OFFSET,
     })),
     PIN_SIZE,
     { width, height: capture.height * scale },
