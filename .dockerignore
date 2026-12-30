@@ -16,3 +16,4 @@ tests/e2e
 **/*.sqlite
 .env
 .env.*
+Pink Bridge.command

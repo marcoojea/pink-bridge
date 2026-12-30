@@ -26,14 +26,15 @@ function positiveInteger(name: string, fallback: number): number {
   return value;
 }
 
-// Abierto a cualquiera: sin base de datos, con topes diarios y sirviendo también la interfaz.
+// Interfaz compilada: con ella, la propia API la sirve y basta con un proceso.
 const webRoot = process.env.PINK_BRIDGE_WEB_ROOT;
+
+// Abierto a cualquiera: sin base de datos y con topes diarios.
 const publicMode: PublicMode | undefined =
   process.env.PINK_BRIDGE_PUBLIC === "1"
     ? {
         ...PUBLIC_DEFAULTS,
         perDay: positiveInteger("PINK_BRIDGE_PUBLIC_PER_DAY", PUBLIC_DEFAULTS.perDay),
-        ...(webRoot ? { webRoot: resolve(webRoot) } : {}),
       }
     : undefined;
 
@@ -70,6 +71,7 @@ const { app, service } = createPinkBridge({
   logger: true,
   ...(store === undefined ? {} : { store }),
   ...(publicMode === undefined ? {} : { publicMode }),
+  ...(webRoot ? { webRoot: resolve(webRoot) } : {}),
   service: demoAvailable ? { demoFixturePath, demoSiteRoot } : {},
   security: {
     createPerMinute,

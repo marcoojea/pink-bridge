@@ -8,6 +8,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 - Servicio público: una imagen de Docker con la que cualquiera revisa su web desde un enlace, sin cuenta. Cada visitante ve solo sus revisiones, todo se borra en menos de un día y hay límites diarios.
 - Guía y script para publicarlo en Google Cloud con una sola línea.
+- `npm start`, o doble clic en `Pink Bridge.command` en un Mac, lo prepara todo y abre Pink Bridge en el navegador.
 - La dirección se puede escribir sin `https://`.
 
 - El informe HTML puede incluir las capturas con cada problema numerado encima. Hay que pedirlo (`images=1`), porque pueden enseñar datos de la página.

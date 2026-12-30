@@ -179,7 +179,9 @@ describe("la propia API sirve la interfaz", () => {
       mkdirSync(join(root, "assets"));
       writeFileSync(join(root, "index.html"), "<!doctype html><title>Pink Bridge</title>");
       writeFileSync(join(root, "assets", "app-abc.js"), "export {};");
-      const { app } = await open({ webRoot: root });
+      bridge = createPinkBridge({ webRoot: root });
+      const { app } = bridge;
+      await app.ready();
 
       const home = await app.inject("/");
       expect(home.statusCode).toBe(200);

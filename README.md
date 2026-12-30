@@ -56,6 +56,16 @@ From then on, the job fails when a new serious or critical problem appears. The 
 
 ## Use it on your computer
 
+With [Node 24](https://nodejs.org/en/download) installed:
+
+```bash
+git clone https://github.com/marcoojea/pink-bridge.git
+cd pink-bridge
+npm start
+```
+
+It opens in your browser, you type your website address and that is it. On a Mac, next time just double-click `Pink Bridge.command`. The first run takes a few minutes because it downloads the browser used for the checks.
+
 With Docker:
 
 ```bash
@@ -64,7 +74,7 @@ cd pink-bridge
 docker compose up --build   # http://127.0.0.1:8080
 ```
 
-Or from the terminal, with Node 24:
+Or only from the terminal:
 
 ```bash
 npm ci && npm run build:shared && npx playwright install chromium
