@@ -265,3 +265,32 @@ test("los filtros de problemas se conservan al recargar la página", async ({ pa
   await page.reload();
   await expect(page.getByLabel("Gravedad")).toHaveValue("critical");
 });
+
+test("en inglés, el recorrido completo y los informes salen en inglés y sin errores de axe", async ({
+  page,
+}) => {
+  await page.goto("/#/");
+  await page.getByRole("button", { name: "English" }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expectNoAxeViolations(page);
+
+  await page.getByRole("button", { name: "See a page example" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Results of the check" })).toBeVisible({
+    timeout: 60_000,
+  });
+  await expect(page.getByText("Showing 5 of 5 problems.")).toBeVisible();
+  await expect(
+    page.getByText("An image has no alternative text, so a screen reader cannot describe it."),
+  ).toBeVisible();
+  await expectNoAxeViolations(page);
+
+  const href = await page
+    .getByRole("link", { name: "Report to share (HTML)" })
+    .getAttribute("href");
+  const report = await page.request.get(href ?? "");
+  expect(await report.text()).toContain('<html lang="en">');
+
+  // La elección se recuerda al volver a abrir la herramienta.
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1, name: "Results of the check" })).toBeVisible();
+});

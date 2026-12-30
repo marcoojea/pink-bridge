@@ -43,7 +43,7 @@ describe("AgentPromptPanel", () => {
     expect(
       await screen.findByText("Instrucciones copiadas. Pégalas en Claude Code o Codex."),
     ).toBeTruthy();
-    expect(mock.mock.calls[0]?.[0]).toBe(`/api/analyses/${ANALYSIS_ID}/agent-prompts`);
+    expect(mock.mock.calls[0]?.[0]).toBe(`/api/analyses/${ANALYSIS_ID}/agent-prompts?lang=es`);
     expect(writeText).toHaveBeenCalledWith(MARKDOWN);
   });
 

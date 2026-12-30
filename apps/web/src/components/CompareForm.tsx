@@ -41,7 +41,7 @@ export function CompareForm({ items }: { readonly items: readonly Analysis[] }) 
             <option value="">{t.compareForm.choose}</option>
             {completed.map((item) => (
               <option key={item.id} value={item.id}>
-                {item.url} · {formatDate(item.createdAt)}
+                {item.url} · {formatDate(item.createdAt, t.locale)}
               </option>
             ))}
           </select>
@@ -59,7 +59,7 @@ export function CompareForm({ items }: { readonly items: readonly Analysis[] }) 
             <option value="">{t.compareForm.choose}</option>
             {targets.map((item) => (
               <option key={item.id} value={item.id}>
-                {item.url} · {formatDate(item.createdAt)}
+                {item.url} · {formatDate(item.createdAt, t.locale)}
               </option>
             ))}
           </select>

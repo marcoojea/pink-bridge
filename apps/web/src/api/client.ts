@@ -13,6 +13,7 @@ import {
   type CreateAnalysisRequest,
   type Finding,
   type FindingsQuery,
+  type Language,
   type ListAnalysesResponse,
   type ReviewState,
   type UpdateReviewRequest,
@@ -98,10 +99,11 @@ export async function createAnalysis(request: CreateAnalysisRequest): Promise<Cr
 }
 
 /** Texto Markdown del prompt para agentes. No es JSON, por eso no pasa por `send`. */
-export async function getAgentPromptText(id: string): Promise<string> {
+export async function getAgentPromptText(id: string, language: Language): Promise<string> {
   let response: Response;
   try {
-    response = await fetch(apiHref(`/api/analyses/${encodeURIComponent(id)}/agent-prompts`), {
+    const path = `/api/analyses/${encodeURIComponent(id)}/agent-prompts?lang=${language}`;
+    response = await fetch(apiHref(path), {
       headers: { accept: "text/markdown", ...authorizationHeaders() },
     });
   } catch {

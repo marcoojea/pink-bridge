@@ -47,7 +47,9 @@ comando si no se cumplen. No bajes un umbral para que pase un cambio.
 - TypeScript estricto. Sin `any` ni aserciones innecesarias; el lint lo vigila.
 - Mensajes de commit en formato convencional: `feat`, `fix`, `test`, `docs`, `ci`, `refactor`, `chore`.
 - Un commit por cambio lógico, con su prueba.
-- Textos de la interfaz y del informe en español. Los nombres técnicos del código, en inglés.
+- Todo texto que lee una persona va en español y en inglés: la interfaz en `apps/web/src/i18n/`, los informes en `apps/api/src/reports/texts.ts` y las incidencias en `packages/shared/src/i18n.ts`. Si falta uno, no compila o falla una prueba.
+- Las incidencias se guardan en español y se traducen al mostrarlas. No cambies una frase de las reglas `qa-*` sin más: forma parte de la huella de las líneas base.
+- Los nombres técnicos del código, en inglés. Los comentarios, en español.
 - Nada de dependencias nuevas sin una línea que justifique por qué.
 
 ## Seguridad

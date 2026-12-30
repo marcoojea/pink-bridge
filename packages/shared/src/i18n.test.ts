@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { errorMessageFor, findingText, languageSchema } from "./i18n.js";
+import { comparisonLimitationsIn, errorMessageFor, findingText, languageSchema } from "./i18n.js";
 
 /** Textos tal y como los guarda el motor. La API comprueba aparte que siguen coincidiendo. */
 const text = (ruleId: string, description: string): string =>
@@ -71,6 +71,18 @@ describe("errorMessageFor", () => {
     expect(errorMessageFor("dns_error", "Mensaje", "es")).toBe("Mensaje");
     expect(errorMessageFor("raro", "Mensaje", "en")).toBe("Mensaje");
   });
+});
+
+it("traduce los límites de una comparación y deja los que no conoce", () => {
+  const spanish = [
+    "Las versiones de axe-core difieren (4.1.0 frente a 4.2.0); las diferencias…",
+    "Otro",
+  ];
+  expect(comparisonLimitationsIn(spanish, "en")).toEqual([
+    "The axe-core versions differ (4.1.0 and 4.2.0); the differences may come from the rules.",
+    "Otro",
+  ]);
+  expect(comparisonLimitationsIn(spanish, "es")).toBe(spanish);
 });
 
 it("solo admite español e inglés", () => {

@@ -5,6 +5,7 @@ import { routeHref, useRoute } from "./router.js";
 // Las vistas poco frecuentes se cargan al abrirlas: la portada llega antes.
 import { DEMO } from "./demo.js";
 import { useTexts } from "./i18n/index.js";
+import { LanguageSwitch } from "./components/LanguageSwitch.js";
 import { AccessForm } from "./components/AccessForm.js";
 const AnalysisView = lazy(() =>
   import("./views/AnalysisView.js").then((module) => ({ default: module.AnalysisView })),
@@ -57,6 +58,7 @@ export function App() {
             </li>
           </ul>
         </nav>
+        <LanguageSwitch />
         {!DEMO && <AccessForm />}
       </header>
       <main id="contenido" tabIndex={-1}>

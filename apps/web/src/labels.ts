@@ -11,18 +11,15 @@ export const STAGE_ORDER: readonly AnalysisStage[] = [
   "completed",
 ];
 
-const dateFormatter = new Intl.DateTimeFormat("es-ES", {
-  dateStyle: "medium",
-  timeStyle: "short",
-});
-
-export function formatDate(iso: string): string {
-  return dateFormatter.format(new Date(iso));
+export function formatDate(iso: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(
+    new Date(iso),
+  );
 }
 
-export function formatDuration(ms: number | null): string {
+export function formatDuration(ms: number | null, locale: string): string {
   if (ms === null) {
     return "—";
   }
-  return `${(ms / 1000).toLocaleString("es-ES", { maximumFractionDigits: 1 })} s`;
+  return `${(ms / 1000).toLocaleString(locale, { maximumFractionDigits: 1 })} s`;
 }

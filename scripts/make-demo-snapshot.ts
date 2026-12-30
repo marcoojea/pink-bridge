@@ -3,7 +3,12 @@
 // Uso: npm run docs:demo-snapshot
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { analysisSchema, listAnalysesResponseSchema, type Analysis } from "@pink-bridge/shared";
+import {
+  analysisSchema,
+  LANGUAGES,
+  listAnalysesResponseSchema,
+  type Analysis,
+} from "@pink-bridge/shared";
 import { compareAnalyses } from "../apps/api/src/analysis/compare.js";
 import { runAudit, type AuditRun } from "../apps/api/src/cli/audit.js";
 import { buildAgentPrompts } from "../apps/api/src/reports/agentPrompts.js";
@@ -48,10 +53,16 @@ function writeAnalysis(run: AuditRun, now: string): void {
   });
   writeJson(join(folder, "reviews.json"), { items: [] });
 
-  const model = buildReport(analysis, findings, [], now);
-  write(join(folder, "report.json"), renderReportJson(model));
-  write(join(folder, "report.html"), renderReportHtml(model));
-  write(join(folder, "agent-prompts.md"), buildAgentPrompts(analysis, findings, []));
+  for (const language of LANGUAGES) {
+    const suffix = language === "es" ? "" : `.${language}`;
+    const model = buildReport(analysis, findings, [], now, language);
+    write(join(folder, `report${suffix}.json`), renderReportJson(model));
+    write(join(folder, `report${suffix}.html`), renderReportHtml(model));
+    write(
+      join(folder, `agent-prompts${suffix}.md`),
+      buildAgentPrompts(analysis, findings, [], language),
+    );
+  }
 }
 
 async function main(): Promise<void> {

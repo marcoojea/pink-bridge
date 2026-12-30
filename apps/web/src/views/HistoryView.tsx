@@ -106,8 +106,8 @@ export function HistoryView() {
                   <a href={analysisHref(analysis.id)}>{analysis.url}</a>
                 </p>
                 <p className="hint">
-                  {formatDate(analysis.createdAt)} · {t.statuses[analysis.status]} ·{" "}
-                  {formatDuration(analysis.durationMs)}
+                  {formatDate(analysis.createdAt, t.locale)} · {t.statuses[analysis.status]} ·{" "}
+                  {formatDuration(analysis.durationMs, t.locale)}
                   {analysis.summary !== null && (
                     <> · {t.history.automatic(analysis.summary.automaticFindings)}</>
                   )}

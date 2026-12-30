@@ -7,7 +7,7 @@ import { FindingsPanel } from "../components/FindingsPanel.js";
 import { Glossary } from "../components/Glossary.js";
 import { SummaryCards } from "../components/SummaryCards.js";
 import { messageOf } from "../errors.js";
-import { useTexts } from "../i18n/index.js";
+import { useLanguage, useTexts } from "../i18n/index.js";
 import { formatDate, formatDuration, STAGE_ORDER } from "../labels.js";
 
 import { apiHref } from "../demo.js";
@@ -19,6 +19,7 @@ function isActive(analysis: Analysis): boolean {
 }
 
 export function AnalysisView({ id }: { readonly id: string }) {
+  const language = useLanguage();
   const t = useTexts();
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [loadError, setLoadError] = useState<unknown>(null);
@@ -143,7 +144,7 @@ export function AnalysisView({ id }: { readonly id: string }) {
         <ul className="download-list">
           <li>
             <DownloadLink
-              href={apiHref(`/api/analyses/${analysis.id}/report?format=html`)}
+              href={apiHref(`/api/analyses/${analysis.id}/report?format=html&lang=${language}`)}
               filename={`${t.analysis.reportHtmlFile}-${analysis.id}.html`}
             >
               {t.analysis.reportHtml}
@@ -152,7 +153,7 @@ export function AnalysisView({ id }: { readonly id: string }) {
           </li>
           <li>
             <DownloadLink
-              href={apiHref(`/api/analyses/${analysis.id}/report?format=json`)}
+              href={apiHref(`/api/analyses/${analysis.id}/report?format=json&lang=${language}`)}
               filename={`${t.analysis.reportJsonFile}-${analysis.id}.json`}
             >
               {t.analysis.reportJson}
@@ -161,7 +162,7 @@ export function AnalysisView({ id }: { readonly id: string }) {
           </li>
           <li>
             <DownloadLink
-              href={apiHref(`/api/analyses/${analysis.id}/agent-prompts`)}
+              href={apiHref(`/api/analyses/${analysis.id}/agent-prompts?lang=${language}`)}
               filename={`${t.analysis.promptsFile}-${analysis.id}.md`}
             >
               {t.analysis.prompts}
@@ -233,11 +234,11 @@ function Meta({ analysis }: { readonly analysis: Analysis }) {
       </div>
       <div>
         <dt>{t.analysis.metaDate}</dt>
-        <dd>{formatDate(analysis.createdAt)}</dd>
+        <dd>{formatDate(analysis.createdAt, t.locale)}</dd>
       </div>
       <div>
         <dt>{t.analysis.metaDuration}</dt>
-        <dd>{formatDuration(analysis.durationMs)}</dd>
+        <dd>{formatDuration(analysis.durationMs, t.locale)}</dd>
       </div>
       {analysis.axeVersion !== null && (
         <div>

@@ -1,9 +1,15 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
-import type { Finding, FindingKind, Impact, ReviewState } from "@pink-bridge/shared";
+import {
+  findingText,
+  type Finding,
+  type FindingKind,
+  type Impact,
+  type ReviewState,
+} from "@pink-bridge/shared";
 import { getFindings, getReviews } from "../api/client.js";
 import { hashParams, setHashParams } from "../router.js";
 import { messageOf } from "../errors.js";
-import { useTexts } from "../i18n/index.js";
+import { useLanguage, useTexts } from "../i18n/index.js";
 import { ReviewEditor } from "./ReviewEditor.js";
 
 export interface FindingFilters {
@@ -40,6 +46,7 @@ function filtersFromParams(params: URLSearchParams): FindingFilters {
 }
 
 export function FindingsPanel({ analysisId }: { readonly analysisId: string }) {
+  const language = useLanguage();
   const t = useTexts();
   const [findings, setFindings] = useState<Finding[] | null>(null);
   const [reviews, setReviews] = useState<Record<string, ReviewState>>({});
@@ -227,7 +234,7 @@ export function FindingsPanel({ analysisId }: { readonly analysisId: string }) {
                       </span>
                       <span className="badge badge-kind">{t.kinds[finding.kind]}</span>
                     </p>
-                    <p>{finding.description}</p>
+                    <p>{findingText(finding, language).description}</p>
                     {finding.pageUrl !== undefined && (
                       <p className="hint">
                         {t.findings.where} {finding.pageUrl}
@@ -281,6 +288,7 @@ function FindingDetail({
   readonly onSaved: (review: ReviewState) => void;
 }) {
   const t = useTexts();
+  const text = findingText(finding, useLanguage());
   const isReview = finding.kind === "needs_review";
   const title = t.ruleTitle(finding.ruleId);
 
@@ -306,7 +314,7 @@ function FindingDetail({
       {isReview && <p className="notice">{t.findings.needsReviewHelp}</p>}
 
       <h4>{t.findings.meaning}</h4>
-      <p>{finding.description}</p>
+      <p>{text.description}</p>
 
       <h4>{t.findings.wcagTitle}</h4>
       {finding.wcagReferences.length > 0 ? (
@@ -316,7 +324,7 @@ function FindingDetail({
       )}
 
       <h4>{t.findings.fix}</h4>
-      <p>{finding.recommendation}</p>
+      <p>{text.recommendation}</p>
 
       {finding.helpUrl !== null && (
         <p>

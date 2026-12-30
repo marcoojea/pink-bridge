@@ -32,6 +32,8 @@ export function demoRequest(path: string, method: string): string | null {
     const to = url.searchParams.get("to") ?? "";
     return demoFile(`compare/${from}__${to}.json`);
   }
+  // El snapshot en español no lleva sufijo; el inglés, «.en».
+  const suffix = url.searchParams.get("lang") === "en" ? ".en" : "";
   const id = parts[2];
   if (id === undefined || !/^[0-9a-f-]{36}$/i.test(id)) {
     return null;
@@ -45,11 +47,11 @@ export function demoRequest(path: string, method: string): string | null {
       return demoFile(`analyses/${id}/${resource}.json`);
     }
     if (resource === "agent-prompts") {
-      return demoFile(`analyses/${id}/agent-prompts.md`);
+      return demoFile(`analyses/${id}/agent-prompts${suffix}.md`);
     }
     if (resource === "report") {
       const format = url.searchParams.get("format") === "html" ? "html" : "json";
-      return demoFile(`analyses/${id}/report.${format}`);
+      return demoFile(`analyses/${id}/report${suffix}.${format}`);
     }
   }
   return null;
