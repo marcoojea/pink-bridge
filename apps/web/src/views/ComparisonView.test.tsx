@@ -59,7 +59,8 @@ describe("ComparisonView", () => {
     render(<ComparisonView from={FROM} to={TO} />);
 
     expect(await screen.findByRole("heading", { level: 1, name: "Qué ha cambiado" })).toBeTruthy();
-    expect(screen.getByText("Enlace sin texto")).toBeTruthy();
+    // Los problemas cuelgan de un h2: un h4 aquí se saltaría un nivel.
+    expect(screen.getByRole("heading", { level: 3, name: "Enlace sin texto" })).toBeTruthy();
     expect(
       screen.getByRole("heading", { level: 2, name: "Resueltos (sin comprobar)" }),
     ).toBeTruthy();
