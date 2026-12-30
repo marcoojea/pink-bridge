@@ -1,19 +1,23 @@
 import {
+  cropAround,
   findingText,
+  firstPlace,
+  isWholePage,
+  levelOf,
+  plainText,
+  problemTitle,
+  whereText,
   type Box,
+  type ProblemGroup,
   type ReviewState,
   type Screenshot,
   type ViewportName,
 } from "@pink-bridge/shared";
 import { DEMO } from "../../demo.js";
-import { useLanguage, useTexts, type Texts } from "../../i18n/index.js";
+import { useLanguage, useTexts } from "../../i18n/index.js";
 import { ReviewEditor } from "../ReviewEditor.js";
-import { cropAround } from "./crop.js";
-import { firstPlace, levelOf, type ProblemGroup } from "./groups.js";
-import { plainText } from "./plain.js";
 import { TechnicalDetails } from "./TechnicalDetails.js";
 import { useCaptureSrc } from "./useCaptureSrc.js";
-import { useProblemTitle } from "./useProblemTitle.js";
 
 /** Identificador del botón de un problema, para poder llevar el foco hasta él. */
 export const problemButtonId = (group: ProblemGroup): string => `problema-${String(group.number)}`;
@@ -42,7 +46,7 @@ export function ProblemItem({
 }) {
   const t = useTexts();
   const language = useLanguage();
-  const title = useProblemTitle()(group);
+  const title = problemTitle(group.ruleId, language);
   const buttonId = problemButtonId(group);
   const plain = plainText(group.ruleId, language);
   const technical = findingText(group.findings[0], language);
@@ -102,7 +106,7 @@ export function ProblemItem({
               <strong>{t.results.howToFix}</strong> {plain?.fix ?? technical.recommendation}
             </p>
             <p className="problem-where">
-              <strong>{t.results.where}</strong> {whereText(group, sizes, t)}
+              <strong>{t.results.where}</strong> {whereText(group, sizes, language)}
             </p>
             <TechnicalDetails group={group} review={review} />
             {!DEMO && (
@@ -119,33 +123,6 @@ export function ProblemItem({
       </div>
     </li>
   );
-}
-
-function isWholePage(group: ProblemGroup): boolean {
-  return group.findings.some(({ nodes }) =>
-    nodes.some(({ selector }) => selector === "html" || selector === "body"),
-  );
-}
-
-/** Páginas y, si se revisó más de un tamaño, en cuáles aparece. */
-function whereText(group: ProblemGroup, sizes: readonly ViewportName[], t: Texts): string {
-  const pages = [...new Set(group.findings.flatMap(({ pageUrl }) => pageUrl ?? []))];
-  const found = sizes.filter((size) =>
-    group.findings.some(({ viewport }) => (viewport ?? "desktop") === size),
-  );
-  const [only] = found;
-  const sizeText =
-    sizes.length < 2 || only === undefined
-      ? ""
-      : found.length === sizes.length
-        ? t.results.everySize
-        : found.length === 1
-          ? t.results.onlyIn[only]
-          : found.map((size) => t.results.size[size]).join(", ");
-  const elements = t.findings.affected(
-    Math.max(...group.findings.map(({ affectedNodeCount }) => affectedNodeCount)),
-  );
-  return `${[pages.join(", ") || elements, sizeText].filter((part) => part !== "").join(". ")}.`;
 }
 
 /** Ampliación de la captura alrededor del problema. */

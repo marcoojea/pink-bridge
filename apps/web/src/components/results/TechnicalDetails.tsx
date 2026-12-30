@@ -1,6 +1,5 @@
-import { findingText, type ReviewState } from "@pink-bridge/shared";
+import { findingText, type ProblemGroup, type ReviewState } from "@pink-bridge/shared";
 import { useLanguage, useTexts } from "../../i18n/index.js";
-import type { ProblemGroup } from "./groups.js";
 
 /** Lo que necesita quien va a tocar el código: regla, norma, selectores y fragmentos. */
 export function TechnicalDetails({

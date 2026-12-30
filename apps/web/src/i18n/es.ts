@@ -1,17 +1,15 @@
-import type {
-  AnalysisStage,
-  AnalysisStatus,
-  AnalysisSummary,
-  FindingKind,
-  Impact,
-  ReviewStatus,
-  ViewportName,
+import {
+  count,
+  PROBLEM_TEXTS,
+  ruleName,
+  type AnalysisStage,
+  type AnalysisStatus,
+  type AnalysisSummary,
+  type FindingKind,
+  type Impact,
+  type ReviewStatus,
+  type ViewportName,
 } from "@pink-bridge/shared";
-
-/** Plural sencillo: count(1, "problema", "problemas") → "1 problema". */
-export function count(value: number, singular: string, plural: string): string {
-  return `${String(value)} ${value === 1 ? singular : plural}`;
-}
 
 const impacts: Readonly<Record<Impact, string>> = {
   critical: "Crítico",
@@ -65,27 +63,6 @@ const viewports: Readonly<Record<ViewportName, string>> = {
   desktop: "escritorio",
 };
 
-/**
- * Nombres sencillos de las reglas de axe más habituales. Lo que no esté aquí se muestra
- * con su nombre técnico, que sigue siendo útil para quien desarrolla.
- */
-const ruleNames: Readonly<Record<string, string>> = {
-  "image-alt": "Imagen sin descripción",
-  "button-name": "Botón sin nombre",
-  "link-name": "Enlace sin texto",
-  "color-contrast": "Texto con poco contraste",
-  "heading-order": "Títulos en desorden",
-  label: "Campo sin etiqueta",
-  "html-has-lang": "Página sin idioma indicado",
-  "document-title": "Página sin título",
-  list: "Lista mal construida",
-  region: "Contenido fuera de regiones",
-  "landmark-one-main": "Falta el contenido principal",
-  "page-has-heading-one": "Falta el título principal",
-  "duplicate-id": "Identificadores repetidos",
-  "aria-allowed-attr": "Atributo ARIA no permitido",
-};
-
 /** Frase de resumen en lenguaje llano: lo primero que debe leer quien llega a la revisión. */
 function summarySentence(summary: AnalysisSummary | null): string {
   if (summary === null) {
@@ -126,7 +103,7 @@ export const es = {
   kinds,
   reviewStatuses,
   viewports,
-  ruleTitle: (ruleId: string): string => ruleNames[ruleId] ?? `Regla técnica ${ruleId}`,
+  ruleTitle: (ruleId: string): string => ruleName(ruleId, "es"),
 
   common: {
     backHome: "Volver al inicio",
@@ -316,13 +293,12 @@ export const es = {
     noMatch: "No hay problemas que coincidan con estos filtros.",
     clear: "Quitar filtros",
     where: "Dónde:",
-    affected: (value: number): string => count(value, "elemento afectado", "elementos afectados"),
+    affected: PROBLEM_TEXTS.es.affected,
     show: "Ver cómo arreglarlo",
     hide: "Ocultar",
     detailTitle: "Cómo arreglar:",
     yourReview: "Tu revisión:",
-    needsReviewHelp:
-      "La herramienta no puede decidirlo sola. Una persona debe comprobar si la página cumple.",
+    needsReviewHelp: PROBLEM_TEXTS.es.needsReviewHelp,
     meaning: "Qué significa",
     wcagTitle: "Norma WCAG relacionada",
     wcag: (references: string): string =>
@@ -343,53 +319,16 @@ export const es = {
 
   /** Pantalla de resultados: conclusión, captura con números y lista de problemas. */
   results: {
-    headline: {
-      blocks: (n: number): string =>
-        `Hay ${count(n, "cosa que impide", "cosas que impiden")} usar esta web`,
-      hard: (n: number): string =>
-        `Hay ${count(n, "cosa que hace", "cosas que hacen")} difícil usar esta web`,
-      annoying: (n: number): string => `Hay ${count(n, "detalle", "detalles")} que mejorar`,
-      unknown: (n: number): string => `Hay ${count(n, "detalle", "detalles")} que mejorar`,
-      none: (): string => "No hemos encontrado problemas automáticos",
-    },
-    rest: (n: number): string =>
-      n === 1
-        ? "Otra cosa la hace más incómoda."
-        : `Otras ${String(n)} cosas la hacen más incómoda.`,
-    toReview: (n: number): string =>
-      n === 1
-        ? "Un punto lo tiene que mirar una persona."
-        : `${String(n)} puntos los tiene que mirar una persona.`,
-    level: {
-      blocks: "Impide usarla",
-      hard: "La hace difícil",
-      annoying: "Molesta un poco",
-      unknown: "Gravedad sin valorar",
-    },
-    listTitle: "Problemas, del más grave al menos grave",
-    reviewTitle: "Para que lo mire una persona",
+    ...PROBLEM_TEXTS.es,
     showing: (visible: number, total: number): string =>
       `Mostrando ${String(visible)} de ${count(total, "problema", "problemas")}.`,
-    captureTitle: "Captura de la página",
     captureHint: "Pulsa un número para ver qué pasa ahí.",
-    captureAlt: (size: string, page: string): string => `Captura de ${page} en ${size}`,
     captureScroll: "Captura de la página, con desplazamiento",
     captureLoading: "Cargando la captura…",
     captureFailed: "No se ha podido cargar la captura.",
     captureNone: "Esta revisión no tiene capturas.",
     chooseCapture: "Página y tamaño",
-    size: { mobile: "Móvil", tablet: "Tablet", desktop: "Escritorio" },
     pin: (n: number, title: string): string => `${String(n)}: ${title}`,
-    detailImage: (title: string): string => `Detalle de la captura: ${title}`,
-    wholePage: "Afecta a toda la página.",
-    notVisible: "No se puede señalar en la captura: está oculto o fuera de ella.",
-    now: { heard: "Ahora se oye", seen: "Ahora se ve", outline: "Ahora el índice" },
-    fixed: "Arreglado, por ejemplo",
-    howToFix: "Cómo se arregla.",
-    where: "Dónde pasa.",
-    onlyIn: { mobile: "Solo en móvil", tablet: "Solo en tablet", desktop: "Solo en escritorio" },
-    everySize: "En todos los tamaños revisados",
-    technical: "Detalles para quien programa",
     followUp: "Apuntar mi seguimiento",
     followUpHint: "Se guarda para todos los sitios donde aparece este problema.",
     share: "Compartir informe",

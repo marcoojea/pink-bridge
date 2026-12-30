@@ -1,10 +1,14 @@
 import { useEffect, useId, useRef, useState } from "react";
-import type { Box, Screenshot } from "@pink-bridge/shared";
-import { useTexts } from "../../i18n/index.js";
-import { boxesIn, type ProblemGroup } from "./groups.js";
-import { spreadPins } from "./pins.js";
+import {
+  boxesIn,
+  problemTitle,
+  spreadPins,
+  type Box,
+  type ProblemGroup,
+  type Screenshot,
+} from "@pink-bridge/shared";
+import { useLanguage, useTexts } from "../../i18n/index.js";
 import { useCaptureSrc } from "./useCaptureSrc.js";
-import { useProblemTitle } from "./useProblemTitle.js";
 
 /** Zona pulsable de cada número, en píxeles de pantalla. */
 const PIN_SIZE = 44;
@@ -31,7 +35,7 @@ export function CapturePane({
   readonly onSelect: (key: string) => void;
 }) {
   const t = useTexts();
-  const titleOf = useProblemTitle();
+  const language = useLanguage();
   const selectId = useId();
   const scrollRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
@@ -155,7 +159,7 @@ export function CapturePane({
                     id={`punto-${String(group.number)}`}
                     type="button"
                     className="pin"
-                    aria-label={t.results.pin(group.number, titleOf(group))}
+                    aria-label={t.results.pin(group.number, problemTitle(group.ruleId, language))}
                     aria-pressed={group.key === selectedKey}
                     onClick={() => {
                       onSelect(group.key);

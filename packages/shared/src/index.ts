@@ -4,6 +4,11 @@ export * from "./analysis.js";
 export * from "./baseline.js";
 export * from "./api.js";
 export * from "./i18n.js";
+export * from "./problems/crop.js";
+export * from "./problems/groups.js";
+export * from "./problems/pins.js";
+export * from "./problems/plain.js";
+export * from "./problems/texts.js";
 
 export const API_VERSION = "0.1.0";
 

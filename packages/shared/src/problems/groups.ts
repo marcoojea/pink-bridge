@@ -1,11 +1,4 @@
-import type {
-  Box,
-  Finding,
-  FindingKind,
-  Impact,
-  Screenshot,
-  ViewportName,
-} from "@pink-bridge/shared";
+import type { Box, Finding, FindingKind, Impact, Screenshot, ViewportName } from "../analysis.js";
 
 /** De más a menos grave: es el orden de la lista. */
 export const IMPACT_ORDER: readonly Impact[] = [
@@ -178,4 +171,11 @@ export function firstPlace(
     }
   }
   return null;
+}
+
+/** El problema es de la página entera, no de un sitio que se pueda señalar. */
+export function isWholePage(group: ProblemGroup): boolean {
+  return group.findings.some(({ nodes }) =>
+    nodes.some(({ selector }) => selector === "html" || selector === "body"),
+  );
 }
