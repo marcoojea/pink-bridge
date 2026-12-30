@@ -1,3 +1,5 @@
+import { once } from "node:events";
+import { connect, type AddressInfo } from "node:net";
 import type { FastifyInstance } from "fastify";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { apiErrorSchema, healthResponseSchema } from "@pink-bridge/shared";
@@ -28,6 +30,26 @@ describe("API (integración)", () => {
       service: "pink-bridge-api",
       version: "0.2.0",
     });
+  });
+
+  it("se cierra enseguida aunque el navegador tenga una conexión abierta sin usar", async () => {
+    await app.listen({ port: 0, host: "127.0.0.1" });
+    const accepted = once(app.server, "connection");
+    const socket = connect((app.server.address() as AddressInfo).port, "127.0.0.1");
+    socket.on("error", () => undefined);
+    await accepted;
+
+    let timer: NodeJS.Timeout | undefined;
+    const limit = new Promise<string>((resolve) => {
+      timer = setTimeout(() => {
+        resolve("sigue abierto");
+      }, 2000);
+    });
+    const result = await Promise.race([app.close().then(() => "cerrado"), limit]);
+    clearTimeout(timer);
+    socket.destroy();
+
+    expect(result).toBe("cerrado");
   });
 
   it("ruta inexistente responde 404 con error estructurado", async () => {
