@@ -65,6 +65,34 @@ describe("CLI audit (sitio de demostración)", () => {
     );
   }, 180_000);
 
+  it("en inglés, la línea base en español sigue siendo válida y el informe sale en inglés", async () => {
+    const baselinePath = join(folder, "baseline.json");
+    const reportPath = join(folder, "report-en");
+    const result = await run([
+      ...DEMO,
+      ...["--baseline", baselinePath, "--fail-on-new", "--report", reportPath, "--lang", "en"],
+    ]);
+    expect(result.code).toBe(EXIT.ok);
+    expect(result.out).toContain("New: 0");
+    expect(result.out).toContain("Result: no new issues with severity serious or higher.");
+    const html = await readFile(join(reportPath, "report.html"), "utf8");
+    expect(html).toContain('<html lang="en">');
+  }, 180_000);
+
+  it("en inglés también explica los errores de uso, de línea base y de dirección", async () => {
+    const usage = await run(["audit", "--lang", "en"]);
+    expect(usage.code).toBe(EXIT.usage);
+    expect(usage.err).toContain("Missing the address to audit.");
+    expect(usage.err).toContain("Usage:");
+
+    const missing = await run([...DEMO, "--lang", "en", "--baseline", join(folder, "no.json")]);
+    expect(missing.err).toContain("Baseline not found");
+
+    const blocked = await run(["audit", "http://localhost/", "--lang", "en"]);
+    expect(blocked.code).toBe(EXIT.usage);
+    expect(blocked.err).toBe("This destination is not allowed.");
+  });
+
   it("con una línea base sin algunas incidencias, falla con código 1 si son graves", async () => {
     const baselinePath = join(folder, "baseline.json");
     const full = baselineSchema.parse(JSON.parse(await readFile(baselinePath, "utf8")));

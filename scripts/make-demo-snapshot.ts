@@ -21,6 +21,7 @@ const options = {
   failOnNew: false,
   minImpact: "serious" as const,
   includeReview: false,
+  language: "es" as const,
 };
 
 function write(path: string, content: string): void {

@@ -32,11 +32,15 @@ export function assertComparable(
   target: { readonly url: string; readonly mode: "page" | "site" },
 ): void {
   if (baseline.url !== target.url) {
-    throw new BaselineError(`La línea base es de otra dirección: ${baseline.url}.`);
+    throw new BaselineError(
+      `La línea base es de otra dirección: ${baseline.url}.`,
+      `The baseline belongs to another address: ${baseline.url}.`,
+    );
   }
   if (baseline.mode !== target.mode) {
     throw new BaselineError(
       `La línea base es de modo ${baseline.mode} y esta auditoría es de modo ${target.mode}.`,
+      `The baseline is in ${baseline.mode} mode and this audit is in ${target.mode} mode.`,
     );
   }
 }
