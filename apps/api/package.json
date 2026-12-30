@@ -12,7 +12,7 @@
     "test:integration": "vitest run --coverage"
   },
   "dependencies": {
-    "@axe-core/playwright": "^4.14.0",
+    "@axe-core/playwright": "^4.14.1",
     "@pink-bridge/shared": "0.1.0",
     "better-sqlite3": "^12.11.1",
     "fastify": "^5.12.8",
