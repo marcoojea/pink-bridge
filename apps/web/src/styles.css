@@ -901,6 +901,19 @@ a.secondary-link {
   text-decoration: underline;
 }
 
+/* A 320 px la marca, «Revisiones» y el idioma caben justos en una línea. */
+@media (max-width: 22.5rem) {
+  .site-header {
+    column-gap: 6px;
+    padding-inline: 12px;
+  }
+
+  .brand {
+    gap: 6px;
+    font-size: 1rem;
+  }
+}
+
 /* Zonas pulsables de 44 px, también en enlaces sueltos y desplegables. */
 .nav-list a,
 .access summary,
@@ -1057,6 +1070,8 @@ button.link-button {
 .home-stage {
   container-type: inline-size;
   position: relative;
+  /* La sombra del dibujo no debe asomar bajo la banda gris. */
+  overflow: clip;
   padding: clamp(28px, 5vw, 64px) max(20px, 4vw) 0;
   background: var(--color-raised);
 }
@@ -1088,17 +1103,6 @@ button.link-button {
   font-size: clamp(1.4rem, 3cqi, 2rem);
   font-weight: 600;
   letter-spacing: -0.02em;
-}
-
-.home-glossary {
-  max-width: 56rem;
-  margin: 0 auto;
-  padding: 24px 20px;
-}
-
-.home-glossary .glossary {
-  margin-top: 0;
-  border-top: 0;
 }
 
 /* El dibujo se mide en --u, una cuadragésima parte de su ancho, para que escale entero. */

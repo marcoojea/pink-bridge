@@ -3,7 +3,6 @@ import type { CreateAnalysisRequest } from "@pink-bridge/shared";
 import { createAnalysis, listAnalyses } from "../api/client.js";
 import { messageOf } from "../errors.js";
 import { useTexts, type Texts } from "../i18n/index.js";
-import { Glossary } from "../components/Glossary.js";
 import { HomeIllustration } from "../components/HomeIllustration.js";
 import { analysisHref, navigateTo, routeHref } from "../router.js";
 
@@ -247,10 +246,6 @@ export function HomeView() {
       </section>
 
       <HomeIllustration />
-
-      <div className="home-glossary">
-        <Glossary />
-      </div>
     </>
   );
 }
