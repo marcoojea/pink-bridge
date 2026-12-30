@@ -24,8 +24,8 @@ const PIN_OFFSET = 16;
 /** Anchos para los que se separan los números; el CSS elige según el hueco que tenga la captura. */
 const WIDE = 720;
 const NARROW = 288;
-/** Alto máximo de una captura impresa, para que quepa en un A4 con su título. */
-const PRINT_HEIGHT_CM = 22;
+/** Alto máximo de una captura impresa, para que quepa en la primera hoja, bajo el titular. */
+const PRINT_HEIGHT_CM = 15;
 
 const percent = (value: number, total: number): string => `${((value / total) * 100).toFixed(2)}%`;
 

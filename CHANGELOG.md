@@ -16,6 +16,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Portada, cabecera y colores nuevos, más sencillos, en claro y en oscuro. La tipografía Inter se sirve desde el propio proyecto, sin peticiones a terceros.
 - En la demo publicada, «Ver un ejemplo» abre una revisión ya hecha y ya no hay botones que no funcionan.
 - Pantalla de resultados nueva, pensada para quien no programa: la captura señala cada problema con un número, la lista va del más grave al menos grave y cada problema explica con palabras corrientes qué pasa, a quién afecta y cómo se arregla. Los filtros, las descargas y los datos técnicos siguen estando, plegados.
+- Informe HTML rehecho con el mismo diseño y las mismas frases que la pantalla de resultados: titular claro, captura numerada, recorte de cada problema y lo técnico plegado. Se ve bien en el móvil, en oscuro e impreso.
 
 ## 0.1.0 - 2026-12-30
 

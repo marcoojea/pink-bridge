@@ -25,6 +25,7 @@ export const REPORT_STYLES = `
     section { margin-bottom: 3.5rem; }
     section > p { max-width: 42rem; margin-bottom: 1rem; }
     figure + details { margin-top: 1rem; }
+    main > details { margin-bottom: 2.5rem; }
     figcaption { margin-bottom: 0.5rem; font-weight: 600; }
     .scroll { max-height: 80vh; overflow: auto; border: 1px solid var(--border); border-radius: 16px; }
     .frame { position: relative; container-type: inline-size; }
