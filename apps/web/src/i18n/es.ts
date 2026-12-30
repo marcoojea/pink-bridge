@@ -117,6 +117,8 @@ function summarySentence(summary: AnalysisSummary | null): string {
 
 /** Todos los textos de la interfaz en español. El tipo obliga a que cada idioma los tenga todos. */
 export const es = {
+  /** Formato de fechas y números. */
+  locale: "es-ES",
   impacts,
   impactHelp,
   statuses,

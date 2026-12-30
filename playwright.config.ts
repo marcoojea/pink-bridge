@@ -13,6 +13,8 @@ export default defineConfig({
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
     baseURL: "http://127.0.0.1:5173",
+    // La interfaz sigue el idioma del navegador; las pruebas están escritas en español.
+    locale: "es-ES",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },

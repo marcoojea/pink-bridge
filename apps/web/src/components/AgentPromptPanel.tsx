@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { getAgentPromptText } from "../api/client.js";
 import { messageOf } from "../errors.js";
-import { useTexts, type Texts } from "../i18n/index.js";
+import { useLanguage, useTexts, type Texts } from "../i18n/index.js";
 
 type ManualReason = keyof Pick<Texts["prompt"], "noClipboard" | "copyFailed">;
 
@@ -15,6 +15,7 @@ type CopyState =
 
 /** Copia el prompt para agentes y muestra los comandos para ejecutarlo en la terminal. */
 export function AgentPromptPanel({ analysisId }: { readonly analysisId: string }) {
+  const language = useLanguage();
   const t = useTexts();
   const [copy, setCopy] = useState<CopyState>({ kind: "idle" });
   const fileName = `pink-bridge-${analysisId}-${t.prompt.fileSuffix}.md`;
@@ -23,7 +24,7 @@ export function AgentPromptPanel({ analysisId }: { readonly analysisId: string }
     setCopy({ kind: "busy" });
     let text: string;
     try {
-      text = await getAgentPromptText(analysisId);
+      text = await getAgentPromptText(analysisId, language);
     } catch (caught) {
       setCopy({ kind: "error", cause: caught });
       return;

@@ -250,3 +250,40 @@ export function findingText(
   // Una regla sin texto propio guarda la ayuda original de axe, que ya está en inglés.
   return { description: finding.help, recommendation: GENERIC_RECOMMENDATION_EN };
 }
+
+const COMPARISON_LIMITATIONS_EN: readonly (readonly [RegExp, string])[] = [
+  [
+    /^Solo se comparan las incidencias automáticas;.*$/,
+    "Only automatic issues are compared; manual review checks are left out of the comparison.",
+  ],
+  [
+    /^Una incidencia 'resuelta' ha desaparecido.*$/,
+    "A “resolved” issue is gone from the second check. That is not a verified fix: it may be due to changes in the DOM, the content or the version of axe-core.",
+  ],
+  [
+    /^Las coincidencias exactas requieren.*$/,
+    "Exact matches need the same selector and the same sanitised HTML snippet. Approximate matches only share the rule and the snippet, and may not be the same element.",
+  ],
+  [
+    /^Cada análisis evalúa la página en el momento de la carga;.*$/,
+    "Each check looks at the page as it loads; states that appear after user interaction are not covered.",
+  ],
+  [
+    /^Las versiones de axe-core difieren \((\S+) frente a (\S+)\);.*$/,
+    "The axe-core versions differ ($1 and $2); the differences may come from the rules.",
+  ],
+];
+
+/** Límites de una comparación en el idioma pedido. Una frase desconocida se deja como está. */
+export function comparisonLimitationsIn(
+  limitations: readonly string[],
+  language: Language,
+): readonly string[] {
+  if (language === "es") {
+    return limitations;
+  }
+  return limitations.map((text) => {
+    const known = COMPARISON_LIMITATIONS_EN.find(([pattern]) => pattern.test(text));
+    return known === undefined ? text : text.replace(known[0], known[1]);
+  });
+}

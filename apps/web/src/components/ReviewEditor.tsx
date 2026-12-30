@@ -98,7 +98,7 @@ export function ReviewEditor({
         </button>
         {review && (
           <span className="hint">
-            {t.review.lastSaved} {formatDate(review.updatedAt)}
+            {t.review.lastSaved} {formatDate(review.updatedAt, t.locale)}
           </span>
         )}
       </div>
