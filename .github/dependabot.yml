@@ -5,14 +5,39 @@ updates:
     schedule:
       interval: weekly
     groups:
+      # playwright (API) y @playwright/test (E2E) comparten navegador: si suben por separado,
+      # el CI descarga el Chromium de una versión y la otra no lo encuentra.
+      playwright:
+        patterns:
+          - playwright
+          - "@playwright/test"
+          - "@axe-core/playwright"
       dev-tooling:
         dependency-type: development
+        update-types: [minor, patch]
       runtime:
         dependency-type: production
+        update-types: [minor, patch]
+    # Las versiones mayores llegan de una en una, para que una incompatible no bloquee al resto.
+    ignore:
+      # eslint-plugin-jsx-a11y 6 no admite ESLint 10. Quitar cuando publique una versión compatible.
+      - dependency-name: eslint
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@eslint/js"
+        update-types: ["version-update:semver-major"]
+      # Los tipos deben corresponder a la versión de Node del proyecto (24).
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # better-sqlite3 13 se compila al instalar y la imagen de Docker no lleva Python ni compilador.
+      - dependency-name: better-sqlite3
+        update-types: ["version-update:semver-major"]
     open-pull-requests-limit: 5
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
     open-pull-requests-limit: 3
