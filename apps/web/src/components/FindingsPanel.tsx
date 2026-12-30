@@ -392,7 +392,7 @@ function FindingDetail({
         ))}
       </ol>
 
-      <ReviewEditor key={finding.id} finding={finding} review={review} onSaved={onSaved} />
+      <ReviewEditor key={finding.id} findings={[finding]} review={review} onSaved={onSaved} />
 
       <p className="hint">{t.findings.footer}</p>
     </section>

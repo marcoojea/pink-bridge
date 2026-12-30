@@ -26,7 +26,7 @@ describe("ReviewEditor", () => {
     };
     const mock = stubFetch(() => ({ status: 200, body: saved }));
     const onSaved = vi.fn();
-    render(<ReviewEditor finding={finding} review={undefined} onSaved={onSaved} />);
+    render(<ReviewEditor findings={[finding]} review={undefined} onSaved={onSaved} />);
 
     fireEvent.change(screen.getByLabelText("¿En qué punto estás?"), {
       target: { value: "reviewed" },
@@ -47,6 +47,32 @@ describe("ReviewEditor", () => {
     });
   });
 
+  it("guarda el mismo seguimiento en todos los sitios del problema", async () => {
+    const other = { ...finding, id: "otra-incidencia" };
+    const mock = stubFetch((url) => ({
+      status: 200,
+      body: {
+        findingId: url.includes(other.id) ? other.id : finding.id,
+        status: "accepted",
+        note: null,
+        updatedAt: "2026-11-12T10:05:00.000Z",
+      },
+    }));
+    const onSaved = vi.fn();
+    render(<ReviewEditor findings={[finding, other]} review={undefined} onSaved={onSaved} />);
+
+    fireEvent.change(screen.getByLabelText("¿En qué punto estás?"), {
+      target: { value: "accepted" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Guardar mi seguimiento" }));
+
+    expect(await screen.findByText("Tu seguimiento está guardado.")).toBeTruthy();
+    expect(mock.mock.calls.map(([url]) => url)).toEqual(
+      [finding, other].map(({ id }) => `/api/findings/${encodeURIComponent(id)}/review`),
+    );
+    expect(onSaved).toHaveBeenCalledTimes(2);
+  });
+
   it("no envía nota vacía y avisa de que 'corregida' no se verifica sola", async () => {
     const mock = stubFetch(() => ({
       status: 200,
@@ -57,7 +83,7 @@ describe("ReviewEditor", () => {
         updatedAt: "2026-11-12T10:05:00.000Z",
       },
     }));
-    render(<ReviewEditor finding={finding} review={undefined} onSaved={vi.fn()} />);
+    render(<ReviewEditor findings={[finding]} review={undefined} onSaved={vi.fn()} />);
 
     fireEvent.change(screen.getByLabelText("¿En qué punto estás?"), { target: { value: "fixed" } });
     expect(screen.getByText(/no comprueba por sí sola/)).toBeTruthy();
@@ -74,7 +100,7 @@ describe("ReviewEditor", () => {
       status: 404,
       body: { error: { code: "not_found", message: "Incidencia no encontrada." } },
     }));
-    render(<ReviewEditor finding={finding} review={undefined} onSaved={vi.fn()} />);
+    render(<ReviewEditor findings={[finding]} review={undefined} onSaved={vi.fn()} />);
 
     fireEvent.change(screen.getByLabelText("Nota (opcional)"), { target: { value: "borrador" } });
     fireEvent.click(screen.getByRole("button", { name: "Guardar mi seguimiento" }));
@@ -90,7 +116,7 @@ describe("ReviewEditor", () => {
       note: null,
       updatedAt: "2026-11-12T10:05:00.000Z",
     };
-    render(<ReviewEditor finding={finding} review={existing} onSaved={vi.fn()} />);
+    render(<ReviewEditor findings={[finding]} review={existing} onSaved={vi.fn()} />);
     expect(screen.getByText(/Última vez guardado/)).toBeTruthy();
     expect(screen.getByLabelText<HTMLSelectElement>("¿En qué punto estás?").value).toBe("accepted");
     expect(ANALYSIS_ID).toHaveLength(36);

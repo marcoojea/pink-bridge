@@ -9,15 +9,15 @@ import { DEMO } from "../demo.js";
 const STATUSES: readonly ReviewStatus[] = ["pending", "reviewed", "accepted", "fixed"];
 
 /**
- * Seguimiento humano del problema. Se guarda aparte de la revisión automática: cambiar el
+ * Seguimiento humano del problema, el mismo para todos sus sitios. Se guarda aparte de la revisión automática: cambiar el
  * estado nunca altera los resultados.
  */
 export function ReviewEditor({
-  finding,
+  findings,
   review,
   onSaved,
 }: {
-  readonly finding: Finding;
+  readonly findings: readonly Finding[];
   readonly review: ReviewState | undefined;
   readonly onSaved: (review: ReviewState) => void;
 }) {
@@ -40,11 +40,13 @@ export function ReviewEditor({
     setJustSaved(false);
     try {
       const trimmed = note.trim();
-      const saved = await saveReview(finding.id, {
-        status,
-        ...(trimmed === "" ? {} : { note: trimmed }),
-      });
-      onSaved(saved);
+      await Promise.all(
+        findings.map(async (finding) => {
+          onSaved(
+            await saveReview(finding.id, { status, ...(trimmed === "" ? {} : { note: trimmed }) }),
+          );
+        }),
+      );
       setJustSaved(true);
     } catch (caught) {
       setError(caught);
@@ -59,7 +61,7 @@ export function ReviewEditor({
       className="review-editor stack"
       aria-labelledby={`${statusId}-title`}
     >
-      <h5 id={`${statusId}-title`}>{t.review.title}</h5>
+      <h4 id={`${statusId}-title`}>{t.review.title}</h4>
       <p className="hint">{t.review.hint}</p>
       <div className="field">
         <label htmlFor={statusId}>{t.review.status}</label>
