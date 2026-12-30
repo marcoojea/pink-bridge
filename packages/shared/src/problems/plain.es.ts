@@ -172,6 +172,76 @@ export const PLAIN_ES: Readonly<Partial<Record<string, PlainText>>> = {
     what: "Un lector de pantalla puede leer solo una, y quien escucha se pierde el resto.",
     fix: "Deja una sola etiqueta con todo el texto.",
   },
+  "video-caption": {
+    title: "Un vídeo no tiene subtítulos",
+    what: "Quien no oye, o lo ve sin sonido, se pierde lo que se dice.",
+    fix: "Añade subtítulos al vídeo. Si no tiene sonido o es solo un adorno, no hacen falta.",
+  },
+  "scrollable-region-focusable": {
+    title: "Una zona con desplazamiento no funciona con el teclado",
+    what: "Quien no usa ratón no puede moverse por ella y se pierde lo que queda oculto.",
+    fix: "Haz que se pueda llegar a esa zona con el tabulador.",
+  },
+  "aria-hidden-focus": {
+    title: "Hay un control oculto al que se llega con el teclado",
+    what: "Quien usa un lector de pantalla cae en él y no oye nada.",
+    fix: "Si está oculto, que tampoco reciba el foco. Si hace falta, muéstralo a todo el mundo.",
+  },
+  "link-in-text-block": {
+    title: "Un enlace se confunde con el texto",
+    what: "Solo cambia el color. Quien no distingue bien los colores no ve que hay un enlace.",
+    fix: "Subraya los enlaces que van dentro de un texto.",
+  },
+  "svg-img-alt": {
+    title: "Un dibujo no tiene descripción",
+    what: "Quien no puede verlo no sabe qué representa.",
+    fix: "Escribe una frase corta que cuente qué se ve. Si es solo un adorno, márcalo como decorativo.",
+  },
+  "role-img-alt": {
+    title: "Un elemento que hace de imagen no tiene descripción",
+    what: "Quien no puede verlo no sabe qué representa.",
+    fix: "Escribe una frase corta que cuente qué se ve. Si es solo un adorno, márcalo como decorativo.",
+  },
+  "input-button-name": {
+    title: "Un botón de formulario no dice para qué sirve",
+    what: "Quien no ve la pantalla llega a este botón y no sabe qué hace.",
+    fix: "Ponle un texto que diga lo que hace, como «Enviar».",
+  },
+  "aria-command-name": {
+    title: "Un control no dice para qué sirve",
+    what: "Quien no ve la pantalla llega a él y no sabe qué hace.",
+    fix: "Ponle un nombre que diga lo que hace.",
+  },
+  "aria-input-field-name": {
+    title: "Un campo no dice qué hay que poner",
+    what: "Quien no ve la pantalla llega al campo y no sabe qué escribir o elegir.",
+    fix: "Ponle una etiqueta que diga qué se pide.",
+  },
+  "aria-dialog-name": {
+    title: "Una ventana emergente no tiene nombre",
+    what: "Quien no ve la pantalla no sabe qué ventana se ha abierto.",
+    fix: "Ponle un título que diga para qué es.",
+  },
+  "aria-required-children": {
+    title: "A un grupo de controles le faltan piezas",
+    what: "Un lector de pantalla lo anuncia como una lista o un menú, pero dentro no encuentra lo que espera.",
+    fix: "Marca cada elemento del grupo como lo que es, o quita la marca del grupo.",
+  },
+  "aria-required-parent": {
+    title: "Un control está fuera de su grupo",
+    what: "Un lector de pantalla no puede decir a qué lista o menú pertenece.",
+    fix: "Mételo dentro de su grupo, o quítale esa marca.",
+  },
+  "label-content-name-mismatch": {
+    title: "El nombre de un control no coincide con lo que se lee",
+    what: "Quien maneja la web con la voz dice lo que ve, y el control no responde.",
+    fix: "Haz que el nombre interno incluya el texto que se ve.",
+  },
+  tabindex: {
+    title: "El orden al avanzar con el teclado está forzado",
+    what: "Al pulsar el tabulador, el foco salta de un sitio a otro sin seguir la página.",
+    fix: "Quita ese orden a mano y deja que siga el de la página.",
+  },
   "qa-resource-error": {
     title: "Hay archivos de la página que no cargan",
     what: "Puede faltar una imagen, un estilo o una función.",
