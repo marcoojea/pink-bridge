@@ -76,7 +76,7 @@ npm run cli -- audit https://ejemplo.com --report mi-informe
 
 - **Lenguaje sencillo.** Cada problema dice qué significa, dónde está y cómo arreglarlo, en español o en inglés.
 - **Tres tamaños de pantalla.** Al auditar un sitio, revisa cada página en móvil, tablet y escritorio.
-- **Más que axe-core.** Al auditar un sitio, busca también enlaces rotos, recursos que fallan, errores de consola y formularios que fallan sin avisar.
+- **Más que axe-core.** Al auditar un sitio, busca también enlaces rotos, recursos que fallan y errores de consola. Nunca rellena ni envía formularios.
 - **Dos listas honestas.** Lo que la herramienta puede demostrar va separado de lo que tiene que revisar una persona.
 - **Instrucciones para un asistente de programación.** Exporta los problemas para Claude Code o Codex, con el texto de la página marcado como dato no confiable.
 
