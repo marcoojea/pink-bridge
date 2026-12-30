@@ -28,7 +28,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Auditar
-        uses: marcoojea/pink-bridge@v0.1.0
+        uses: marcoojea/pink-bridge@53bb4fe62dc188a2ab8ba26582541207ca6632f2
         with:
           url: ${{ inputs.url }}
           language: es
