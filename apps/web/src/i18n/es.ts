@@ -137,11 +137,11 @@ export const es = {
     title: "¿Puede usar tu web todo el mundo?",
     lead: "Te enseñamos qué falla, a quién le afecta y cómo se arregla. Sin palabras técnicas.",
     urlLabel: "Dirección de tu web",
-    urlPlaceholder: "https://tuweb.com",
+    urlPlaceholder: "tuweb.com",
     urlErrors: {
       empty: "Escribe la dirección de la página que quieres revisar.",
       invalid:
-        "Esto no parece una dirección web. Empieza por https:// y escribe el resto, por ejemplo https://ejemplo.com",
+        "Esto no parece una dirección web. Escríbela como en el navegador, por ejemplo tuweb.com",
       protocol:
         "Solo se pueden revisar páginas web. La dirección debe empezar por https:// o http://",
     },
