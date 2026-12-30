@@ -130,11 +130,11 @@ export const en: Texts = {
     title: "Can everyone use your website?",
     lead: "We show you what fails, who it affects and how to fix it. No technical words.",
     urlLabel: "Your website address",
-    urlPlaceholder: "https://yourwebsite.com",
+    urlPlaceholder: "yourwebsite.com",
     urlErrors: {
       empty: "Type the address of the page you want to check.",
       invalid:
-        "This does not look like a web address. Start with https:// and type the rest, for example https://example.com",
+        "This does not look like a web address. Type it as you would in the browser, for example yoursite.com",
       protocol: "Only web pages can be checked. The address must start with https:// or http://",
     },
     site: "Check other pages too",

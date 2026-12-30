@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App.js";
 import { setToken } from "../api/token.js";
-import { localUrlError } from "./HomeView.js";
+import { completeAddress, localUrlError } from "./HomeView.js";
 import { ANALYSIS_ID, makeAnalysis, makeFinding, stubFetch } from "../test/fixtures.js";
 
 function requestBody(call: unknown[] | undefined): string {
@@ -81,12 +81,24 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+describe("completeAddress", () => {
+  it("añade https:// solo si falta el protocolo", () => {
+    expect(completeAddress(" ejemplo.com ")).toBe("https://ejemplo.com");
+    expect(completeAddress("http://ejemplo.com")).toBe("http://ejemplo.com");
+    expect(completeAddress("ftp://ejemplo.com")).toBe("ftp://ejemplo.com");
+    expect(completeAddress("")).toBe("");
+  });
+});
+
 describe("localUrlError", () => {
   it("acepta http y https y rechaza lo demás antes de llamar a la API", () => {
     expect(localUrlError("https://ejemplo.com")).toBeNull();
     expect(localUrlError("http://ejemplo.com/ruta")).toBeNull();
     expect(localUrlError("   ")).toBe("empty");
     expect(localUrlError("ejemplo")).toBe("invalid");
+    expect(localUrlError("hola@ejemplo.com")).toBe("invalid");
+    expect(localUrlError("dos palabras.com")).toBe("invalid");
+    expect(localUrlError("www.ejemplo.com/ruta")).toBeNull();
     expect(localUrlError("ftp://ejemplo.com")).toBe("protocol");
   });
 });
@@ -115,7 +127,7 @@ describe("Inicio", () => {
     expect(input.getAttribute("aria-invalid")).toBe("true");
     expect(
       screen.getByText(
-        "Esto no parece una dirección web. Empieza por https:// y escribe el resto, por ejemplo https://ejemplo.com",
+        "Esto no parece una dirección web. Escríbela como en el navegador, por ejemplo tuweb.com",
       ),
     ).toBeTruthy();
     expect(mock).not.toHaveBeenCalled();

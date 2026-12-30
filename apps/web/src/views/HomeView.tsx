@@ -12,22 +12,31 @@ import { DEMO } from "../demo.js";
 const REPOSITORY_URL = "https://github.com/marcoojea/pink-bridge";
 export type UrlProblem = keyof Texts["home"]["urlErrors"];
 
+/** Quien escribe «miweb.com» no tiene por qué saber que falta https://. */
+export function completeAddress(value: string): string {
+  const trimmed = value.trim();
+  return trimmed === "" || /^[a-z][a-z\d+.-]*:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+}
+
 /** Problema de la dirección que se puede detectar sin llamar a la API. */
 export function localUrlError(value: string): UrlProblem | null {
   const trimmed = value.trim();
   if (trimmed === "") {
     return "empty";
   }
+  const address = completeAddress(trimmed);
   let url: URL;
   try {
-    url = new URL(trimmed);
+    url = new URL(address);
   } catch {
     return "invalid";
   }
   if (url.protocol !== "http:" && url.protocol !== "https:") {
     return "protocol";
   }
-  return null;
+  // Una palabra suelta o un correo no son una dirección, aunque con https:// delante lo parezcan.
+  const completed = address !== trimmed;
+  return completed && (!url.hostname.includes(".") || url.username !== "") ? "invalid" : null;
 }
 
 const DRAFT_KEY = "pink-bridge:borrador-url";
@@ -97,7 +106,7 @@ export function HomeView() {
       return;
     }
     void launch({
-      url: url.trim(),
+      url: completeAddress(url),
       submissionToken: tokenRef.current,
       ...(site ? { maxPages } : {}),
       ...(screenshots ? {} : { screenshots: false }),
@@ -166,7 +175,7 @@ export function HomeView() {
               <input
                 id="url-input"
                 ref={inputRef}
-                type="url"
+                type="text"
                 inputMode="url"
                 autoComplete="url"
                 placeholder={t.home.urlPlaceholder}
