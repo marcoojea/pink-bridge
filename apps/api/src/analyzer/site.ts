@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import type { AnalysisErrorCode, ViewportName } from "@pink-bridge/shared";
+import type { AnalysisErrorCode, AnalysisStage, ViewportName } from "@pink-bridge/shared";
 import {
   AnalysisRunError,
   DEMO_ORIGIN,
@@ -60,6 +60,8 @@ export interface SiteRunOptions {
   readonly pauseMs?: number;
   /** Guarda una captura por página y viewport. Por defecto, no. */
   readonly capture?: boolean;
+  /** Se llama una vez, cuando la primera página ha cargado y empieza a comprobarse. */
+  readonly onChecking?: () => void;
 }
 
 export interface SiteRunResult {
@@ -106,6 +108,7 @@ async function auditPage(
   sourceFor: (url: URL) => RunSource,
   demo: boolean,
   capture: boolean,
+  onStage: (stage: AnalysisStage) => void,
 ): Promise<Attempt> {
   try {
     const run = await runAnalysis({
@@ -115,6 +118,7 @@ async function auditPage(
       probe: viewport === "desktop",
       capture,
       session,
+      onStage,
     });
     return { ok: true, run };
   } catch (error) {
@@ -144,6 +148,14 @@ export async function runSite(options: SiteRunOptions): Promise<SiteRunResult> {
           siteRoot: options.demoSiteRoot,
         }
       : { kind: "url", url };
+
+  let checking = false;
+  const onStage = (stage: AnalysisStage): void => {
+    if (stage === "running_checks" && !checking) {
+      checking = true;
+      options.onChecking?.();
+    }
+  };
 
   const session = await openSession({
     ...(options.resolve !== undefined ? { resolve: options.resolve } : {}),
@@ -185,7 +197,7 @@ export async function runSite(options: SiteRunOptions): Promise<SiteRunResult> {
         batch.map((url) =>
           Promise.all(
             options.viewports.map((viewport) =>
-              auditPage(url, viewport, session, sourceFor, demo, options.capture ?? false),
+              auditPage(url, viewport, session, sourceFor, demo, options.capture ?? false, onStage),
             ),
           ),
         ),

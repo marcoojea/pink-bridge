@@ -594,6 +594,9 @@ export class AnalysisService {
         maxPages: record.maxPages ?? DEFAULT_MAX_PAGES,
         viewports: ["desktop", "tablet", "mobile"] as const,
         capture: record.screenshots !== false,
+        onChecking: () => {
+          this.store.updateAnalysis(id, { stage: "running_checks" }).catch(() => undefined);
+        },
         ...(this.allowedPorts !== undefined ? { allowedPorts: this.allowedPorts } : {}),
         ...(this.runLimits !== undefined ? { limits: this.runLimits } : {}),
       };
