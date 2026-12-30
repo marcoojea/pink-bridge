@@ -1,0 +1,60 @@
+name: Prueba de la GitHub Action
+
+# Usa la Action de este repositorio como lo haría otro proyecto: una vez debe pasar y otra debe fallar.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - action.yml
+      - scripts/action-audit.sh
+      - apps/api/src/**
+      - packages/shared/src/**
+      - package-lock.json
+      - .github/workflows/action-test.yml
+
+permissions:
+  contents: read
+
+jobs:
+  action:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Sin incidencias nuevas, debe pasar
+        id: pasa
+        uses: ./
+        with:
+          demo-site: "true"
+          baseline: .github/a11y/baseline-demo.json
+
+      - name: Comprobar que existe el informe
+        env:
+          REPORT: ${{ steps.pasa.outputs.report }}
+        run: test -s "$REPORT/report.html" && test -s "$REPORT/report.json"
+
+      - name: Quitar una incidencia grave de la línea base
+        run: >
+          node -e '
+          const fs = require("node:fs");
+          const base = JSON.parse(fs.readFileSync(".github/a11y/baseline-demo.json", "utf8"));
+          const index = base.findings.findIndex((f) => f.kind === "automatic" && f.impact === "critical");
+          if (index < 0) throw new Error("La línea base no tiene incidencias críticas.");
+          base.findings.splice(index, 1);
+          fs.writeFileSync("reducida.json", JSON.stringify(base));'
+
+      - name: Con una incidencia nueva, debe fallar
+        id: falla
+        continue-on-error: true
+        uses: ./
+        with:
+          demo-site: "true"
+          baseline: reducida.json
+
+      - name: Comprobar que ha fallado por la incidencia nueva
+        env:
+          OUTCOME: ${{ steps.falla.outcome }}
+          CODE: ${{ steps.falla.outputs.exit-code }}
+        run: test "$OUTCOME" = "failure" && test "$CODE" = "1"
