@@ -1,31 +1,31 @@
 {
   "schemaVersion": 1,
-  "language": "es",
-  "generatedAt": "2026-12-30T12:49:21.954Z",
+  "language": "en",
+  "generatedAt": "2026-12-30T12:53:24.373Z",
   "tool": {
     "name": "Pink Bridge",
     "version": "0.1.0"
   },
   "analysis": {
-    "id": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006",
+    "id": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471",
     "url": "https://demo.pinkbridge.test/",
     "normalizedUrl": "https://demo.pinkbridge.test/",
     "source": "demo",
-    "createdAt": "2026-12-30T12:49:23.235Z",
-    "finishedAt": "2026-12-30T12:49:24.376Z",
-    "durationMs": 1141,
+    "createdAt": "2026-12-30T12:53:24.375Z",
+    "finishedAt": "2026-12-30T12:53:25.572Z",
+    "durationMs": 1197,
     "axeVersion": "4.14.1",
-    "ruleSet": "Reglas por defecto de axe-core 4.14.1"
+    "ruleSet": "Default rules of axe-core 4.14.1"
   },
   "summary": {
-    "automaticRules": 5,
-    "automaticFindings": 15,
-    "affectedNodes": 15,
+    "automaticRules": 7,
+    "automaticFindings": 21,
+    "affectedNodes": 21,
     "needsReview": 0,
-    "passedRules": 85,
+    "passedRules": 76,
     "byImpact": {
       "critical": 6,
-      "serious": 6,
+      "serious": 12,
       "moderate": 3,
       "minor": 0,
       "unknown": 0
@@ -34,14 +34,14 @@
   },
   "findings": [
     {
-      "id": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006:automatic:button-name:p0:desktop",
+      "id": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:button-name:p0:desktop",
       "kind": "automatic",
       "ruleId": "button-name",
       "impact": "critical",
       "pageUrl": "https://demo.pinkbridge.test/",
       "viewport": "desktop",
-      "description": "Un botón no tiene nombre accesible: quien usa un lector de pantalla no sabe qué hace.",
-      "recommendation": "Añade texto visible, aria-label o aria-labelledby que describa la acción del botón.",
+      "description": "A button has no accessible name: people using a screen reader cannot tell what it does.",
+      "recommendation": "Add visible text, aria-label or aria-labelledby describing what the button does.",
       "wcagReferences": [
         "4.1.2"
       ],
@@ -67,14 +67,14 @@
       ]
     },
     {
-      "id": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006:automatic:image-alt:p0:desktop",
+      "id": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:image-alt:p0:desktop",
       "kind": "automatic",
       "ruleId": "image-alt",
       "impact": "critical",
       "pageUrl": "https://demo.pinkbridge.test/",
       "viewport": "desktop",
-      "description": "Una imagen no tiene texto alternativo, así que un lector de pantalla no puede describirla.",
-      "recommendation": "Añade un atributo alt descriptivo. Si la imagen es decorativa, usa alt=\"\" o aria-hidden=\"true\".",
+      "description": "An image has no alternative text, so a screen reader cannot describe it.",
+      "recommendation": "Add a descriptive alt attribute. If the image is decorative, use alt=\"\" or aria-hidden=\"true\".",
       "wcagReferences": [
         "1.1.1"
       ],
@@ -100,14 +100,14 @@
       ]
     },
     {
-      "id": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006:automatic:color-contrast:p0:desktop",
+      "id": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:color-contrast:p0:desktop",
       "kind": "automatic",
       "ruleId": "color-contrast",
       "impact": "serious",
       "pageUrl": "https://demo.pinkbridge.test/",
       "viewport": "desktop",
-      "description": "El contraste entre el texto y el fondo es insuficiente para leerlo con comodidad.",
-      "recommendation": "Aumenta el contraste hasta al menos 4,5:1 en texto normal o 3:1 en texto grande.",
+      "description": "The contrast between the text and its background is too low to read it comfortably.",
+      "recommendation": "Raise the contrast to at least 4.5:1 for normal text or 3:1 for large text.",
       "wcagReferences": [
         "1.4.3"
       ],
@@ -133,14 +133,80 @@
       ]
     },
     {
-      "id": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006:automatic:link-name:p0:desktop",
+      "id": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:document-title:p0:desktop",
+      "kind": "automatic",
+      "ruleId": "document-title",
+      "impact": "serious",
+      "pageUrl": "https://demo.pinkbridge.test/",
+      "viewport": "desktop",
+      "description": "The page has no descriptive title.",
+      "recommendation": "Add a unique, descriptive title element in the head.",
+      "wcagReferences": [
+        "2.4.2"
+      ],
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/document-title?application=playwright",
+      "affectedNodeCount": 1,
+      "review": null,
+      "nodes": [
+        {
+          "selector": "html",
+          "evidence": [
+            {
+              "type": "html_snippet",
+              "content": "<html>",
+              "redacted": false
+            },
+            {
+              "type": "failure_summary",
+              "content": "Fix any of the following:\n  Document does not have a non-empty <title> element",
+              "redacted": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:html-has-lang:p0:desktop",
+      "kind": "automatic",
+      "ruleId": "html-has-lang",
+      "impact": "serious",
+      "pageUrl": "https://demo.pinkbridge.test/",
+      "viewport": "desktop",
+      "description": "The document does not declare its language, so screen readers cannot pick the right voice.",
+      "recommendation": "Declare the language on the html element, for example lang=\"en\".",
+      "wcagReferences": [
+        "3.1.1"
+      ],
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/html-has-lang?application=playwright",
+      "affectedNodeCount": 1,
+      "review": null,
+      "nodes": [
+        {
+          "selector": "html",
+          "evidence": [
+            {
+              "type": "html_snippet",
+              "content": "<html>",
+              "redacted": false
+            },
+            {
+              "type": "failure_summary",
+              "content": "Fix any of the following:\n  The <html> element does not have a lang attribute",
+              "redacted": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:link-name:p0:desktop",
       "kind": "automatic",
       "ruleId": "link-name",
       "impact": "serious",
       "pageUrl": "https://demo.pinkbridge.test/",
       "viewport": "desktop",
-      "description": "Un enlace no tiene texto accesible; su destino o función no se entiende fuera de contexto.",
-      "recommendation": "Escribe texto que describa el destino del enlace o usa aria-label.",
+      "description": "A link has no accessible text, so its destination or purpose is unclear out of context.",
+      "recommendation": "Write text that describes where the link goes, or use aria-label.",
       "wcagReferences": [
         "2.4.4",
         "4.1.2"
@@ -167,14 +233,14 @@
       ]
     },
     {
-      "id": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006:automatic:heading-order:p0:desktop",
+      "id": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:heading-order:p0:desktop",
       "kind": "automatic",
       "ruleId": "heading-order",
       "impact": "moderate",
       "pageUrl": "https://demo.pinkbridge.test/",
       "viewport": "desktop",
-      "description": "Los encabezados saltan niveles y la estructura del documento no es coherente.",
-      "recommendation": "Usa niveles de encabezado consecutivos (h1, h2, h3…) según la jerarquía del contenido.",
+      "description": "Headings skip levels, so the structure of the document is not consistent.",
+      "recommendation": "Use consecutive heading levels (h1, h2, h3…) that follow the content hierarchy.",
       "wcagReferences": [],
       "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/heading-order?application=playwright",
       "affectedNodeCount": 1,
@@ -198,14 +264,14 @@
       ]
     },
     {
-      "id": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006:automatic:button-name:p1:tablet",
+      "id": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:button-name:p1:tablet",
       "kind": "automatic",
       "ruleId": "button-name",
       "impact": "critical",
       "pageUrl": "https://demo.pinkbridge.test/",
       "viewport": "tablet",
-      "description": "Un botón no tiene nombre accesible: quien usa un lector de pantalla no sabe qué hace.",
-      "recommendation": "Añade texto visible, aria-label o aria-labelledby que describa la acción del botón.",
+      "description": "A button has no accessible name: people using a screen reader cannot tell what it does.",
+      "recommendation": "Add visible text, aria-label or aria-labelledby describing what the button does.",
       "wcagReferences": [
         "4.1.2"
       ],
@@ -231,14 +297,14 @@
       ]
     },
     {
-      "id": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006:automatic:image-alt:p1:tablet",
+      "id": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:image-alt:p1:tablet",
       "kind": "automatic",
       "ruleId": "image-alt",
       "impact": "critical",
       "pageUrl": "https://demo.pinkbridge.test/",
       "viewport": "tablet",
-      "description": "Una imagen no tiene texto alternativo, así que un lector de pantalla no puede describirla.",
-      "recommendation": "Añade un atributo alt descriptivo. Si la imagen es decorativa, usa alt=\"\" o aria-hidden=\"true\".",
+      "description": "An image has no alternative text, so a screen reader cannot describe it.",
+      "recommendation": "Add a descriptive alt attribute. If the image is decorative, use alt=\"\" or aria-hidden=\"true\".",
       "wcagReferences": [
         "1.1.1"
       ],
@@ -264,14 +330,14 @@
       ]
     },
     {
-      "id": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006:automatic:color-contrast:p1:tablet",
+      "id": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:color-contrast:p1:tablet",
       "kind": "automatic",
       "ruleId": "color-contrast",
       "impact": "serious",
       "pageUrl": "https://demo.pinkbridge.test/",
       "viewport": "tablet",
-      "description": "El contraste entre el texto y el fondo es insuficiente para leerlo con comodidad.",
-      "recommendation": "Aumenta el contraste hasta al menos 4,5:1 en texto normal o 3:1 en texto grande.",
+      "description": "The contrast between the text and its background is too low to read it comfortably.",
+      "recommendation": "Raise the contrast to at least 4.5:1 for normal text or 3:1 for large text.",
       "wcagReferences": [
         "1.4.3"
       ],
@@ -297,14 +363,80 @@
       ]
     },
     {
-      "id": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006:automatic:link-name:p1:tablet",
+      "id": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:document-title:p1:tablet",
+      "kind": "automatic",
+      "ruleId": "document-title",
+      "impact": "serious",
+      "pageUrl": "https://demo.pinkbridge.test/",
+      "viewport": "tablet",
+      "description": "The page has no descriptive title.",
+      "recommendation": "Add a unique, descriptive title element in the head.",
+      "wcagReferences": [
+        "2.4.2"
+      ],
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/document-title?application=playwright",
+      "affectedNodeCount": 1,
+      "review": null,
+      "nodes": [
+        {
+          "selector": "html",
+          "evidence": [
+            {
+              "type": "html_snippet",
+              "content": "<html>",
+              "redacted": false
+            },
+            {
+              "type": "failure_summary",
+              "content": "Fix any of the following:\n  Document does not have a non-empty <title> element",
+              "redacted": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:html-has-lang:p1:tablet",
+      "kind": "automatic",
+      "ruleId": "html-has-lang",
+      "impact": "serious",
+      "pageUrl": "https://demo.pinkbridge.test/",
+      "viewport": "tablet",
+      "description": "The document does not declare its language, so screen readers cannot pick the right voice.",
+      "recommendation": "Declare the language on the html element, for example lang=\"en\".",
+      "wcagReferences": [
+        "3.1.1"
+      ],
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/html-has-lang?application=playwright",
+      "affectedNodeCount": 1,
+      "review": null,
+      "nodes": [
+        {
+          "selector": "html",
+          "evidence": [
+            {
+              "type": "html_snippet",
+              "content": "<html>",
+              "redacted": false
+            },
+            {
+              "type": "failure_summary",
+              "content": "Fix any of the following:\n  The <html> element does not have a lang attribute",
+              "redacted": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:link-name:p1:tablet",
       "kind": "automatic",
       "ruleId": "link-name",
       "impact": "serious",
       "pageUrl": "https://demo.pinkbridge.test/",
       "viewport": "tablet",
-      "description": "Un enlace no tiene texto accesible; su destino o función no se entiende fuera de contexto.",
-      "recommendation": "Escribe texto que describa el destino del enlace o usa aria-label.",
+      "description": "A link has no accessible text, so its destination or purpose is unclear out of context.",
+      "recommendation": "Write text that describes where the link goes, or use aria-label.",
       "wcagReferences": [
         "2.4.4",
         "4.1.2"
@@ -331,14 +463,14 @@
       ]
     },
     {
-      "id": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006:automatic:heading-order:p1:tablet",
+      "id": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:heading-order:p1:tablet",
       "kind": "automatic",
       "ruleId": "heading-order",
       "impact": "moderate",
       "pageUrl": "https://demo.pinkbridge.test/",
       "viewport": "tablet",
-      "description": "Los encabezados saltan niveles y la estructura del documento no es coherente.",
-      "recommendation": "Usa niveles de encabezado consecutivos (h1, h2, h3…) según la jerarquía del contenido.",
+      "description": "Headings skip levels, so the structure of the document is not consistent.",
+      "recommendation": "Use consecutive heading levels (h1, h2, h3…) that follow the content hierarchy.",
       "wcagReferences": [],
       "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/heading-order?application=playwright",
       "affectedNodeCount": 1,
@@ -362,14 +494,14 @@
       ]
     },
     {
-      "id": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006:automatic:button-name:p2:mobile",
+      "id": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:button-name:p2:mobile",
       "kind": "automatic",
       "ruleId": "button-name",
       "impact": "critical",
       "pageUrl": "https://demo.pinkbridge.test/",
       "viewport": "mobile",
-      "description": "Un botón no tiene nombre accesible: quien usa un lector de pantalla no sabe qué hace.",
-      "recommendation": "Añade texto visible, aria-label o aria-labelledby que describa la acción del botón.",
+      "description": "A button has no accessible name: people using a screen reader cannot tell what it does.",
+      "recommendation": "Add visible text, aria-label or aria-labelledby describing what the button does.",
       "wcagReferences": [
         "4.1.2"
       ],
@@ -395,14 +527,14 @@
       ]
     },
     {
-      "id": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006:automatic:image-alt:p2:mobile",
+      "id": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:image-alt:p2:mobile",
       "kind": "automatic",
       "ruleId": "image-alt",
       "impact": "critical",
       "pageUrl": "https://demo.pinkbridge.test/",
       "viewport": "mobile",
-      "description": "Una imagen no tiene texto alternativo, así que un lector de pantalla no puede describirla.",
-      "recommendation": "Añade un atributo alt descriptivo. Si la imagen es decorativa, usa alt=\"\" o aria-hidden=\"true\".",
+      "description": "An image has no alternative text, so a screen reader cannot describe it.",
+      "recommendation": "Add a descriptive alt attribute. If the image is decorative, use alt=\"\" or aria-hidden=\"true\".",
       "wcagReferences": [
         "1.1.1"
       ],
@@ -428,14 +560,14 @@
       ]
     },
     {
-      "id": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006:automatic:color-contrast:p2:mobile",
+      "id": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:color-contrast:p2:mobile",
       "kind": "automatic",
       "ruleId": "color-contrast",
       "impact": "serious",
       "pageUrl": "https://demo.pinkbridge.test/",
       "viewport": "mobile",
-      "description": "El contraste entre el texto y el fondo es insuficiente para leerlo con comodidad.",
-      "recommendation": "Aumenta el contraste hasta al menos 4,5:1 en texto normal o 3:1 en texto grande.",
+      "description": "The contrast between the text and its background is too low to read it comfortably.",
+      "recommendation": "Raise the contrast to at least 4.5:1 for normal text or 3:1 for large text.",
       "wcagReferences": [
         "1.4.3"
       ],
@@ -461,14 +593,80 @@
       ]
     },
     {
-      "id": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006:automatic:link-name:p2:mobile",
+      "id": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:document-title:p2:mobile",
+      "kind": "automatic",
+      "ruleId": "document-title",
+      "impact": "serious",
+      "pageUrl": "https://demo.pinkbridge.test/",
+      "viewport": "mobile",
+      "description": "The page has no descriptive title.",
+      "recommendation": "Add a unique, descriptive title element in the head.",
+      "wcagReferences": [
+        "2.4.2"
+      ],
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/document-title?application=playwright",
+      "affectedNodeCount": 1,
+      "review": null,
+      "nodes": [
+        {
+          "selector": "html",
+          "evidence": [
+            {
+              "type": "html_snippet",
+              "content": "<html>",
+              "redacted": false
+            },
+            {
+              "type": "failure_summary",
+              "content": "Fix any of the following:\n  Document does not have a non-empty <title> element",
+              "redacted": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:html-has-lang:p2:mobile",
+      "kind": "automatic",
+      "ruleId": "html-has-lang",
+      "impact": "serious",
+      "pageUrl": "https://demo.pinkbridge.test/",
+      "viewport": "mobile",
+      "description": "The document does not declare its language, so screen readers cannot pick the right voice.",
+      "recommendation": "Declare the language on the html element, for example lang=\"en\".",
+      "wcagReferences": [
+        "3.1.1"
+      ],
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/html-has-lang?application=playwright",
+      "affectedNodeCount": 1,
+      "review": null,
+      "nodes": [
+        {
+          "selector": "html",
+          "evidence": [
+            {
+              "type": "html_snippet",
+              "content": "<html>",
+              "redacted": false
+            },
+            {
+              "type": "failure_summary",
+              "content": "Fix any of the following:\n  The <html> element does not have a lang attribute",
+              "redacted": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:link-name:p2:mobile",
       "kind": "automatic",
       "ruleId": "link-name",
       "impact": "serious",
       "pageUrl": "https://demo.pinkbridge.test/",
       "viewport": "mobile",
-      "description": "Un enlace no tiene texto accesible; su destino o función no se entiende fuera de contexto.",
-      "recommendation": "Escribe texto que describa el destino del enlace o usa aria-label.",
+      "description": "A link has no accessible text, so its destination or purpose is unclear out of context.",
+      "recommendation": "Write text that describes where the link goes, or use aria-label.",
       "wcagReferences": [
         "2.4.4",
         "4.1.2"
@@ -495,14 +693,14 @@
       ]
     },
     {
-      "id": "672c45d6-3c7b-4ef5-a98f-a4880c3b2006:automatic:heading-order:p2:mobile",
+      "id": "1a4c922b-67eb-4698-a0e5-dc66bcf6d471:automatic:heading-order:p2:mobile",
       "kind": "automatic",
       "ruleId": "heading-order",
       "impact": "moderate",
       "pageUrl": "https://demo.pinkbridge.test/",
       "viewport": "mobile",
-      "description": "Los encabezados saltan niveles y la estructura del documento no es coherente.",
-      "recommendation": "Usa niveles de encabezado consecutivos (h1, h2, h3…) según la jerarquía del contenido.",
+      "description": "Headings skip levels, so the structure of the document is not consistent.",
+      "recommendation": "Use consecutive heading levels (h1, h2, h3…) that follow the content hierarchy.",
       "wcagReferences": [],
       "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/heading-order?application=playwright",
       "affectedNodeCount": 1,
@@ -527,12 +725,12 @@
     }
   ],
   "limitations": [
-    "Las pruebas automáticas no sustituyen la navegación manual con teclado.",
-    "No sustituyen las pruebas con lectores de pantalla ni con otros productos de apoyo.",
-    "No evalúan el zoom al 200 % ni el reflow del contenido; solo detectan algunos problemas relacionados.",
-    "Solo evalúan la página en el momento de la carga: no cubren flujos interactivos ni contenido que aparece después.",
-    "No sustituyen las pruebas con personas usuarias reales ni con distintos navegadores y dispositivos.",
-    "Los estados de revisión son decisiones humanas y no se verifican automáticamente.",
-    "Este informe no certifica la conformidad con WCAG 2.2."
+    "Automated tests do not replace manual keyboard navigation.",
+    "They do not replace testing with screen readers or other assistive technology.",
+    "They do not assess 200% zoom or content reflow; they only detect some related problems.",
+    "They only assess the page as it loads: interactive flows and content that appears later are not covered.",
+    "They do not replace testing with real users or with different browsers and devices.",
+    "Review statuses are human decisions and are not verified automatically.",
+    "This report does not certify conformance with WCAG 2.2."
   ]
 }

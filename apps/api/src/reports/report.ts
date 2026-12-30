@@ -125,6 +125,9 @@ export function renderReportJson(model: ReportModel): string {
   return `${JSON.stringify(model, null, 2)}\n`;
 }
 
+/** Sin scripts ni red. Las imágenes solo pueden ir dentro del propio fichero. */
+export const REPORT_CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src data:";
+
 /** Escapa los caracteres significativos de HTML. Todo texto del informe pasa por aquí. */
 export function escapeHtml(value: string): string {
   return value
@@ -177,7 +180,11 @@ function findingSection(finding: ReportFinding, language: Language): string {
 </article>`;
 }
 
-export function renderReportHtml(model: ReportModel): string {
+/**
+ * Informe HTML en un solo fichero, sin scripts ni recursos externos.
+ * `captures` es la sección ya construida por renderCaptures; vacía si no se incluyen capturas.
+ */
+export function renderReportHtml(model: ReportModel, captures = ""): string {
   const automatic = model.findings.filter((finding) => finding.kind === "automatic");
   const review = model.findings.filter((finding) => finding.kind === "needs_review");
   const summary = model.summary;
@@ -189,15 +196,20 @@ export function renderReportHtml(model: ReportModel): string {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+  <meta http-equiv="Content-Security-Policy" content="${REPORT_CSP}">
   <title>${texts.title}: ${escapeHtml(model.analysis.normalizedUrl)}</title>
   <style>
-    body { font-family: system-ui, sans-serif; line-height: 1.55; margin: 0 auto; max-width: 52rem; padding: 1.25rem; color: #1d1520; background: #fff; overflow-wrap: anywhere; }
+    body { font-family: system-ui, sans-serif; line-height: 1.55; margin: 0 auto; max-width: 52rem; padding: 1.25rem; color: #111113; background: #fff; overflow-wrap: anywhere; }
     h1 { font-size: 1.6rem; } h2 { font-size: 1.25rem; margin-top: 2rem; } h3 { font-size: 1.05rem; }
-    article { border: 1px solid #d8cdd6; border-radius: 0.6rem; padding: 0.9rem 1rem; margin-bottom: 1rem; }
-    pre { background: #f1ecf7; padding: 0.5rem; border-radius: 0.4rem; white-space: pre-wrap; word-break: break-word; }
+    article { border: 1px solid #dcdce1; border-radius: 0.6rem; padding: 0.9rem 1rem; margin-bottom: 1rem; }
+    pre { background: #f3f3f5; padding: 0.5rem; border-radius: 0.4rem; white-space: pre-wrap; word-break: break-word; }
     .badge { display: inline-block; border: 1px solid #8a7a8c; border-radius: 999px; padding: 0 0.5rem; font-size: 0.85rem; }
-    dt { color: #4f4152; } dd { margin: 0 0 0.5rem; font-weight: 600; }
+    figure { margin: 0 0 2rem; } figcaption { font-weight: 600; }
+    svg { display: block; width: 100%; height: auto; border: 1px solid #dcdce1; border-radius: 0.75rem; }
+    svg.mobile { max-width: 24rem; }
+    svg rect { fill: none; stroke: #d1005b; stroke-width: 4; } svg circle { fill: #d1005b; stroke: #fff; stroke-width: 2; }
+    svg text { fill: #fff; font: 600 17px system-ui, sans-serif; text-anchor: middle; }
+    dt { color: #55555c; } dd { margin: 0 0 0.5rem; font-weight: 600; }
   </style>
 </head>
 <body>
@@ -222,6 +234,8 @@ export function renderReportHtml(model: ReportModel): string {
     <li>${texts.passed}: ${String(summary.passedRules)}</li>
   </ul>`
   }
+
+  ${captures}
 
   <h2>${texts.automatic}</h2>
   ${automatic.length === 0 ? `<p>${texts.noAutomatic}</p>` : automatic.map(section).join("\n")}

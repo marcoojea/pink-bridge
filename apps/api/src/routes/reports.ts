@@ -5,18 +5,19 @@ import { createApiError, DEFAULT_LANGUAGE, languageSchema } from "@pink-bridge/s
 import type { AnalysisService } from "../analysis/service.js";
 import { ServiceError } from "../analysis/service.js";
 import { buildAgentPrompts } from "../reports/agentPrompts.js";
-import { buildReport, renderReportHtml, renderReportJson } from "../reports/report.js";
+import { renderCaptures } from "../reports/captures.js";
+import { buildReport, REPORT_CSP, renderReportHtml, renderReportJson } from "../reports/report.js";
 
 const paramsSchema = z.object({ id: z.uuid() }).strict();
 const querySchema = z
   .object({
     format: z.enum(["json", "html"]).default("json"),
     lang: languageSchema.default(DEFAULT_LANGUAGE),
+    /** Incluir las capturas en el HTML. Hay que pedirlo: pueden enseñar datos de la página. */
+    images: z.enum(["0", "1"]).default("0"),
   })
   .strict();
 const promptQuerySchema = z.object({ lang: languageSchema.default(DEFAULT_LANGUAGE) }).strict();
-
-const HTML_CSP = "default-src 'none'; style-src 'unsafe-inline'";
 
 const REPORT_CACHE_SIZE = 50;
 
@@ -62,7 +63,12 @@ export function registerReportRoutes(app: FastifyInstance, service: AnalysisServ
       const filename = `pink-bridge-${params.data.id}.${query.data.format}`;
       // Un análisis completado no cambia; solo cambian sus revisiones. La clave lo refleja.
       const key = `${params.data.id}|${query.data.format}|${query.data.lang}|${digest(data.reviews)}`;
-      let body = reportCache.get(key);
+      // Con capturas pesa varios MB: ni se guarda en la caché ni se busca en ella.
+      const captures =
+        query.data.format === "html" && query.data.images === "1"
+          ? await service.screenshotsWithImages(params.data.id)
+          : [];
+      let body = captures.length === 0 ? reportCache.get(key) : undefined;
       if (body === undefined) {
         const model = buildReport(
           data.analysis,
@@ -71,14 +77,19 @@ export function registerReportRoutes(app: FastifyInstance, service: AnalysisServ
           new Date().toISOString(),
           query.data.lang,
         );
-        body = query.data.format === "html" ? renderReportHtml(model) : renderReportJson(model);
-        rememberReport(reportCache, key, body);
+        body =
+          query.data.format === "html"
+            ? renderReportHtml(model, renderCaptures(captures, data.findings, query.data.lang))
+            : renderReportJson(model);
+        if (captures.length === 0) {
+          rememberReport(reportCache, key, body);
+        }
       }
 
       if (query.data.format === "html") {
         return await reply
           .header("content-type", "text/html; charset=utf-8")
-          .header("content-security-policy", HTML_CSP)
+          .header("content-security-policy", REPORT_CSP)
           .header("content-disposition", `attachment; filename="${filename}"`)
           .send(body);
       }

@@ -1,8 +1,8 @@
 {
   "items": [
     {
-      "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:button-name:p0:desktop",
-      "analysisId": "217e6a8b-25a5-459c-ab43-c28235f2601b",
+      "id": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:button-name:p0:desktop",
+      "analysisId": "8b03143f-5222-4fe3-a061-81ac18f35351",
       "pageUrl": "https://demo.pinkbridge.test/",
       "viewport": "desktop",
       "kind": "automatic",
@@ -16,15 +16,15 @@
       ],
       "affectedNodeCount": 1,
       "recommendation": "Añade texto visible, aria-label o aria-labelledby que describa la acción del botón.",
-      "detectedAt": "2026-12-30T12:49:23.219Z",
+      "detectedAt": "2026-12-30T12:53:26.725Z",
       "fingerprint": {
         "strong": "fe0dec1f9ab0c94ae164ab6b70109ba6d224a80ee4e39cb2611434067c34c0a9",
         "loose": "4a6bd5e5d095582005a0eee6bb5d609f55bda3364e825d25d3d26e7f6cdf97b1"
       },
       "nodes": [
         {
-          "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:button-name:p0:desktop:0",
-          "findingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:button-name:p0:desktop",
+          "id": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:button-name:p0:desktop:0",
+          "findingId": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:button-name:p0:desktop",
           "target": [
             "button"
           ],
@@ -51,8 +51,8 @@
       ]
     },
     {
-      "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:image-alt:p0:desktop",
-      "analysisId": "217e6a8b-25a5-459c-ab43-c28235f2601b",
+      "id": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:image-alt:p0:desktop",
+      "analysisId": "8b03143f-5222-4fe3-a061-81ac18f35351",
       "pageUrl": "https://demo.pinkbridge.test/",
       "viewport": "desktop",
       "kind": "automatic",
@@ -66,15 +66,15 @@
       ],
       "affectedNodeCount": 1,
       "recommendation": "Añade un atributo alt descriptivo. Si la imagen es decorativa, usa alt=\"\" o aria-hidden=\"true\".",
-      "detectedAt": "2026-12-30T12:49:23.219Z",
+      "detectedAt": "2026-12-30T12:53:26.725Z",
       "fingerprint": {
         "strong": "ddb8e61b10bb81aac951021fee775f8947473e01c8b977b67128d44cdf5fa8e5",
         "loose": "5f6f84761d8897a20aea4204e921a548a37f826ecba1e3d5744c02205664b45e"
       },
       "nodes": [
         {
-          "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:image-alt:p0:desktop:0",
-          "findingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:image-alt:p0:desktop",
+          "id": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:image-alt:p0:desktop:0",
+          "findingId": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:image-alt:p0:desktop",
           "target": [
             "img[src$=\"pan.svg\"]"
           ],
@@ -101,8 +101,8 @@
       ]
     },
     {
-      "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:color-contrast:p0:desktop",
-      "analysisId": "217e6a8b-25a5-459c-ab43-c28235f2601b",
+      "id": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:color-contrast:p0:desktop",
+      "analysisId": "8b03143f-5222-4fe3-a061-81ac18f35351",
       "pageUrl": "https://demo.pinkbridge.test/",
       "viewport": "desktop",
       "kind": "automatic",
@@ -116,15 +116,15 @@
       ],
       "affectedNodeCount": 1,
       "recommendation": "Aumenta el contraste hasta al menos 4,5:1 en texto normal o 3:1 en texto grande.",
-      "detectedAt": "2026-12-30T12:49:23.219Z",
+      "detectedAt": "2026-12-30T12:53:26.725Z",
       "fingerprint": {
         "strong": "91a17c0b829864ec2089d3c377748ae8aa90e93e415dafebf3b560d2ec198528",
         "loose": "2febf71fc38e102edaa12566e144babf1dcb28c4f579a57e02717b551d1c365c"
       },
       "nodes": [
         {
-          "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:color-contrast:p0:desktop:0",
-          "findingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:color-contrast:p0:desktop",
+          "id": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:color-contrast:p0:desktop:0",
+          "findingId": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:color-contrast:p0:desktop",
           "target": [
             ".horario"
           ],
@@ -151,96 +151,8 @@
       ]
     },
     {
-      "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:document-title:p0:desktop",
-      "analysisId": "217e6a8b-25a5-459c-ab43-c28235f2601b",
-      "pageUrl": "https://demo.pinkbridge.test/",
-      "viewport": "desktop",
-      "kind": "automatic",
-      "ruleId": "document-title",
-      "description": "La página no tiene un título descriptivo.",
-      "help": "Documents must have <title> element to aid in navigation",
-      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/document-title?application=playwright",
-      "impact": "serious",
-      "wcagReferences": [
-        "2.4.2"
-      ],
-      "affectedNodeCount": 1,
-      "recommendation": "Añade un elemento title único y descriptivo en el head.",
-      "detectedAt": "2026-12-30T12:49:23.219Z",
-      "fingerprint": {
-        "strong": "27b683d95dd894e3bdd6e91ffdeebdd9ef88cafbd4b4b07b700924cdb694c984",
-        "loose": "7cf6d305ff9aae6ee497f3430fbb47a2d2fef7b146f087d390e72829cb6c2306"
-      },
-      "nodes": [
-        {
-          "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:document-title:p0:desktop:0",
-          "findingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:document-title:p0:desktop",
-          "target": [
-            "html"
-          ],
-          "selector": "html",
-          "evidence": [
-            {
-              "type": "html_snippet",
-              "content": "<html>",
-              "redacted": false
-            },
-            {
-              "type": "failure_summary",
-              "content": "Fix any of the following:\n  Document does not have a non-empty <title> element",
-              "redacted": false
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:html-has-lang:p0:desktop",
-      "analysisId": "217e6a8b-25a5-459c-ab43-c28235f2601b",
-      "pageUrl": "https://demo.pinkbridge.test/",
-      "viewport": "desktop",
-      "kind": "automatic",
-      "ruleId": "html-has-lang",
-      "description": "El documento no declara su idioma, y los lectores de pantalla no saben qué voz usar.",
-      "help": "<html> element must have a lang attribute",
-      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/html-has-lang?application=playwright",
-      "impact": "serious",
-      "wcagReferences": [
-        "3.1.1"
-      ],
-      "affectedNodeCount": 1,
-      "recommendation": "Declara el idioma en el elemento html, por ejemplo lang=\"es\".",
-      "detectedAt": "2026-12-30T12:49:23.219Z",
-      "fingerprint": {
-        "strong": "d3a818fc4b052ddb2c63a2e4d90982157f81081fce89bef4c75d42ed49e3da36",
-        "loose": "4d4b93aa6d743c7edcace7f4331f1d4e9ae363f6e0472a49c1c1a8dab8ad8ddf"
-      },
-      "nodes": [
-        {
-          "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:html-has-lang:p0:desktop:0",
-          "findingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:html-has-lang:p0:desktop",
-          "target": [
-            "html"
-          ],
-          "selector": "html",
-          "evidence": [
-            {
-              "type": "html_snippet",
-              "content": "<html>",
-              "redacted": false
-            },
-            {
-              "type": "failure_summary",
-              "content": "Fix any of the following:\n  The <html> element does not have a lang attribute",
-              "redacted": false
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:link-name:p0:desktop",
-      "analysisId": "217e6a8b-25a5-459c-ab43-c28235f2601b",
+      "id": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:link-name:p0:desktop",
+      "analysisId": "8b03143f-5222-4fe3-a061-81ac18f35351",
       "pageUrl": "https://demo.pinkbridge.test/",
       "viewport": "desktop",
       "kind": "automatic",
@@ -255,15 +167,15 @@
       ],
       "affectedNodeCount": 1,
       "recommendation": "Escribe texto que describa el destino del enlace o usa aria-label.",
-      "detectedAt": "2026-12-30T12:49:23.219Z",
+      "detectedAt": "2026-12-30T12:53:26.725Z",
       "fingerprint": {
         "strong": "246f0cce5e26f5f7566a6692d1dfc3096e180adbd6b36636162f4c5af0f47072",
         "loose": "b8813c0251c97157ebc0476a37414bd15ee064dbdba9d7439758db99e8b978b9"
       },
       "nodes": [
         {
-          "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:link-name:p0:desktop:0",
-          "findingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:link-name:p0:desktop",
+          "id": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:link-name:p0:desktop:0",
+          "findingId": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:link-name:p0:desktop",
           "target": [
             ".ver-encargos"
           ],
@@ -290,8 +202,8 @@
       ]
     },
     {
-      "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:heading-order:p0:desktop",
-      "analysisId": "217e6a8b-25a5-459c-ab43-c28235f2601b",
+      "id": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:heading-order:p0:desktop",
+      "analysisId": "8b03143f-5222-4fe3-a061-81ac18f35351",
       "pageUrl": "https://demo.pinkbridge.test/",
       "viewport": "desktop",
       "kind": "automatic",
@@ -303,15 +215,15 @@
       "wcagReferences": [],
       "affectedNodeCount": 1,
       "recommendation": "Usa niveles de encabezado consecutivos (h1, h2, h3…) según la jerarquía del contenido.",
-      "detectedAt": "2026-12-30T12:49:23.219Z",
+      "detectedAt": "2026-12-30T12:53:26.725Z",
       "fingerprint": {
         "strong": "fcae3a509c8f07c149f2e40fa9244411912353ae60885035ec60e9b37461159d",
         "loose": "ea00121a1722aa70d88dcc7bb5a0336cc0fbebff34f4ce4525e347ddd5f01d45"
       },
       "nodes": [
         {
-          "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:heading-order:p0:desktop:0",
-          "findingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:heading-order:p0:desktop",
+          "id": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:heading-order:p0:desktop:0",
+          "findingId": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:heading-order:p0:desktop",
           "target": [
             "h4"
           ],
@@ -338,8 +250,8 @@
       ]
     },
     {
-      "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:button-name:p1:tablet",
-      "analysisId": "217e6a8b-25a5-459c-ab43-c28235f2601b",
+      "id": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:button-name:p1:tablet",
+      "analysisId": "8b03143f-5222-4fe3-a061-81ac18f35351",
       "pageUrl": "https://demo.pinkbridge.test/",
       "viewport": "tablet",
       "kind": "automatic",
@@ -353,15 +265,15 @@
       ],
       "affectedNodeCount": 1,
       "recommendation": "Añade texto visible, aria-label o aria-labelledby que describa la acción del botón.",
-      "detectedAt": "2026-12-30T12:49:23.219Z",
+      "detectedAt": "2026-12-30T12:53:26.725Z",
       "fingerprint": {
         "strong": "fe0dec1f9ab0c94ae164ab6b70109ba6d224a80ee4e39cb2611434067c34c0a9",
         "loose": "4a6bd5e5d095582005a0eee6bb5d609f55bda3364e825d25d3d26e7f6cdf97b1"
       },
       "nodes": [
         {
-          "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:button-name:p1:tablet:0",
-          "findingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:button-name:p1:tablet",
+          "id": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:button-name:p1:tablet:0",
+          "findingId": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:button-name:p1:tablet",
           "target": [
             "button"
           ],
@@ -388,8 +300,8 @@
       ]
     },
     {
-      "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:image-alt:p1:tablet",
-      "analysisId": "217e6a8b-25a5-459c-ab43-c28235f2601b",
+      "id": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:image-alt:p1:tablet",
+      "analysisId": "8b03143f-5222-4fe3-a061-81ac18f35351",
       "pageUrl": "https://demo.pinkbridge.test/",
       "viewport": "tablet",
       "kind": "automatic",
@@ -403,15 +315,15 @@
       ],
       "affectedNodeCount": 1,
       "recommendation": "Añade un atributo alt descriptivo. Si la imagen es decorativa, usa alt=\"\" o aria-hidden=\"true\".",
-      "detectedAt": "2026-12-30T12:49:23.219Z",
+      "detectedAt": "2026-12-30T12:53:26.725Z",
       "fingerprint": {
         "strong": "ddb8e61b10bb81aac951021fee775f8947473e01c8b977b67128d44cdf5fa8e5",
         "loose": "5f6f84761d8897a20aea4204e921a548a37f826ecba1e3d5744c02205664b45e"
       },
       "nodes": [
         {
-          "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:image-alt:p1:tablet:0",
-          "findingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:image-alt:p1:tablet",
+          "id": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:image-alt:p1:tablet:0",
+          "findingId": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:image-alt:p1:tablet",
           "target": [
             "img[src$=\"pan.svg\"]"
           ],
@@ -438,8 +350,8 @@
       ]
     },
     {
-      "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:color-contrast:p1:tablet",
-      "analysisId": "217e6a8b-25a5-459c-ab43-c28235f2601b",
+      "id": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:color-contrast:p1:tablet",
+      "analysisId": "8b03143f-5222-4fe3-a061-81ac18f35351",
       "pageUrl": "https://demo.pinkbridge.test/",
       "viewport": "tablet",
       "kind": "automatic",
@@ -453,15 +365,15 @@
       ],
       "affectedNodeCount": 1,
       "recommendation": "Aumenta el contraste hasta al menos 4,5:1 en texto normal o 3:1 en texto grande.",
-      "detectedAt": "2026-12-30T12:49:23.219Z",
+      "detectedAt": "2026-12-30T12:53:26.725Z",
       "fingerprint": {
         "strong": "91a17c0b829864ec2089d3c377748ae8aa90e93e415dafebf3b560d2ec198528",
         "loose": "2febf71fc38e102edaa12566e144babf1dcb28c4f579a57e02717b551d1c365c"
       },
       "nodes": [
         {
-          "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:color-contrast:p1:tablet:0",
-          "findingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:color-contrast:p1:tablet",
+          "id": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:color-contrast:p1:tablet:0",
+          "findingId": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:color-contrast:p1:tablet",
           "target": [
             ".horario"
           ],
@@ -488,96 +400,8 @@
       ]
     },
     {
-      "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:document-title:p1:tablet",
-      "analysisId": "217e6a8b-25a5-459c-ab43-c28235f2601b",
-      "pageUrl": "https://demo.pinkbridge.test/",
-      "viewport": "tablet",
-      "kind": "automatic",
-      "ruleId": "document-title",
-      "description": "La página no tiene un título descriptivo.",
-      "help": "Documents must have <title> element to aid in navigation",
-      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/document-title?application=playwright",
-      "impact": "serious",
-      "wcagReferences": [
-        "2.4.2"
-      ],
-      "affectedNodeCount": 1,
-      "recommendation": "Añade un elemento title único y descriptivo en el head.",
-      "detectedAt": "2026-12-30T12:49:23.219Z",
-      "fingerprint": {
-        "strong": "27b683d95dd894e3bdd6e91ffdeebdd9ef88cafbd4b4b07b700924cdb694c984",
-        "loose": "7cf6d305ff9aae6ee497f3430fbb47a2d2fef7b146f087d390e72829cb6c2306"
-      },
-      "nodes": [
-        {
-          "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:document-title:p1:tablet:0",
-          "findingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:document-title:p1:tablet",
-          "target": [
-            "html"
-          ],
-          "selector": "html",
-          "evidence": [
-            {
-              "type": "html_snippet",
-              "content": "<html>",
-              "redacted": false
-            },
-            {
-              "type": "failure_summary",
-              "content": "Fix any of the following:\n  Document does not have a non-empty <title> element",
-              "redacted": false
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:html-has-lang:p1:tablet",
-      "analysisId": "217e6a8b-25a5-459c-ab43-c28235f2601b",
-      "pageUrl": "https://demo.pinkbridge.test/",
-      "viewport": "tablet",
-      "kind": "automatic",
-      "ruleId": "html-has-lang",
-      "description": "El documento no declara su idioma, y los lectores de pantalla no saben qué voz usar.",
-      "help": "<html> element must have a lang attribute",
-      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/html-has-lang?application=playwright",
-      "impact": "serious",
-      "wcagReferences": [
-        "3.1.1"
-      ],
-      "affectedNodeCount": 1,
-      "recommendation": "Declara el idioma en el elemento html, por ejemplo lang=\"es\".",
-      "detectedAt": "2026-12-30T12:49:23.219Z",
-      "fingerprint": {
-        "strong": "d3a818fc4b052ddb2c63a2e4d90982157f81081fce89bef4c75d42ed49e3da36",
-        "loose": "4d4b93aa6d743c7edcace7f4331f1d4e9ae363f6e0472a49c1c1a8dab8ad8ddf"
-      },
-      "nodes": [
-        {
-          "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:html-has-lang:p1:tablet:0",
-          "findingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:html-has-lang:p1:tablet",
-          "target": [
-            "html"
-          ],
-          "selector": "html",
-          "evidence": [
-            {
-              "type": "html_snippet",
-              "content": "<html>",
-              "redacted": false
-            },
-            {
-              "type": "failure_summary",
-              "content": "Fix any of the following:\n  The <html> element does not have a lang attribute",
-              "redacted": false
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:link-name:p1:tablet",
-      "analysisId": "217e6a8b-25a5-459c-ab43-c28235f2601b",
+      "id": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:link-name:p1:tablet",
+      "analysisId": "8b03143f-5222-4fe3-a061-81ac18f35351",
       "pageUrl": "https://demo.pinkbridge.test/",
       "viewport": "tablet",
       "kind": "automatic",
@@ -592,15 +416,15 @@
       ],
       "affectedNodeCount": 1,
       "recommendation": "Escribe texto que describa el destino del enlace o usa aria-label.",
-      "detectedAt": "2026-12-30T12:49:23.219Z",
+      "detectedAt": "2026-12-30T12:53:26.725Z",
       "fingerprint": {
         "strong": "246f0cce5e26f5f7566a6692d1dfc3096e180adbd6b36636162f4c5af0f47072",
         "loose": "b8813c0251c97157ebc0476a37414bd15ee064dbdba9d7439758db99e8b978b9"
       },
       "nodes": [
         {
-          "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:link-name:p1:tablet:0",
-          "findingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:link-name:p1:tablet",
+          "id": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:link-name:p1:tablet:0",
+          "findingId": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:link-name:p1:tablet",
           "target": [
             ".ver-encargos"
           ],
@@ -627,8 +451,8 @@
       ]
     },
     {
-      "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:heading-order:p1:tablet",
-      "analysisId": "217e6a8b-25a5-459c-ab43-c28235f2601b",
+      "id": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:heading-order:p1:tablet",
+      "analysisId": "8b03143f-5222-4fe3-a061-81ac18f35351",
       "pageUrl": "https://demo.pinkbridge.test/",
       "viewport": "tablet",
       "kind": "automatic",
@@ -640,15 +464,15 @@
       "wcagReferences": [],
       "affectedNodeCount": 1,
       "recommendation": "Usa niveles de encabezado consecutivos (h1, h2, h3…) según la jerarquía del contenido.",
-      "detectedAt": "2026-12-30T12:49:23.219Z",
+      "detectedAt": "2026-12-30T12:53:26.725Z",
       "fingerprint": {
         "strong": "fcae3a509c8f07c149f2e40fa9244411912353ae60885035ec60e9b37461159d",
         "loose": "ea00121a1722aa70d88dcc7bb5a0336cc0fbebff34f4ce4525e347ddd5f01d45"
       },
       "nodes": [
         {
-          "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:heading-order:p1:tablet:0",
-          "findingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:heading-order:p1:tablet",
+          "id": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:heading-order:p1:tablet:0",
+          "findingId": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:heading-order:p1:tablet",
           "target": [
             "h4"
           ],
@@ -675,8 +499,8 @@
       ]
     },
     {
-      "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:button-name:p2:mobile",
-      "analysisId": "217e6a8b-25a5-459c-ab43-c28235f2601b",
+      "id": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:button-name:p2:mobile",
+      "analysisId": "8b03143f-5222-4fe3-a061-81ac18f35351",
       "pageUrl": "https://demo.pinkbridge.test/",
       "viewport": "mobile",
       "kind": "automatic",
@@ -690,15 +514,15 @@
       ],
       "affectedNodeCount": 1,
       "recommendation": "Añade texto visible, aria-label o aria-labelledby que describa la acción del botón.",
-      "detectedAt": "2026-12-30T12:49:23.219Z",
+      "detectedAt": "2026-12-30T12:53:26.725Z",
       "fingerprint": {
         "strong": "fe0dec1f9ab0c94ae164ab6b70109ba6d224a80ee4e39cb2611434067c34c0a9",
         "loose": "4a6bd5e5d095582005a0eee6bb5d609f55bda3364e825d25d3d26e7f6cdf97b1"
       },
       "nodes": [
         {
-          "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:button-name:p2:mobile:0",
-          "findingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:button-name:p2:mobile",
+          "id": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:button-name:p2:mobile:0",
+          "findingId": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:button-name:p2:mobile",
           "target": [
             "button"
           ],
@@ -725,8 +549,8 @@
       ]
     },
     {
-      "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:image-alt:p2:mobile",
-      "analysisId": "217e6a8b-25a5-459c-ab43-c28235f2601b",
+      "id": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:image-alt:p2:mobile",
+      "analysisId": "8b03143f-5222-4fe3-a061-81ac18f35351",
       "pageUrl": "https://demo.pinkbridge.test/",
       "viewport": "mobile",
       "kind": "automatic",
@@ -740,15 +564,15 @@
       ],
       "affectedNodeCount": 1,
       "recommendation": "Añade un atributo alt descriptivo. Si la imagen es decorativa, usa alt=\"\" o aria-hidden=\"true\".",
-      "detectedAt": "2026-12-30T12:49:23.219Z",
+      "detectedAt": "2026-12-30T12:53:26.725Z",
       "fingerprint": {
         "strong": "ddb8e61b10bb81aac951021fee775f8947473e01c8b977b67128d44cdf5fa8e5",
         "loose": "5f6f84761d8897a20aea4204e921a548a37f826ecba1e3d5744c02205664b45e"
       },
       "nodes": [
         {
-          "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:image-alt:p2:mobile:0",
-          "findingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:image-alt:p2:mobile",
+          "id": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:image-alt:p2:mobile:0",
+          "findingId": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:image-alt:p2:mobile",
           "target": [
             "img[src$=\"pan.svg\"]"
           ],
@@ -775,8 +599,8 @@
       ]
     },
     {
-      "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:color-contrast:p2:mobile",
-      "analysisId": "217e6a8b-25a5-459c-ab43-c28235f2601b",
+      "id": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:color-contrast:p2:mobile",
+      "analysisId": "8b03143f-5222-4fe3-a061-81ac18f35351",
       "pageUrl": "https://demo.pinkbridge.test/",
       "viewport": "mobile",
       "kind": "automatic",
@@ -790,15 +614,15 @@
       ],
       "affectedNodeCount": 1,
       "recommendation": "Aumenta el contraste hasta al menos 4,5:1 en texto normal o 3:1 en texto grande.",
-      "detectedAt": "2026-12-30T12:49:23.219Z",
+      "detectedAt": "2026-12-30T12:53:26.725Z",
       "fingerprint": {
         "strong": "91a17c0b829864ec2089d3c377748ae8aa90e93e415dafebf3b560d2ec198528",
         "loose": "2febf71fc38e102edaa12566e144babf1dcb28c4f579a57e02717b551d1c365c"
       },
       "nodes": [
         {
-          "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:color-contrast:p2:mobile:0",
-          "findingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:color-contrast:p2:mobile",
+          "id": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:color-contrast:p2:mobile:0",
+          "findingId": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:color-contrast:p2:mobile",
           "target": [
             ".horario"
           ],
@@ -825,96 +649,8 @@
       ]
     },
     {
-      "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:document-title:p2:mobile",
-      "analysisId": "217e6a8b-25a5-459c-ab43-c28235f2601b",
-      "pageUrl": "https://demo.pinkbridge.test/",
-      "viewport": "mobile",
-      "kind": "automatic",
-      "ruleId": "document-title",
-      "description": "La página no tiene un título descriptivo.",
-      "help": "Documents must have <title> element to aid in navigation",
-      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/document-title?application=playwright",
-      "impact": "serious",
-      "wcagReferences": [
-        "2.4.2"
-      ],
-      "affectedNodeCount": 1,
-      "recommendation": "Añade un elemento title único y descriptivo en el head.",
-      "detectedAt": "2026-12-30T12:49:23.219Z",
-      "fingerprint": {
-        "strong": "27b683d95dd894e3bdd6e91ffdeebdd9ef88cafbd4b4b07b700924cdb694c984",
-        "loose": "7cf6d305ff9aae6ee497f3430fbb47a2d2fef7b146f087d390e72829cb6c2306"
-      },
-      "nodes": [
-        {
-          "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:document-title:p2:mobile:0",
-          "findingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:document-title:p2:mobile",
-          "target": [
-            "html"
-          ],
-          "selector": "html",
-          "evidence": [
-            {
-              "type": "html_snippet",
-              "content": "<html>",
-              "redacted": false
-            },
-            {
-              "type": "failure_summary",
-              "content": "Fix any of the following:\n  Document does not have a non-empty <title> element",
-              "redacted": false
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:html-has-lang:p2:mobile",
-      "analysisId": "217e6a8b-25a5-459c-ab43-c28235f2601b",
-      "pageUrl": "https://demo.pinkbridge.test/",
-      "viewport": "mobile",
-      "kind": "automatic",
-      "ruleId": "html-has-lang",
-      "description": "El documento no declara su idioma, y los lectores de pantalla no saben qué voz usar.",
-      "help": "<html> element must have a lang attribute",
-      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/html-has-lang?application=playwright",
-      "impact": "serious",
-      "wcagReferences": [
-        "3.1.1"
-      ],
-      "affectedNodeCount": 1,
-      "recommendation": "Declara el idioma en el elemento html, por ejemplo lang=\"es\".",
-      "detectedAt": "2026-12-30T12:49:23.219Z",
-      "fingerprint": {
-        "strong": "d3a818fc4b052ddb2c63a2e4d90982157f81081fce89bef4c75d42ed49e3da36",
-        "loose": "4d4b93aa6d743c7edcace7f4331f1d4e9ae363f6e0472a49c1c1a8dab8ad8ddf"
-      },
-      "nodes": [
-        {
-          "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:html-has-lang:p2:mobile:0",
-          "findingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:html-has-lang:p2:mobile",
-          "target": [
-            "html"
-          ],
-          "selector": "html",
-          "evidence": [
-            {
-              "type": "html_snippet",
-              "content": "<html>",
-              "redacted": false
-            },
-            {
-              "type": "failure_summary",
-              "content": "Fix any of the following:\n  The <html> element does not have a lang attribute",
-              "redacted": false
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:link-name:p2:mobile",
-      "analysisId": "217e6a8b-25a5-459c-ab43-c28235f2601b",
+      "id": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:link-name:p2:mobile",
+      "analysisId": "8b03143f-5222-4fe3-a061-81ac18f35351",
       "pageUrl": "https://demo.pinkbridge.test/",
       "viewport": "mobile",
       "kind": "automatic",
@@ -929,15 +665,15 @@
       ],
       "affectedNodeCount": 1,
       "recommendation": "Escribe texto que describa el destino del enlace o usa aria-label.",
-      "detectedAt": "2026-12-30T12:49:23.219Z",
+      "detectedAt": "2026-12-30T12:53:26.725Z",
       "fingerprint": {
         "strong": "246f0cce5e26f5f7566a6692d1dfc3096e180adbd6b36636162f4c5af0f47072",
         "loose": "b8813c0251c97157ebc0476a37414bd15ee064dbdba9d7439758db99e8b978b9"
       },
       "nodes": [
         {
-          "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:link-name:p2:mobile:0",
-          "findingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:link-name:p2:mobile",
+          "id": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:link-name:p2:mobile:0",
+          "findingId": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:link-name:p2:mobile",
           "target": [
             ".ver-encargos"
           ],
@@ -964,8 +700,8 @@
       ]
     },
     {
-      "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:heading-order:p2:mobile",
-      "analysisId": "217e6a8b-25a5-459c-ab43-c28235f2601b",
+      "id": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:heading-order:p2:mobile",
+      "analysisId": "8b03143f-5222-4fe3-a061-81ac18f35351",
       "pageUrl": "https://demo.pinkbridge.test/",
       "viewport": "mobile",
       "kind": "automatic",
@@ -977,15 +713,15 @@
       "wcagReferences": [],
       "affectedNodeCount": 1,
       "recommendation": "Usa niveles de encabezado consecutivos (h1, h2, h3…) según la jerarquía del contenido.",
-      "detectedAt": "2026-12-30T12:49:23.219Z",
+      "detectedAt": "2026-12-30T12:53:26.725Z",
       "fingerprint": {
         "strong": "fcae3a509c8f07c149f2e40fa9244411912353ae60885035ec60e9b37461159d",
         "loose": "ea00121a1722aa70d88dcc7bb5a0336cc0fbebff34f4ce4525e347ddd5f01d45"
       },
       "nodes": [
         {
-          "id": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:heading-order:p2:mobile:0",
-          "findingId": "217e6a8b-25a5-459c-ab43-c28235f2601b:automatic:heading-order:p2:mobile",
+          "id": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:heading-order:p2:mobile:0",
+          "findingId": "8b03143f-5222-4fe3-a061-81ac18f35351:automatic:heading-order:p2:mobile",
           "target": [
             "h4"
           ],
@@ -1012,7 +748,7 @@
       ]
     }
   ],
-  "total": 21,
+  "total": 15,
   "limit": 500,
   "offset": 0
 }

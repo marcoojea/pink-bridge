@@ -117,6 +117,20 @@ describe("capturas de una revisión", () => {
     expect(empty?.[0]).toBeLessThan(40);
   }, 60_000);
 
+  it("el informe lleva las capturas solo si se piden", async () => {
+    const report = (query: string) =>
+      bridge.app.inject(`/api/analyses/${id}/report?format=html${query}`);
+    expect((await report("")).body).not.toContain("data:image/jpeg");
+
+    const withImages = await report("&images=1");
+    expect(withImages.headers["content-security-policy"]).toContain("img-src data:");
+    expect(withImages.body).toContain("data:image/jpeg;base64,");
+    expect(withImages.body).toContain('<rect x="40" y="100" width="200" height="60"');
+    // Pedirlo una vez no deja las capturas en la caché del informe normal.
+    expect((await report("")).body).not.toContain("data:image/jpeg");
+    expect((await report("&images=x")).statusCode).toBe(400);
+  });
+
   it("no guarda capturas si se pide, y el resto de la revisión es igual", async () => {
     const without = await audit({ screenshots: false });
     expect(await list(without)).toEqual([]);
