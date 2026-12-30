@@ -34,6 +34,14 @@ test("genera capturas del flujo y un vídeo para el GIF", async ({ browser }) =>
   await expect(page.getByRole("status").filter({ hasText: "Mostrando" })).toBeVisible();
   await page.screenshot({ path: join(IMG, "02-resultados-filtrados.png"), fullPage: true });
 
+  // Solo la lista, en los dos idiomas: es lo que enseñan los README.
+  const list = page.locator('section[aria-labelledby="titulo-incidencias"]');
+  await list.screenshot({ path: join(IMG, "es-problemas.png") });
+  await page.getByRole("button", { name: "English" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Showing" })).toBeVisible();
+  await list.screenshot({ path: join(IMG, "en-problems.png") });
+  await page.getByRole("button", { name: "Español" }).click();
+
   // 3. Detalle de una incidencia.
   await page
     .getByRole("button", { name: /Ver cómo arreglarlo/ })
