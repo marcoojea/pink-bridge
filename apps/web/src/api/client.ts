@@ -33,6 +33,21 @@ export class ApiRequestError extends Error {
   }
 }
 
+/** En el ordenador propio, no conectar significa casi siempre que se cerró la ventana del programa. */
+function notConnected(): ApiRequestError {
+  return DEMO || PUBLIC
+    ? new ApiRequestError(
+        0,
+        "network_error",
+        "No hay conexión. Comprueba tu internet e inténtalo otra vez.",
+      )
+    : new ApiRequestError(
+        0,
+        "app_closed",
+        "Pink Bridge está cerrado. Ábrelo otra vez y deja abierta la ventana de texto que aparece: si la cierras, se apaga.",
+      );
+}
+
 interface RawResponse {
   readonly status: number;
   readonly body: unknown;
@@ -57,7 +72,7 @@ async function send(path: string, init?: RequestInit): Promise<RawResponse> {
     headers.set("accept", "application/json");
     response = await fetch(target, { ...init, headers });
   } catch {
-    throw new ApiRequestError(0, "network_error", "No se pudo conectar con el servidor.");
+    throw notConnected();
   }
 
   const body: unknown = await response.json().catch(() => null);
@@ -113,7 +128,7 @@ export async function getAgentPromptText(id: string, language: Language): Promis
       headers: { accept: "text/markdown", ...authorizationHeaders() },
     });
   } catch {
-    throw new ApiRequestError(0, "network_error", "No se pudo conectar con el servidor.");
+    throw notConnected();
   }
   if (!response.ok) {
     throw new ApiRequestError(response.status, "unexpected", "No se pudo obtener el prompt.");

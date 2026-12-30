@@ -10,7 +10,9 @@ import type { Texts } from "./es.js";
 
 /** Respuestas de la API y del cliente, por código: el mensaje que llega está en español. */
 const apiErrors: Readonly<Record<string, string>> = {
-  network_error: "Could not connect to the server.",
+  network_error: "You are offline. Check your internet connection and try again.",
+  app_closed:
+    "Pink Bridge is closed. Open it again and keep the text window that appears open: closing it turns Pink Bridge off.",
   invalid_response: "The server response does not have the expected format.",
   unexpected: "The server returned an unexpected response.",
   read_only: "This demo is read-only.",
