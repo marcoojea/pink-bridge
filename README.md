@@ -81,7 +81,7 @@ npm run cli -- audit https://example.com --lang en --report my-report
 
 ## Accessible itself
 
-The interface is tested against WCAG 2.2 AA rules with axe-core on every change, in light and dark mode and at 320 px, and its main flows are tested with the keyboard alone. It has not been tested with real screen reader users yet.
+The interface is tested against WCAG 2.2 AA rules with axe-core on every change, in light and dark mode and at 320 px, and its main flows are tested with the keyboard alone. The author has also gone through it with VoiceOver, without finding problems. People who use a screen reader every day have not tested it yet.
 
 ## What it does not do
 

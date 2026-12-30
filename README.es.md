@@ -82,7 +82,7 @@ npm run cli -- audit https://ejemplo.com --report mi-informe
 
 ## Accesible por dentro
 
-La interfaz se prueba con las reglas WCAG 2.2 AA de axe-core en cada cambio, en claro, en oscuro y a 320 px, y sus recorridos principales se prueban solo con el teclado. Todavía no se ha probado con personas que usan lector de pantalla.
+La interfaz se prueba con las reglas WCAG 2.2 AA de axe-core en cada cambio, en claro, en oscuro y a 320 px, y sus recorridos principales se prueban solo con el teclado. El autor también la ha recorrido con VoiceOver sin encontrar problemas. Todavía no la han probado personas que usan lector de pantalla a diario.
 
 ## Qué no hace
 
