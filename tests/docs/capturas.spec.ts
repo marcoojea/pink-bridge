@@ -69,10 +69,12 @@ test("genera capturas del flujo y un vídeo para el GIF", async ({ browser }) =>
   await page.screenshot({ path: join(IMG, "04-comparacion.png"), fullPage: true });
 
   // 5. Informe HTML: se pide a la API y se muestra en la página, sin descargarlo.
-  const id = new URL(analysisUrl).hash.split("/").pop() ?? "";
-  const report = await page.request.get(`/api/analyses/${id}/report?format=html`);
+  // La dirección puede llevar los filtros detrás del identificador (?gravedad=…).
+  const id = new URL(analysisUrl).hash.split("?")[0]?.split("/").pop() ?? "";
+  const report = await page.request.get(`/api/analyses/${id}/report?format=html&images=1`);
   expect(report.ok()).toBeTruthy();
   await page.setContent(await report.text());
+  await expect(page.locator("figure a.pin").first()).toBeVisible();
   await page.screenshot({ path: join(IMG, "05-informe-html.png"), fullPage: true });
 
   // Vídeo del flujo para el GIF (scripts/make-gif.mjs).

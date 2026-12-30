@@ -6,275 +6,270 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:">
   <title>Accessibility report: https://demo.pinkbridge.test/</title>
   <style>
-    body { font-family: system-ui, sans-serif; line-height: 1.55; margin: 0 auto; max-width: 52rem; padding: 1.25rem; color: #111113; background: #fff; overflow-wrap: anywhere; }
-    h1 { font-size: 1.6rem; } h2 { font-size: 1.25rem; margin-top: 2rem; } h3 { font-size: 1.05rem; }
-    article { border: 1px solid #dcdce1; border-radius: 0.6rem; padding: 0.9rem 1rem; margin-bottom: 1rem; }
-    pre { background: #f3f3f5; padding: 0.5rem; border-radius: 0.4rem; white-space: pre-wrap; word-break: break-word; }
-    .badge { display: inline-block; border: 1px solid #8a7a8c; border-radius: 999px; padding: 0 0.5rem; font-size: 0.85rem; }
-    figure { margin: 0 0 2rem; } figcaption { font-weight: 600; }
-    svg { display: block; width: 100%; height: auto; border: 1px solid #dcdce1; border-radius: 0.75rem; }
-    svg.mobile { max-width: 24rem; }
-    svg rect { fill: none; stroke: #d1005b; stroke-width: 4; } svg circle { fill: #d1005b; stroke: #fff; stroke-width: 2; }
-    svg text { fill: #fff; font: 600 17px system-ui, sans-serif; text-anchor: middle; }
-    dt { color: #55555c; } dd { margin: 0 0 0.5rem; font-weight: 600; }
+    :root { color-scheme: light; --bg:#ffffff;--raised:#f3f3f5;--text:#111113;--muted:#55555c;--soft:#d0d0d6;--border:#e2e2e6;--accent:#d1005b; }
+    @media screen and (prefers-color-scheme: dark) { :root { color-scheme: dark; --bg:#111113;--raised:#1e1e21;--text:#f5f5f7;--muted:#b4b4bc;--soft:#3f3f46;--border:#36363b;--accent:#ff7fb0; } }
+    * { box-sizing: border-box; }
+    html { font: 106.25%/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
+    body { margin: 0 auto; max-width: 64rem; padding: 2rem 1.25rem 4rem; color: var(--text); background: var(--bg); overflow-wrap: anywhere; }
+    h1, h2, h3 { font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
+    h1 { max-width: 18ch; margin: 0; font-size: clamp(2rem, 5vw, 3.25rem); line-height: 1.08; letter-spacing: -0.03em; }
+    h2 { margin: 0 0 0.75rem; font-size: 1.35rem; line-height: 1.25; }
+    h3 { margin: 0; font-size: 1.1875rem; line-height: 1.3; }
+    p, dl, dd, ul, ol, figure, pre { margin: 0; }
+    a { color: inherit; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .brand { font-weight: 600; }
+    .muted { color: var(--muted); }
+    .intro { padding-bottom: 2.5rem; }
+    .intro h1 { margin-top: 2.5rem; }
+    .intro h1 ~ p { max-width: 42rem; margin-top: 0.75rem; font-size: 1.1875rem; }
+    section { margin-bottom: 3.5rem; }
+    section > p { max-width: 42rem; margin-bottom: 1rem; }
+    figure + details { margin-top: 1rem; }
+    main > details { margin-bottom: 2.5rem; }
+    figcaption { margin-bottom: 0.5rem; font-weight: 600; }
+    .scroll { max-height: 68rem; overflow: auto; border: 1px solid var(--border); border-radius: 16px; }
+    .frame { position: relative; container-type: inline-size; }
+    .tablet .scroll { max-width: 40rem; }
+    .mobile .scroll { max-width: 24rem; }
+    svg { display: block; width: 100%; height: auto; }
+    rect { fill: none; stroke: #d1005b; stroke-width: 3; vector-effect: non-scaling-stroke; }
+    rect.halo { stroke: #ffffff; stroke-width: 6; }
+    .pin { position: absolute; left: var(--x); top: var(--y); display: grid; place-items: center; min-width: 28px; height: 28px; border: 2px solid #ffffff; border-radius: 14px; background: #111113; color: #ffffff; font-size: 0.875rem; font-variant-numeric: tabular-nums; line-height: 1; text-decoration: none; transform: translate(-50%, -50%); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    @container (max-width: 40rem) { .pin { left: var(--sx); top: var(--sy); } }
+    .problems { padding: 0; list-style: none; }
+    .problem { padding-block: 1.5rem; border-top: 1px solid var(--border); scroll-margin-top: 1rem; }
+    .problem:last-child { border-bottom: 1px solid var(--border); }
+    .problem > header { display: flex; align-items: center; gap: 1rem; }
+    .number { flex: none; display: grid; place-items: center; min-width: 34px; height: 34px; border-radius: 17px; background: var(--text); color: var(--bg); font-variant-numeric: tabular-nums; }
+    .problem:target .number { background: var(--accent); }
+    .level { color: var(--muted); font-size: 0.9375rem; }
+    .level-blocks { color: var(--accent); font-weight: 600; }
+    .problem-body { display: grid; gap: 1.125rem; margin-top: 1.125rem; }
+    .problem-text { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 1.125rem; min-width: 0; max-width: 42rem; }
+    .crop { align-self: start; max-width: 30rem; overflow: hidden; border: 1px solid var(--border); border-radius: 12px; }
+    @media (min-width: 48rem) { .problem-body.with-crop { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 2rem; } }
+    .now-fixed { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 10px; }
+    .now-fixed > div { padding: 1rem; border-radius: 12px; background: var(--raised); }
+    .now-fixed dt { color: var(--muted); font-size: 0.9375rem; }
+    .now-fixed dd { margin-top: 4px; font-weight: 600; }
+    .now-fixed > .after { background: var(--text); color: var(--bg); }
+    .now-fixed > .after dt { color: var(--soft); }
+    .notice { padding: 0.75rem 1rem; border-radius: 12px; background: var(--raised); }
+    summary { min-height: 44px; padding-block: 10px; font-weight: 600; cursor: pointer; }
+    .technical { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; padding-bottom: 1rem; font-size: 0.9375rem; }
+    .technical ul, .limits { display: grid; gap: 0.5rem; padding-left: 1.25rem; }
+    .facts > div { display: flex; flex-wrap: wrap; gap: 0 0.5rem; }
+    .facts dt { color: var(--muted); }
+    pre { padding: 0.75rem; border-radius: 8px; background: var(--raised); white-space: pre-wrap; }
+    li > pre { margin-top: 0.5rem; }
+    code { font: 0.875em/1.5 ui-monospace, Menlo, Consolas, monospace; }
+    .limits { max-width: 42rem; }
+    @page { size: A4; margin: 16mm; }
+    @media print {
+      html { font-size: 10.5pt; }
+      body { max-width: none; padding: 0; }
+      h1 { font-size: 26pt; }
+      h2, h3, figcaption, .problem > header { break-after: avoid; }
+      .problem, .crop, .now-fixed, figure, .limits li { break-inside: avoid; }
+      section { margin-bottom: 2rem; }
+      .scroll { max-width: min(100%, var(--print-width)); max-height: none; overflow: visible; border-radius: 0; }
+      .number { border: 1.5pt solid var(--text); background: none; color: var(--text); }
+      .now-fixed > div, .now-fixed > .after, .notice { border: 1px solid var(--muted); background: none; color: var(--text); }
+      .now-fixed > .after dt { color: var(--muted); }
+      .problem-body.with-crop { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 1.25rem; }
+      details:not([open]) { display: none; }
+    }
   </style>
 </head>
 <body>
-<main>
-  <h1>Accessibility report</h1>
-  <p>Generated by Pink Bridge 0.1.0 on 2026-12-30T12:53:24.373Z.</p>
-  <dl>
-    <dt>Audited address</dt><dd>https://demo.pinkbridge.test/</dd>
-    <dt>Audit date</dt><dd>2026-12-30T12:53:25.578Z</dd>
-    <dt>Duration</dt><dd>1148 ms</dd>
-    <dt>Engine</dt><dd>Default rules of axe-core 4.14.1</dd>
-  </dl>
 
-  <h2>Summary</h2>
-  <ul>
-    <li>Automatic issues: 15</li>
-    <li>Affected elements: 15</li>
-    <li>Checks for manual review: 0 (these have not passed)</li>
-    <li>Checks passed by axe: 85</li>
-  </ul>
+<main>
+  <div class="intro">
+    <p class="brand">Pink Bridge · Accessibility report</p>
+    <p class="muted">https://demo.pinkbridge.test/</p>
+    <p class="muted">30 December 2026 at 12:53 UTC</p>
+    <h1>2 things stop people from using this site</h1>
+    <p>3 more things make it less comfortable.</p>
+    
+    
+  </div>
 
   
 
-  <h2>Automatic issues</h2>
-  <article>
-  <h3>button-name</h3>
-  <p><span class="badge">Critical</span> <span class="badge">Automatic issue</span></p>
-  <p>A button has no accessible name: people using a screen reader cannot tell what it does.</p>
-  <p>Where: https://demo.pinkbridge.test/ (desktop)</p>
-  <p>WCAG 4.1.2</p>
-  <p><strong>Recommendation:</strong> Add visible text, aria-label or aria-labelledby describing what the button does.</p>
-  <p>Review status: pending</p>
-  <p>Affected elements: 1</p>
-  <ol><li><p>Selector: <code>button</code></p><pre><code>&lt;button class=&quot;redondo buscar&quot; type=&quot;button&quot;&gt;</code></pre><pre lang="en"><code>Fix any of the following:
+  <section>
+  <h2>Problems, from most to least serious</h2>
+  <ol class="problems"><li class="problem" id="problema-1">
+  <header><span class="number">1</span><div><h3>A button doesn’t say what it does</h3><p class="level level-blocks">Stops people using it</p></div></header>
+  <div class="problem-body"><div class="problem-text">
+    
+    <p>People who can’t see the screen reach this button and have no idea what it does.</p>
+    <dl class="now-fixed"><div><dt>Now you hear</dt><dd>“Button”</dd></div><div class="after"><dt>Fixed, for example</dt><dd>“Search, button”</dd></div></dl>
+    <p><strong>How to fix it.</strong> Give it a name that says what it does, like “Search” or “Close”.</p>
+    <p><strong>Where it happens.</strong> https://demo.pinkbridge.test/. On every size checked.</p>
+    
+    <details><summary>Details for developers</summary><div class="technical">
+      <dl class="facts"><div><dt>Rule:</dt><dd>button-name</dd></div><div><dt>Kind:</dt><dd>Automatic issue</dd></div><div><dt>Technical severity:</dt><dd>Critical</dd></div><div><dt>WCAG:</dt><dd>4.1.2</dd></div></dl>
+      <p>A button has no accessible name: people using a screen reader cannot tell what it does.</p>
+      <p><strong>Recommendation:</strong> Add visible text, aria-label or aria-labelledby describing what the button does.</p>
+      <p>https://demo.pinkbridge.test/ (desktop)</p><p>Affected elements: 1</p><ul><li><code>button</code><pre><code>&lt;button class=&quot;redondo buscar&quot; type=&quot;button&quot;&gt;</code></pre><pre lang="en"><code>Fix any of the following:
   Element does not have inner text that is visible to screen readers
   aria-label attribute does not exist or is empty
   aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty
   Element has no title attribute
   Element does not have an implicit (wrapped) &lt;label&gt;
   Element does not have an explicit &lt;label&gt;
-  El</code></pre></li></ol>
-</article>
-<article>
-  <h3>image-alt</h3>
-  <p><span class="badge">Critical</span> <span class="badge">Automatic issue</span></p>
-  <p>An image has no alternative text, so a screen reader cannot describe it.</p>
-  <p>Where: https://demo.pinkbridge.test/ (desktop)</p>
-  <p>WCAG 1.1.1</p>
-  <p><strong>Recommendation:</strong> Add a descriptive alt attribute. If the image is decorative, use alt=&quot;&quot; or aria-hidden=&quot;true&quot;.</p>
-  <p>Review status: pending</p>
-  <p>Affected elements: 1</p>
-  <ol><li><p>Selector: <code>img[src$=&quot;pan.svg&quot;]</code></p><pre><code>&lt;img src=&quot;/pan.svg&quot;&gt;</code></pre><pre lang="en"><code>Fix any of the following:
-  Element does not have an alt attribute
-  aria-label attribute does not exist or is empty
-  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty
-  Element has no title attribute
-  Element&#39;s default semantics were not overridden with role=&quot;none&quot; or role=&quot;presentation&quot;</code></pre></li></ol>
-</article>
-<article>
-  <h3>color-contrast</h3>
-  <p><span class="badge">Serious</span> <span class="badge">Automatic issue</span></p>
-  <p>The contrast between the text and its background is too low to read it comfortably.</p>
-  <p>Where: https://demo.pinkbridge.test/ (desktop)</p>
-  <p>WCAG 1.4.3</p>
-  <p><strong>Recommendation:</strong> Raise the contrast to at least 4.5:1 for normal text or 3:1 for large text.</p>
-  <p>Review status: pending</p>
-  <p>Affected elements: 1</p>
-  <ol><li><p>Selector: <code>.horario</code></p><pre><code>&lt;p class=&quot;horario&quot;&gt;Abierto de 7:00 a 14:30&lt;/p&gt;</code></pre><pre lang="en"><code>Fix any of the following:
-  Element has insufficient color contrast of 1.95 (foreground color: #b9b9be, background color: #ffffff, font size: 13.5pt (18px), font weight: normal). Expected contrast ratio of 4.5:1</code></pre></li></ol>
-</article>
-<article>
-  <h3>link-name</h3>
-  <p><span class="badge">Serious</span> <span class="badge">Automatic issue</span></p>
-  <p>A link has no accessible text, so its destination or purpose is unclear out of context.</p>
-  <p>Where: https://demo.pinkbridge.test/ (desktop)</p>
-  <p>WCAG 2.4.4, 4.1.2</p>
-  <p><strong>Recommendation:</strong> Write text that describes where the link goes, or use aria-label.</p>
-  <p>Review status: pending</p>
-  <p>Affected elements: 1</p>
-  <ol><li><p>Selector: <code>.ver-encargos</code></p><pre><code>&lt;a class=&quot;redondo ver-encargos&quot; href=&quot;#encargos&quot;&gt;</code></pre><pre lang="en"><code>Fix all of the following:
-  Element is in tab order and does not have accessible text
-
-Fix any of the following:
-  Element does not have text that is visible to screen readers
-  aria-label attribute does not exist or is empty
-  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty
-  Element has no title attribute</code></pre></li></ol>
-</article>
-<article>
-  <h3>heading-order</h3>
-  <p><span class="badge">Moderate</span> <span class="badge">Automatic issue</span></p>
-  <p>Headings skip levels, so the structure of the document is not consistent.</p>
-  <p>Where: https://demo.pinkbridge.test/ (desktop)</p>
-  <p>No related WCAG criterion (best practice)</p>
-  <p><strong>Recommendation:</strong> Use consecutive heading levels (h1, h2, h3…) that follow the content hierarchy.</p>
-  <p>Review status: pending</p>
-  <p>Affected elements: 1</p>
-  <ol><li><p>Selector: <code>h4</code></p><pre><code>&lt;h4 class=&quot;titulo&quot;&gt;Encargos para el fin de semana&lt;/h4&gt;</code></pre><pre lang="en"><code>Fix any of the following:
-  Heading order invalid</code></pre></li></ol>
-</article>
-<article>
-  <h3>button-name</h3>
-  <p><span class="badge">Critical</span> <span class="badge">Automatic issue</span></p>
-  <p>A button has no accessible name: people using a screen reader cannot tell what it does.</p>
-  <p>Where: https://demo.pinkbridge.test/ (tablet)</p>
-  <p>WCAG 4.1.2</p>
-  <p><strong>Recommendation:</strong> Add visible text, aria-label or aria-labelledby describing what the button does.</p>
-  <p>Review status: pending</p>
-  <p>Affected elements: 1</p>
-  <ol><li><p>Selector: <code>button</code></p><pre><code>&lt;button class=&quot;redondo buscar&quot; type=&quot;button&quot;&gt;</code></pre><pre lang="en"><code>Fix any of the following:
+  El</code></pre></li></ul>
+<p>https://demo.pinkbridge.test/ (tablet)</p><p>Affected elements: 1</p><ul><li><code>button</code><pre><code>&lt;button class=&quot;redondo buscar&quot; type=&quot;button&quot;&gt;</code></pre><pre lang="en"><code>Fix any of the following:
   Element does not have inner text that is visible to screen readers
   aria-label attribute does not exist or is empty
   aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty
   Element has no title attribute
   Element does not have an implicit (wrapped) &lt;label&gt;
   Element does not have an explicit &lt;label&gt;
-  El</code></pre></li></ol>
-</article>
-<article>
-  <h3>image-alt</h3>
-  <p><span class="badge">Critical</span> <span class="badge">Automatic issue</span></p>
-  <p>An image has no alternative text, so a screen reader cannot describe it.</p>
-  <p>Where: https://demo.pinkbridge.test/ (tablet)</p>
-  <p>WCAG 1.1.1</p>
-  <p><strong>Recommendation:</strong> Add a descriptive alt attribute. If the image is decorative, use alt=&quot;&quot; or aria-hidden=&quot;true&quot;.</p>
-  <p>Review status: pending</p>
-  <p>Affected elements: 1</p>
-  <ol><li><p>Selector: <code>img[src$=&quot;pan.svg&quot;]</code></p><pre><code>&lt;img src=&quot;/pan.svg&quot;&gt;</code></pre><pre lang="en"><code>Fix any of the following:
-  Element does not have an alt attribute
-  aria-label attribute does not exist or is empty
-  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty
-  Element has no title attribute
-  Element&#39;s default semantics were not overridden with role=&quot;none&quot; or role=&quot;presentation&quot;</code></pre></li></ol>
-</article>
-<article>
-  <h3>color-contrast</h3>
-  <p><span class="badge">Serious</span> <span class="badge">Automatic issue</span></p>
-  <p>The contrast between the text and its background is too low to read it comfortably.</p>
-  <p>Where: https://demo.pinkbridge.test/ (tablet)</p>
-  <p>WCAG 1.4.3</p>
-  <p><strong>Recommendation:</strong> Raise the contrast to at least 4.5:1 for normal text or 3:1 for large text.</p>
-  <p>Review status: pending</p>
-  <p>Affected elements: 1</p>
-  <ol><li><p>Selector: <code>.horario</code></p><pre><code>&lt;p class=&quot;horario&quot;&gt;Abierto de 7:00 a 14:30&lt;/p&gt;</code></pre><pre lang="en"><code>Fix any of the following:
-  Element has insufficient color contrast of 1.95 (foreground color: #b9b9be, background color: #ffffff, font size: 13.5pt (18px), font weight: normal). Expected contrast ratio of 4.5:1</code></pre></li></ol>
-</article>
-<article>
-  <h3>link-name</h3>
-  <p><span class="badge">Serious</span> <span class="badge">Automatic issue</span></p>
-  <p>A link has no accessible text, so its destination or purpose is unclear out of context.</p>
-  <p>Where: https://demo.pinkbridge.test/ (tablet)</p>
-  <p>WCAG 2.4.4, 4.1.2</p>
-  <p><strong>Recommendation:</strong> Write text that describes where the link goes, or use aria-label.</p>
-  <p>Review status: pending</p>
-  <p>Affected elements: 1</p>
-  <ol><li><p>Selector: <code>.ver-encargos</code></p><pre><code>&lt;a class=&quot;redondo ver-encargos&quot; href=&quot;#encargos&quot;&gt;</code></pre><pre lang="en"><code>Fix all of the following:
-  Element is in tab order and does not have accessible text
-
-Fix any of the following:
-  Element does not have text that is visible to screen readers
-  aria-label attribute does not exist or is empty
-  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty
-  Element has no title attribute</code></pre></li></ol>
-</article>
-<article>
-  <h3>heading-order</h3>
-  <p><span class="badge">Moderate</span> <span class="badge">Automatic issue</span></p>
-  <p>Headings skip levels, so the structure of the document is not consistent.</p>
-  <p>Where: https://demo.pinkbridge.test/ (tablet)</p>
-  <p>No related WCAG criterion (best practice)</p>
-  <p><strong>Recommendation:</strong> Use consecutive heading levels (h1, h2, h3…) that follow the content hierarchy.</p>
-  <p>Review status: pending</p>
-  <p>Affected elements: 1</p>
-  <ol><li><p>Selector: <code>h4</code></p><pre><code>&lt;h4 class=&quot;titulo&quot;&gt;Encargos para el fin de semana&lt;/h4&gt;</code></pre><pre lang="en"><code>Fix any of the following:
-  Heading order invalid</code></pre></li></ol>
-</article>
-<article>
-  <h3>button-name</h3>
-  <p><span class="badge">Critical</span> <span class="badge">Automatic issue</span></p>
-  <p>A button has no accessible name: people using a screen reader cannot tell what it does.</p>
-  <p>Where: https://demo.pinkbridge.test/ (mobile)</p>
-  <p>WCAG 4.1.2</p>
-  <p><strong>Recommendation:</strong> Add visible text, aria-label or aria-labelledby describing what the button does.</p>
-  <p>Review status: pending</p>
-  <p>Affected elements: 1</p>
-  <ol><li><p>Selector: <code>button</code></p><pre><code>&lt;button class=&quot;redondo buscar&quot; type=&quot;button&quot;&gt;</code></pre><pre lang="en"><code>Fix any of the following:
+  El</code></pre></li></ul>
+<p>https://demo.pinkbridge.test/ (mobile)</p><p>Affected elements: 1</p><ul><li><code>button</code><pre><code>&lt;button class=&quot;redondo buscar&quot; type=&quot;button&quot;&gt;</code></pre><pre lang="en"><code>Fix any of the following:
   Element does not have inner text that is visible to screen readers
   aria-label attribute does not exist or is empty
   aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty
   Element has no title attribute
   Element does not have an implicit (wrapped) &lt;label&gt;
   Element does not have an explicit &lt;label&gt;
-  El</code></pre></li></ol>
-</article>
-<article>
-  <h3>image-alt</h3>
-  <p><span class="badge">Critical</span> <span class="badge">Automatic issue</span></p>
-  <p>An image has no alternative text, so a screen reader cannot describe it.</p>
-  <p>Where: https://demo.pinkbridge.test/ (mobile)</p>
-  <p>WCAG 1.1.1</p>
-  <p><strong>Recommendation:</strong> Add a descriptive alt attribute. If the image is decorative, use alt=&quot;&quot; or aria-hidden=&quot;true&quot;.</p>
-  <p>Review status: pending</p>
-  <p>Affected elements: 1</p>
-  <ol><li><p>Selector: <code>img[src$=&quot;pan.svg&quot;]</code></p><pre><code>&lt;img src=&quot;/pan.svg&quot;&gt;</code></pre><pre lang="en"><code>Fix any of the following:
+  El</code></pre></li></ul>
+    </div></details>
+  </div></div>
+</li>
+<li class="problem" id="problema-2">
+  <header><span class="number">2</span><div><h3>An image has no description</h3><p class="level level-blocks">Stops people using it</p></div></header>
+  <div class="problem-body"><div class="problem-text">
+    
+    <p>People who can’t see the image don’t know what it shows.</p>
+    <dl class="now-fixed"><div><dt>Now you hear</dt><dd>“Image”</dd></div><div class="after"><dt>Fixed, for example</dt><dd>“Freshly baked loaf of bread”</dd></div></dl>
+    <p><strong>How to fix it.</strong> Write a short sentence about what it shows. If it’s only there for decoration, mark it as decorative.</p>
+    <p><strong>Where it happens.</strong> https://demo.pinkbridge.test/. On every size checked.</p>
+    
+    <details><summary>Details for developers</summary><div class="technical">
+      <dl class="facts"><div><dt>Rule:</dt><dd>image-alt</dd></div><div><dt>Kind:</dt><dd>Automatic issue</dd></div><div><dt>Technical severity:</dt><dd>Critical</dd></div><div><dt>WCAG:</dt><dd>1.1.1</dd></div></dl>
+      <p>An image has no alternative text, so a screen reader cannot describe it.</p>
+      <p><strong>Recommendation:</strong> Add a descriptive alt attribute. If the image is decorative, use alt=&quot;&quot; or aria-hidden=&quot;true&quot;.</p>
+      <p>https://demo.pinkbridge.test/ (desktop)</p><p>Affected elements: 1</p><ul><li><code>img[src$=&quot;pan.svg&quot;]</code><pre><code>&lt;img src=&quot;/pan.svg&quot;&gt;</code></pre><pre lang="en"><code>Fix any of the following:
   Element does not have an alt attribute
   aria-label attribute does not exist or is empty
   aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty
   Element has no title attribute
-  Element&#39;s default semantics were not overridden with role=&quot;none&quot; or role=&quot;presentation&quot;</code></pre></li></ol>
-</article>
-<article>
-  <h3>color-contrast</h3>
-  <p><span class="badge">Serious</span> <span class="badge">Automatic issue</span></p>
-  <p>The contrast between the text and its background is too low to read it comfortably.</p>
-  <p>Where: https://demo.pinkbridge.test/ (mobile)</p>
-  <p>WCAG 1.4.3</p>
-  <p><strong>Recommendation:</strong> Raise the contrast to at least 4.5:1 for normal text or 3:1 for large text.</p>
-  <p>Review status: pending</p>
-  <p>Affected elements: 1</p>
-  <ol><li><p>Selector: <code>.horario</code></p><pre><code>&lt;p class=&quot;horario&quot;&gt;Abierto de 7:00 a 14:30&lt;/p&gt;</code></pre><pre lang="en"><code>Fix any of the following:
-  Element has insufficient color contrast of 1.95 (foreground color: #b9b9be, background color: #ffffff, font size: 13.5pt (18px), font weight: normal). Expected contrast ratio of 4.5:1</code></pre></li></ol>
-</article>
-<article>
-  <h3>link-name</h3>
-  <p><span class="badge">Serious</span> <span class="badge">Automatic issue</span></p>
-  <p>A link has no accessible text, so its destination or purpose is unclear out of context.</p>
-  <p>Where: https://demo.pinkbridge.test/ (mobile)</p>
-  <p>WCAG 2.4.4, 4.1.2</p>
-  <p><strong>Recommendation:</strong> Write text that describes where the link goes, or use aria-label.</p>
-  <p>Review status: pending</p>
-  <p>Affected elements: 1</p>
-  <ol><li><p>Selector: <code>.ver-encargos</code></p><pre><code>&lt;a class=&quot;redondo ver-encargos&quot; href=&quot;#encargos&quot;&gt;</code></pre><pre lang="en"><code>Fix all of the following:
+  Element&#39;s default semantics were not overridden with role=&quot;none&quot; or role=&quot;presentation&quot;</code></pre></li></ul>
+<p>https://demo.pinkbridge.test/ (tablet)</p><p>Affected elements: 1</p><ul><li><code>img[src$=&quot;pan.svg&quot;]</code><pre><code>&lt;img src=&quot;/pan.svg&quot;&gt;</code></pre><pre lang="en"><code>Fix any of the following:
+  Element does not have an alt attribute
+  aria-label attribute does not exist or is empty
+  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty
+  Element has no title attribute
+  Element&#39;s default semantics were not overridden with role=&quot;none&quot; or role=&quot;presentation&quot;</code></pre></li></ul>
+<p>https://demo.pinkbridge.test/ (mobile)</p><p>Affected elements: 1</p><ul><li><code>img[src$=&quot;pan.svg&quot;]</code><pre><code>&lt;img src=&quot;/pan.svg&quot;&gt;</code></pre><pre lang="en"><code>Fix any of the following:
+  Element does not have an alt attribute
+  aria-label attribute does not exist or is empty
+  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty
+  Element has no title attribute
+  Element&#39;s default semantics were not overridden with role=&quot;none&quot; or role=&quot;presentation&quot;</code></pre></li></ul>
+    </div></details>
+  </div></div>
+</li>
+<li class="problem" id="problema-3">
+  <header><span class="number">3</span><div><h3>Some text is hard to see</h3><p class="level level-hard">Makes it hard to use</p></div></header>
+  <div class="problem-body"><div class="problem-text">
+    
+    <p>The text colour is too close to the background. It’s hard to read in bright sun or with poor eyesight.</p>
+    <dl class="now-fixed"><div><dt>Now you see</dt><dd>Text and background look alike</dd></div><div class="after"><dt>Fixed, for example</dt><dd>Text that stands out</dd></div></dl>
+    <p><strong>How to fix it.</strong> Move the two colours further apart: darken one or lighten the other.</p>
+    <p><strong>Where it happens.</strong> https://demo.pinkbridge.test/. On every size checked.</p>
+    
+    <details><summary>Details for developers</summary><div class="technical">
+      <dl class="facts"><div><dt>Rule:</dt><dd>color-contrast</dd></div><div><dt>Kind:</dt><dd>Automatic issue</dd></div><div><dt>Technical severity:</dt><dd>Serious</dd></div><div><dt>WCAG:</dt><dd>1.4.3</dd></div></dl>
+      <p>The contrast between the text and its background is too low to read it comfortably.</p>
+      <p><strong>Recommendation:</strong> Raise the contrast to at least 4.5:1 for normal text or 3:1 for large text.</p>
+      <p>https://demo.pinkbridge.test/ (desktop)</p><p>Affected elements: 1</p><ul><li><code>.horario</code><pre><code>&lt;p class=&quot;horario&quot;&gt;Abierto de 7:00 a 14:30&lt;/p&gt;</code></pre><pre lang="en"><code>Fix any of the following:
+  Element has insufficient color contrast of 1.95 (foreground color: #b9b9be, background color: #ffffff, font size: 13.5pt (18px), font weight: normal). Expected contrast ratio of 4.5:1</code></pre></li></ul>
+<p>https://demo.pinkbridge.test/ (tablet)</p><p>Affected elements: 1</p><ul><li><code>.horario</code><pre><code>&lt;p class=&quot;horario&quot;&gt;Abierto de 7:00 a 14:30&lt;/p&gt;</code></pre><pre lang="en"><code>Fix any of the following:
+  Element has insufficient color contrast of 1.95 (foreground color: #b9b9be, background color: #ffffff, font size: 13.5pt (18px), font weight: normal). Expected contrast ratio of 4.5:1</code></pre></li></ul>
+<p>https://demo.pinkbridge.test/ (mobile)</p><p>Affected elements: 1</p><ul><li><code>.horario</code><pre><code>&lt;p class=&quot;horario&quot;&gt;Abierto de 7:00 a 14:30&lt;/p&gt;</code></pre><pre lang="en"><code>Fix any of the following:
+  Element has insufficient color contrast of 1.95 (foreground color: #b9b9be, background color: #ffffff, font size: 13.5pt (18px), font weight: normal). Expected contrast ratio of 4.5:1</code></pre></li></ul>
+    </div></details>
+  </div></div>
+</li>
+<li class="problem" id="problema-4">
+  <header><span class="number">4</span><div><h3>A link doesn’t say where it goes</h3><p class="level level-hard">Makes it hard to use</p></div></header>
+  <div class="problem-body"><div class="problem-text">
+    
+    <p>People who can’t see the screen hear that there’s a link, but not where it leads.</p>
+    <dl class="now-fixed"><div><dt>Now you hear</dt><dd>“Link”</dd></div><div class="after"><dt>Fixed, for example</dt><dd>“See custom orders, link”</dd></div></dl>
+    <p><strong>How to fix it.</strong> Add text that says where it goes.</p>
+    <p><strong>Where it happens.</strong> https://demo.pinkbridge.test/. On every size checked.</p>
+    
+    <details><summary>Details for developers</summary><div class="technical">
+      <dl class="facts"><div><dt>Rule:</dt><dd>link-name</dd></div><div><dt>Kind:</dt><dd>Automatic issue</dd></div><div><dt>Technical severity:</dt><dd>Serious</dd></div><div><dt>WCAG:</dt><dd>2.4.4, 4.1.2</dd></div></dl>
+      <p>A link has no accessible text, so its destination or purpose is unclear out of context.</p>
+      <p><strong>Recommendation:</strong> Write text that describes where the link goes, or use aria-label.</p>
+      <p>https://demo.pinkbridge.test/ (desktop)</p><p>Affected elements: 1</p><ul><li><code>.ver-encargos</code><pre><code>&lt;a class=&quot;redondo ver-encargos&quot; href=&quot;#encargos&quot;&gt;</code></pre><pre lang="en"><code>Fix all of the following:
   Element is in tab order and does not have accessible text
 
 Fix any of the following:
   Element does not have text that is visible to screen readers
   aria-label attribute does not exist or is empty
   aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty
-  Element has no title attribute</code></pre></li></ol>
-</article>
-<article>
-  <h3>heading-order</h3>
-  <p><span class="badge">Moderate</span> <span class="badge">Automatic issue</span></p>
-  <p>Headings skip levels, so the structure of the document is not consistent.</p>
-  <p>Where: https://demo.pinkbridge.test/ (mobile)</p>
-  <p>No related WCAG criterion (best practice)</p>
-  <p><strong>Recommendation:</strong> Use consecutive heading levels (h1, h2, h3…) that follow the content hierarchy.</p>
-  <p>Review status: pending</p>
-  <p>Affected elements: 1</p>
-  <ol><li><p>Selector: <code>h4</code></p><pre><code>&lt;h4 class=&quot;titulo&quot;&gt;Encargos para el fin de semana&lt;/h4&gt;</code></pre><pre lang="en"><code>Fix any of the following:
-  Heading order invalid</code></pre></li></ol>
-</article>
+  Element has no title attribute</code></pre></li></ul>
+<p>https://demo.pinkbridge.test/ (tablet)</p><p>Affected elements: 1</p><ul><li><code>.ver-encargos</code><pre><code>&lt;a class=&quot;redondo ver-encargos&quot; href=&quot;#encargos&quot;&gt;</code></pre><pre lang="en"><code>Fix all of the following:
+  Element is in tab order and does not have accessible text
 
-  <h2>Checks for manual review</h2>
-  <p>There are no checks waiting for manual review.</p>
+Fix any of the following:
+  Element does not have text that is visible to screen readers
+  aria-label attribute does not exist or is empty
+  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty
+  Element has no title attribute</code></pre></li></ul>
+<p>https://demo.pinkbridge.test/ (mobile)</p><p>Affected elements: 1</p><ul><li><code>.ver-encargos</code><pre><code>&lt;a class=&quot;redondo ver-encargos&quot; href=&quot;#encargos&quot;&gt;</code></pre><pre lang="en"><code>Fix all of the following:
+  Element is in tab order and does not have accessible text
 
-  <h2>Limits of this test</h2>
-  <ul><li>Automated tests do not replace manual keyboard navigation.</li><li>They do not replace testing with screen readers or other assistive technology.</li><li>They do not assess 200% zoom or content reflow; they only detect some related problems.</li><li>They only assess the page as it loads: interactive flows and content that appears later are not covered.</li><li>They do not replace testing with real users or with different browsers and devices.</li><li>Review statuses are human decisions and are not verified automatically.</li><li>This report does not certify conformance with WCAG 2.2.</li></ul>
+Fix any of the following:
+  Element does not have text that is visible to screen readers
+  aria-label attribute does not exist or is empty
+  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty
+  Element has no title attribute</code></pre></li></ul>
+    </div></details>
+  </div></div>
+</li>
+<li class="problem" id="problema-5">
+  <header><span class="number">5</span><div><h3>The headings are out of order</h3><p class="level level-annoying">A bit annoying</p></div></header>
+  <div class="problem-body"><div class="problem-text">
+    
+    <p>People who can’t see the screen jump from heading to heading, like a table of contents. Here a level is missing, so it breaks.</p>
+    <dl class="now-fixed"><div><dt>Outline now</dt><dd>Skips a level</dd></div><div class="after"><dt>Fixed, for example</dt><dd>Heading 1, heading 2, heading 3</dd></div></dl>
+    <p><strong>How to fix it.</strong> Put the headings in order without skipping a level.</p>
+    <p><strong>Where it happens.</strong> https://demo.pinkbridge.test/. On every size checked.</p>
+    
+    <details><summary>Details for developers</summary><div class="technical">
+      <dl class="facts"><div><dt>Rule:</dt><dd>heading-order</dd></div><div><dt>Kind:</dt><dd>Automatic issue</dd></div><div><dt>Technical severity:</dt><dd>Moderate</dd></div><div><dt>WCAG:</dt><dd>No related WCAG criterion (best practice)</dd></div></dl>
+      <p>Headings skip levels, so the structure of the document is not consistent.</p>
+      <p><strong>Recommendation:</strong> Use consecutive heading levels (h1, h2, h3…) that follow the content hierarchy.</p>
+      <p>https://demo.pinkbridge.test/ (desktop)</p><p>Affected elements: 1</p><ul><li><code>h4</code><pre><code>&lt;h4 class=&quot;titulo&quot;&gt;Encargos para el fin de semana&lt;/h4&gt;</code></pre><pre lang="en"><code>Fix any of the following:
+  Heading order invalid</code></pre></li></ul>
+<p>https://demo.pinkbridge.test/ (tablet)</p><p>Affected elements: 1</p><ul><li><code>h4</code><pre><code>&lt;h4 class=&quot;titulo&quot;&gt;Encargos para el fin de semana&lt;/h4&gt;</code></pre><pre lang="en"><code>Fix any of the following:
+  Heading order invalid</code></pre></li></ul>
+<p>https://demo.pinkbridge.test/ (mobile)</p><p>Affected elements: 1</p><ul><li><code>h4</code><pre><code>&lt;h4 class=&quot;titulo&quot;&gt;Encargos para el fin de semana&lt;/h4&gt;</code></pre><pre lang="en"><code>Fix any of the following:
+  Heading order invalid</code></pre></li></ul>
+    </div></details>
+  </div></div>
+</li></ol>
+</section>
+
+  
+
+  <details><summary>Details for developers</summary><div class="technical">
+    <dl class="facts"><div><dt>Engine:</dt><dd>Default rules of axe-core 4.14.1</dd></div><div><dt>Duration:</dt><dd>1148 ms</dd></div><div><dt>Report generated by:</dt><dd>Pink Bridge 0.1.0, 30 December 2026 at 12:53 UTC</dd></div></dl>
+    <dl class="facts"><div><dt>Automatic issues:</dt><dd>15</dd></div><div><dt>Affected elements:</dt><dd>15</dd></div><div><dt>Checks for manual review:</dt><dd>0 (these have not passed)</dd></div><div><dt>Checks passed by axe:</dt><dd>85</dd></div></dl>
+  </div></details>
+
+  <section>
+    <h2>What this check cannot tell you</h2>
+    <ul class="limits"><li>It does not test whether the whole site works with only a keyboard: that has to be done by hand.</li><li>It does not replace trying it with a screen reader or other assistive technology.</li><li>It does not check that everything stays readable at 200% zoom or that content rearranges well; it only detects some related problems.</li><li>It only looks at the page as it loads. It does not see what appears later or what happens when menus, dialogs or forms are used.</li><li>It does not replace trying it with real people or on different browsers and devices.</li><li>What a person records, such as “fixed”, is their decision: the tool does not check it.</li><li>This report does not certify conformance with WCAG 2.2.</li></ul>
+  </section>
 </main>
 </body>
 </html>

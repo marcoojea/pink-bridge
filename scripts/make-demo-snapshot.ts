@@ -14,7 +14,6 @@ import {
 import { compareAnalyses } from "../apps/api/src/analysis/compare.js";
 import { runAudit, type AuditRun } from "../apps/api/src/cli/audit.js";
 import { buildAgentPrompts } from "../apps/api/src/reports/agentPrompts.js";
-import { renderCaptures } from "../apps/api/src/reports/captures.js";
 import { buildReport, renderReportHtml, renderReportJson } from "../apps/api/src/reports/report.js";
 
 const OUT = resolve("apps/web/public/demo");
@@ -76,10 +75,10 @@ function writeAnalysis(run: AuditRun, now: string): void {
     const suffix = language === "es" ? "" : `.${language}`;
     const model = buildReport(analysis, findings, [], now, language);
     write(join(folder, `report${suffix}.json`), renderReportJson(model));
-    write(join(folder, `report${suffix}.html`), renderReportHtml(model));
+    write(join(folder, `report${suffix}.html`), renderReportHtml(model, findings));
     write(
       join(folder, `report-images${suffix}.html`),
-      renderReportHtml(model, renderCaptures(run.screenshots, findings, language)),
+      renderReportHtml(model, findings, run.screenshots),
     );
     write(
       join(folder, `agent-prompts${suffix}.md`),

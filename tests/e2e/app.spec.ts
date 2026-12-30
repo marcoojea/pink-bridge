@@ -393,3 +393,49 @@ test("los resultados con un detalle abierto pasan axe en claro, oscuro y a 320 p
   await expectNoAxeViolations(page);
   await expectNoHorizontalScroll(page);
 });
+
+test("el informe descargable pasa axe en claro, oscuro y a 320 px, y numera como la web", async ({
+  page,
+}) => {
+  await runDemo(page);
+  const id = new URL(page.url()).hash.split("/").pop() ?? "";
+  const url = `/api/analyses/${id}/report?format=html&images=1`;
+  const report = await page.request.get(url);
+  const policy = report.headers()["content-security-policy"] ?? "";
+  expect(policy).toContain("default-src 'none'");
+
+  // La API lo sirve para descargar: aquí se abre en la pestaña con su misma política de contenido.
+  const body = await report.text();
+  await page.route("**/informe.html", (route) =>
+    route.fulfill({
+      body,
+      contentType: "text/html; charset=utf-8",
+      headers: { "content-security-policy": policy },
+    }),
+  );
+  const consoleErrors: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error") consoleErrors.push(message.text());
+  });
+  await page.goto("/informe.html");
+  await expect(page.getByRole("heading", { level: 1, name: RESULTS_TITLE })).toBeVisible();
+
+  // Cada número de la captura lleva al problema que tiene ese mismo número en la lista.
+  const pins = page.locator("figure a.pin");
+  expect(await pins.count()).toBeGreaterThan(1);
+  for (const pin of await pins.all()) {
+    const target = page.locator((await pin.getAttribute("href")) ?? "");
+    await expect(target.locator(".number")).toHaveText((await pin.textContent()) ?? "");
+  }
+
+  await expectNoHorizontalScroll(page);
+  for (const summary of await page.locator("summary").all()) await summary.click();
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await expectNoAxeViolations(page);
+  }
+  await page.setViewportSize({ width: 320, height: 640 });
+  await expectNoAxeViolations(page);
+  await expectNoHorizontalScroll(page);
+  expect(consoleErrors).toEqual([]);
+});

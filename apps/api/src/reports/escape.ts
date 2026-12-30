@@ -1,0 +1,9 @@
+/** Escapa los caracteres significativos de HTML. Todo texto del informe pasa por aquí. */
+export function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}

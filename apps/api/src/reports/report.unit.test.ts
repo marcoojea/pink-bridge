@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Analysis, Finding } from "@pink-bridge/shared";
+import type { ReportCapture } from "./captures.js";
 import { buildReport, renderReportHtml, renderReportJson } from "./report.js";
 
 const analysis: Analysis = {
@@ -51,7 +52,9 @@ const review = {
 
 describe("informe por idioma", () => {
   it("sale en español por defecto y declara su idioma", () => {
-    const html = renderReportHtml(buildReport(analysis, [finding], [review], "2026-11-13"));
+    const html = renderReportHtml(buildReport(analysis, [finding], [review], "2026-11-13"), [
+      finding,
+    ]);
     expect(html).toContain('<html lang="es">');
     expect(html).toContain("Una imagen no tiene texto alternativo.");
     expect(html).toContain("aceptado, no se corrige");
@@ -59,7 +62,7 @@ describe("informe por idioma", () => {
 
   it("en inglés no deja textos de la herramienta en español", () => {
     const model = buildReport(analysis, [finding], [], "2026-11-13", "en");
-    const html = renderReportHtml(model);
+    const html = renderReportHtml(model, [finding]);
     expect(html).toContain('<html lang="en">');
     expect(html).toContain("An image has no alternative text");
     expect(html).toContain("This report does not certify conformance with WCAG 2.2.");
@@ -73,15 +76,100 @@ describe("informe por idioma", () => {
       pageUrl: "https://ejemplo.com/a?b=<c>",
       viewport: "mobile",
     } as const;
-    const html = renderReportHtml(buildReport(analysis, [located], [], "x", "en"));
-    expect(html).toContain("<p>Where: https://ejemplo.com/a?b=&lt;c&gt; (mobile)</p>");
-    expect(renderReportHtml(buildReport(analysis, [finding], [], "x"))).not.toContain("Dónde:");
+    const html = renderReportHtml(buildReport(analysis, [located], [], "x", "en"), [located]);
+    expect(html).toContain("<p>https://ejemplo.com/a?b=&lt;c&gt; (mobile)</p>");
+    expect(html).toContain("<strong>Where it happens.</strong> https://ejemplo.com/a?b=&lt;c&gt;.");
+    expect(html).not.toContain("<c>");
+    expect(renderReportHtml(buildReport(analysis, [finding], [], "x"), [finding])).toContain(
+      "<strong>Dónde pasa.</strong> 1 elemento afectado.",
+    );
   });
 
   it("conserva la nota de la persona tal cual, escapada, en los dos idiomas", () => {
     for (const language of ["es", "en"] as const) {
-      const html = renderReportHtml(buildReport(analysis, [finding], [review], "x", language));
+      const html = renderReportHtml(buildReport(analysis, [finding], [review], "x", language), [
+        finding,
+      ]);
       expect(html).toContain("nota &lt;b&gt;");
     }
+  });
+});
+
+describe("contenido del informe", () => {
+  const review2: Finding = {
+    ...finding,
+    id: "f2",
+    kind: "needs_review",
+    ruleId: "regla-inventada",
+    description: "Título <i>",
+    impact: "critical",
+  };
+  const placed: Finding = {
+    ...finding,
+    viewport: "desktop",
+    pageUrl: analysis.url,
+    nodes: [
+      {
+        id: "f1:0",
+        findingId: "f1",
+        target: ["img"],
+        selector: "img",
+        evidence: [],
+        box: { x: 100, y: 200, width: 300, height: 150 },
+      },
+    ],
+  };
+  const capture: ReportCapture = {
+    index: 0,
+    pageUrl: analysis.url,
+    viewport: "desktop",
+    width: 1280,
+    height: 2000,
+    data: Buffer.from("imagen de prueba"),
+  };
+
+  it("dice la fecha en UTC y en el idioma del informe", () => {
+    expect(renderReportHtml(buildReport(analysis, [], [], "x"), [])).toMatch(
+      /13 de noviembre de 2026.*10:00 UTC/,
+    );
+    expect(renderReportHtml(buildReport(analysis, [], [], "x", "en"), [])).toMatch(
+      /13 November 2026.*10:00 UTC/,
+    );
+  });
+
+  it("pone al final lo que debe mirar una persona, aunque sea grave", () => {
+    const findings = [review2, finding];
+    const html = renderReportHtml(buildReport(analysis, findings, [], "x"), findings);
+    expect(html).toContain("<h1>Hay 1 cosa que impide usar esta web</h1>");
+    expect(html.indexOf('id="problema-1"')).toBeLessThan(
+      html.indexOf("Para que lo mire una persona"),
+    );
+    expect(html.indexOf('id="problema-2"')).toBeGreaterThan(
+      html.indexOf("Para que lo mire una persona"),
+    );
+    expect(html).toContain("Título &lt;i&gt;");
+  });
+
+  it("sin problemas lo dice en el titular, sin dar la web por buena", () => {
+    const html = renderReportHtml(buildReport(analysis, [], [], "x"), []);
+    expect(html).toContain("<h1>No hemos encontrado problemas automáticos</h1>");
+    expect(html).toContain("Una revisión automática no lo ve todo.");
+    expect(html).toContain("Este informe no certifica la conformidad con WCAG 2.2.");
+    expect(html).not.toContain('class="problem"');
+  });
+
+  it("sin resumen no dice que no haya problemas", () => {
+    const html = renderReportHtml(buildReport({ ...analysis, summary: null }, [], [], "x"), []);
+    expect(html).toContain("<h1>Sin resumen disponible</h1>");
+    expect(html).not.toContain("No hemos encontrado problemas automáticos");
+  });
+
+  it("numera igual la captura y la lista, y lleva cada imagen una sola vez", () => {
+    const html = renderReportHtml(buildReport(analysis, [placed], [], "x"), [placed], [capture]);
+    expect(html).toContain('href="#problema-1"');
+    expect(html).toContain('id="problema-1"');
+    expect(html.split(capture.data.toString("base64"))).toHaveLength(2);
+    expect(html.match(/<use href="#captura-0"/g)).toHaveLength(2);
+    expect(html).not.toContain("<script");
   });
 });
