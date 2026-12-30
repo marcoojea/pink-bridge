@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { Analysis } from "@pink-bridge/shared";
 import { createAnalysis, listAnalyses } from "../api/client.js";
 import { CompareForm } from "../components/CompareForm.js";
-import { analysisHref, navigateTo, routeHref } from "../router.js";
+import { analysisHref, compareHref, navigateTo, routeHref } from "../router.js";
 import { messageOf } from "../errors.js";
 import { useTexts } from "../i18n/index.js";
 import { formatDate, formatDuration } from "../labels.js";
@@ -99,34 +99,62 @@ export function HistoryView() {
 
       {items !== null && items.length > 0 && (
         <ul className="history-list">
-          {items.map((analysis) => (
-            <li key={analysis.id} className="history-item">
-              <div>
-                <p>
-                  <a href={analysisHref(analysis.id)}>{analysis.url}</a>
-                </p>
-                <p className="hint">
-                  {formatDate(analysis.createdAt, t.locale)} · {t.statuses[analysis.status]} ·{" "}
-                  {formatDuration(analysis.durationMs, t.locale)}
-                  {analysis.summary !== null && (
-                    <> · {t.history.automatic(analysis.summary.automaticFindings)}</>
+          {items.map((analysis, index) => {
+            // La lista va de la más reciente a la más antigua.
+            const previous =
+              analysis.status === "completed"
+                ? items
+                    .slice(index + 1)
+                    .find(
+                      (other) =>
+                        other.status === "completed" &&
+                        other.normalizedUrl === analysis.normalizedUrl,
+                    )
+                : undefined;
+            return (
+              <li key={analysis.id} className="history-item">
+                <div>
+                  <p>
+                    <a href={analysisHref(analysis.id)}>{analysis.url}</a>
+                  </p>
+                  <p className="hint">
+                    {formatDate(analysis.createdAt, t.locale)} · {t.statuses[analysis.status]} ·{" "}
+                    {formatDuration(analysis.durationMs, t.locale)}
+                    {analysis.summary !== null && (
+                      <> · {t.history.automatic(analysis.summary.automaticFindings)}</>
+                    )}
+                  </p>
+                </div>
+                <div className="history-actions">
+                  {previous !== undefined && (
+                    <a
+                      className="secondary-link"
+                      href={compareHref(previous.id, analysis.id)}
+                      aria-label={t.history.comparePreviousOf(
+                        analysis.url,
+                        formatDate(analysis.createdAt, t.locale),
+                      )}
+                    >
+                      {t.history.comparePrevious}
+                    </a>
                   )}
-                </p>
-              </div>
-              <button
-                type="button"
-                className="secondary"
-                aria-disabled={busyId !== null}
-                disabled={DEMO}
-                aria-label={t.history.repeatOf(analysis.url)}
-                onClick={() => {
-                  void repeat(analysis);
-                }}
-              >
-                {t.history.repeat}
-              </button>
-            </li>
-          ))}
+                  {!DEMO && (
+                    <button
+                      type="button"
+                      className="secondary"
+                      aria-disabled={busyId !== null}
+                      aria-label={t.history.repeatOf(analysis.url)}
+                      onClick={() => {
+                        void repeat(analysis);
+                      }}
+                    >
+                      {t.history.repeat}
+                    </button>
+                  )}
+                </div>
+              </li>
+            );
+          })}
         </ul>
       )}
 

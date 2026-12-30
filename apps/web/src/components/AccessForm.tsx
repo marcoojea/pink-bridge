@@ -2,7 +2,7 @@ import { useId, useState } from "react";
 import { useTexts } from "../i18n/index.js";
 import { getToken, setToken } from "../api/token.js";
 
-/** Campo para el token de acceso. Solo aparece plegado en la cabecera; no hace falta si la API no lo pide. */
+/** Campo para el token de acceso. Solo aparece plegado en el pie; no hace falta si la API no lo pide. */
 export function AccessForm() {
   const t = useTexts();
   const inputId = useId();
