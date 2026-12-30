@@ -188,6 +188,11 @@ section:focus {
   padding: 12px max(20px, 4vw);
 }
 
+/* La navegación y el idioma van juntos a la derecha. */
+.site-header nav {
+  margin-left: auto;
+}
+
 .brand {
   display: flex;
   align-items: center;
@@ -586,7 +591,7 @@ button[aria-disabled="true"] {
   padding-top: 16px;
 }
 
-.history-item a {
+.history-item a:not(.secondary-link) {
   word-break: break-all;
 }
 
@@ -843,7 +848,11 @@ a.secondary-link {
 
 @media (max-width: 40rem) {
   .site-header {
-    align-items: flex-start;
+    gap: 4px 12px;
+  }
+
+  .nav-list {
+    gap: 4px 12px;
   }
 
   button:not(.link-button),
@@ -892,8 +901,15 @@ a.secondary-link {
 /* Cambio de idioma: a mano, pero con menos peso que las acciones de la página. */
 .site-header .language-switch {
   width: auto;
-  padding: 6px 12px;
-  font-size: 0.9rem;
+  padding: 6px 4px;
+  border-color: transparent;
+  background: none;
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.site-header .language-switch:hover {
+  text-decoration: underline;
 }
 
 /* Zonas pulsables de 44 px, también en enlaces sueltos y desplegables. */
@@ -1064,7 +1080,7 @@ button.link-button {
 
 .home-heard {
   position: absolute;
-  top: 14cqi;
+  top: 16cqi;
   right: 2cqi;
   width: min(300px, 42cqi);
   margin: 0;
