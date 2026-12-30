@@ -240,7 +240,8 @@ export const es = {
     metaDuration: "Tiempo que tardó",
     metaEngine: "Motor de comprobación",
     progressTitle: "Estamos revisando la página",
-    progressLead: "Esto tarda unos segundos. No hace falta que hagas nada más mientras esperas.",
+    progressLead:
+      "Lo normal es menos de medio minuto. Si la web es grande o revisas varias páginas, puede tardar un par de minutos o más. No hace falta que hagas nada mientras esperas.",
     queued: "En cola, esperando su turno",
     stageDone: "hecho",
     stageCurrent: "en curso",

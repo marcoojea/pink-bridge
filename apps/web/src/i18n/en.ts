@@ -229,7 +229,8 @@ export const en: Texts = {
     metaDuration: "Time taken",
     metaEngine: "Checking engine",
     progressTitle: "We are checking the page",
-    progressLead: "This takes a few seconds. You do not need to do anything while you wait.",
+    progressLead:
+      "It usually takes less than half a minute. A large site, or checking several pages, can take a couple of minutes or more. You do not need to do anything while you wait.",
     queued: "Queued, waiting for its turn",
     stageDone: "done",
     stageCurrent: "in progress",
