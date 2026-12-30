@@ -105,3 +105,30 @@ it("en modo público también sigue los enlaces y revisa varias páginas", async
     await open.app.close();
   }
 }, 120_000);
+
+it("al revisar varias páginas avanza de cargar a comprobar, sin volver atrás", async () => {
+  const site = createPinkBridge({
+    service: { demoFixturePath: FIXTURE, demoSiteRoot: SITE },
+  });
+  try {
+    const created = await site.app.inject({
+      method: "POST",
+      url: "/api/analyses",
+      payload: { target: "demo-site", maxPages: 4, submissionToken: randomUUID() },
+    });
+    const { id } = created.json<{ id: string }>();
+    const stages: string[] = [];
+    let current = await site.service.get(id);
+    while (current?.status === "queued" || current?.status === "running") {
+      if (current.stage !== null && stages.at(-1) !== current.stage) {
+        stages.push(current.stage);
+      }
+      current = await site.service.waitForChange(id, 5_000);
+    }
+    expect(current?.status).toBe("completed");
+    expect(stages.filter((stage) => stage === "running_checks")).toHaveLength(1);
+    expect(stages.lastIndexOf("navigating")).toBeLessThan(stages.indexOf("running_checks"));
+  } finally {
+    await site.app.close();
+  }
+}, 120_000);
