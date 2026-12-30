@@ -43,6 +43,8 @@ export function createPinkBridge(options: BuildAppOptions = {}): PinkBridgeApp {
   const app = Fastify({
     logger: options.logger ?? false,
     bodyLimit: 16 * 1024,
+    // Chrome abre conexiones por adelantado; sin esto, el cierre las espera hasta dos minutos.
+    forceCloseConnections: true,
     // Tras el proxy del alojamiento, la IP real es la última que añade ese proxy.
     trustProxy: options.publicMode === undefined ? false : (_address, hop) => hop === 0,
   });
