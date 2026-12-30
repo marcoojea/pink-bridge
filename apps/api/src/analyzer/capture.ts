@@ -13,6 +13,9 @@ export const MAX_CAPTURE_HEIGHT = 6_000;
 /** Tope de tiempo de toda la captura. Si no llega, la auditoría sigue sin imagen. */
 export const CAPTURE_MS = 10_000;
 
+/** Espera máxima a las imágenes que empiezan a cargar al bajar por la página. */
+const IMAGES_MS = 2_500;
+
 const JPEG_QUALITY = 72;
 const MASK_COLOR = "#c9c9cf";
 
@@ -49,9 +52,54 @@ const LOAD_LAZY_CONTENT = `(async () => {
     window.scrollTo({ top: y, behavior: "instant" });
     await pause(60);
   }
+  const pending = [...document.images].filter(
+    (image) => !image.complete && image.getBoundingClientRect().top + window.scrollY < end,
+  );
+  await Promise.race([
+    pause(${String(IMAGES_MS)}),
+    Promise.all(
+      pending.map(
+        (image) =>
+          new Promise((resolve) => {
+            image.addEventListener("load", resolve, { once: true });
+            image.addEventListener("error", resolve, { once: true });
+          }),
+      ),
+    ),
+  ]);
   window.scrollTo({ top: 0, behavior: "instant" });
   await pause(120);
 })()`;
+
+/**
+ * Quita lo que flota sobre la página (avisos de cookies, chats, ventanas y sus fondos). No pulsa
+ * nada ni responde al aviso. Se quedan los fondos, las cabeceras de arriba y lo que contiene la
+ * propia página. Con `display: none` sus problemas siguen en la lista, sin recuadro.
+ */
+const HIDE_OVERLAYS = `(() => {
+  const visit = (root) => {
+    for (const element of root.querySelectorAll("*")) {
+      if (element.shadowRoot) visit(element.shadowRoot);
+      if (element === document.body) continue;
+      const style = getComputedStyle(element);
+      if (style.position !== "fixed" || Number(style.zIndex) < 0) continue;
+      if (element.getBoundingClientRect().bottom <= window.innerHeight / 4) continue;
+      if (element.querySelector("main, [role=main], h1")) continue;
+      element.style.setProperty("display", "none", "important");
+    }
+  };
+  visit(document);
+})()`;
+
+/** Deja cada animación como saldrá en la imagen, para medir los elementos en su sitio definitivo. */
+const SETTLE_ANIMATIONS = `document.getAnimations().forEach((animation) => {
+  try {
+    animation.finish();
+  } catch {
+    // Las infinitas no se pueden terminar.
+    animation.cancel();
+  }
+})`;
 
 const DOCUMENT_HEIGHT = `Math.max(
   document.documentElement.scrollHeight,
@@ -131,6 +179,8 @@ function withBoxes(
 
 async function capture(page: Page, raw: RawAxeResults): Promise<CaptureResult> {
   await page.evaluate(LOAD_LAZY_CONTENT);
+  await page.evaluate(HIDE_OVERLAYS);
+  await page.evaluate(SETTLE_ANIMATIONS);
 
   const viewport = page.viewportSize() ?? { width: 1280, height: 800 };
   const documentHeight = Number(await page.evaluate(DOCUMENT_HEIGHT));
@@ -159,7 +209,11 @@ async function capture(page: Page, raw: RawAxeResults): Promise<CaptureResult> {
     fullPage: true,
     clip: { x: 0, y: 0, ...size },
     animations: "disabled",
-    mask: page.frames().map((frame) => frame.locator(PRIVATE_FIELDS)),
+    // Un marco sin dirección aún no ha cargado: no hay nada que tapar y buscar en él no termina.
+    mask: page
+      .frames()
+      .filter((frame) => frame.url() !== "")
+      .map((frame) => frame.locator(PRIVATE_FIELDS)),
     maskColor: MASK_COLOR,
     timeout: CAPTURE_MS,
   });
