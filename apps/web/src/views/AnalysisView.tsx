@@ -1,17 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import type { Analysis } from "@pink-bridge/shared";
 import { getAnalysis } from "../api/client.js";
-import { downloadWithToken, getToken } from "../api/token.js";
-import { AgentPromptPanel } from "../components/AgentPromptPanel.js";
-import { FindingsPanel } from "../components/FindingsPanel.js";
-import { Glossary } from "../components/Glossary.js";
-import { SummaryCards } from "../components/SummaryCards.js";
+import { AnalysisMeta } from "../components/results/AnalysisMeta.js";
+import { ResultsView } from "../components/results/ResultsView.js";
 import { messageOf } from "../errors.js";
-import { useLanguage, useTexts, type Texts } from "../i18n/index.js";
-import { formatDate, formatDuration, STAGE_ORDER } from "../labels.js";
+import { useTexts, type Texts } from "../i18n/index.js";
+import { STAGE_ORDER } from "../labels.js";
 
 import { useDocumentTitle, useViewHeading } from "../viewHeading.js";
-import { apiHref } from "../demo.js";
 const POLL_MS = 1000;
 const POLL_MAX_MS = 5000;
 
@@ -36,7 +32,6 @@ function viewTitle(analysis: Analysis | null, loadError: unknown, t: Texts): str
 }
 
 export function AnalysisView({ id }: { readonly id: string }) {
-  const language = useLanguage();
   const t = useTexts();
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [loadError, setLoadError] = useState<unknown>(null);
@@ -118,7 +113,7 @@ export function AnalysisView({ id }: { readonly id: string }) {
         <h1 id="titulo-fallo" tabIndex={-1} ref={headingRef}>
           {t.analysis.failedTitle}
         </h1>
-        <Meta analysis={analysis} />
+        <AnalysisMeta analysis={analysis} />
         <p role="alert" className="notice notice-error">
           {analysis.errorMessage === null
             ? t.analysis.failedUnknown
@@ -137,135 +132,7 @@ export function AnalysisView({ id }: { readonly id: string }) {
     );
   }
 
-  return (
-    <section aria-labelledby="titulo-resultados" className="stack-lg">
-      <div className="card">
-        <h1 id="titulo-resultados" tabIndex={-1} ref={headingRef}>
-          {t.analysis.resultsTitle}
-        </h1>
-        <p className="lead">{t.analysis.summarySentence(analysis.summary)}</p>
-        <Meta analysis={analysis} />
-        <p className="notice">{t.analysis.disclaimer}</p>
-      </div>
-
-      <section aria-labelledby="titulo-pasos" className="card">
-        <h2 id="titulo-pasos">{t.analysis.nextTitle}</h2>
-        <ol className="steps">
-          {t.analysis.nextSteps.map((step) => (
-            <li key={step}>{step}</li>
-          ))}
-        </ol>
-      </section>
-
-      <section aria-labelledby="titulo-guardar" className="card">
-        <h2 id="titulo-guardar">{t.analysis.saveTitle}</h2>
-        <ul className="download-list">
-          <li>
-            <DownloadLink
-              href={apiHref(`/api/analyses/${analysis.id}/report?format=html&lang=${language}`)}
-              filename={`${t.analysis.reportHtmlFile}-${analysis.id}.html`}
-            >
-              {t.analysis.reportHtml}
-            </DownloadLink>
-            <span className="hint">{t.analysis.reportHtmlHint}</span>
-          </li>
-          <li>
-            <DownloadLink
-              href={apiHref(`/api/analyses/${analysis.id}/report?format=json&lang=${language}`)}
-              filename={`${t.analysis.reportJsonFile}-${analysis.id}.json`}
-            >
-              {t.analysis.reportJson}
-            </DownloadLink>
-            <span className="hint">{t.analysis.reportJsonHint}</span>
-          </li>
-          <li>
-            <DownloadLink
-              href={apiHref(`/api/analyses/${analysis.id}/agent-prompts?lang=${language}`)}
-              filename={`${t.analysis.promptsFile}-${analysis.id}.md`}
-            >
-              {t.analysis.prompts}
-            </DownloadLink>
-            <span className="hint">{t.analysis.promptsHint}</span>
-          </li>
-        </ul>
-        <AgentPromptPanel analysisId={analysis.id} />
-      </section>
-
-      {analysis.summary !== null && <SummaryCards summary={analysis.summary} />}
-      <FindingsPanel analysisId={analysis.id} />
-      <Glossary />
-    </section>
-  );
-}
-
-/** Enlace de descarga. Con token guardado descarga con la cabecera de autorización; sin él, es un enlace normal. */
-function DownloadLink({
-  href,
-  filename,
-  children,
-}: {
-  readonly href: string;
-  readonly filename: string;
-  readonly children: string;
-}) {
-  const t = useTexts();
-  const [failed, setFailed] = useState(false);
-  return (
-    <>
-      <a
-        className="button-link secondary-link"
-        href={href}
-        download={filename}
-        onClick={(event) => {
-          if (getToken() === null) {
-            return;
-          }
-          event.preventDefault();
-          setFailed(false);
-          downloadWithToken(href, filename).catch(() => {
-            setFailed(true);
-          });
-        }}
-      >
-        {children}
-      </a>
-      {failed && (
-        <span role="alert" className="hint">
-          {t.analysis.downloadFailed}
-        </span>
-      )}
-    </>
-  );
-}
-
-function Meta({ analysis }: { readonly analysis: Analysis }) {
-  const t = useTexts();
-  return (
-    <dl className="meta">
-      <div>
-        <dt>{t.analysis.metaUrl}</dt>
-        <dd>{analysis.url}</dd>
-      </div>
-      <div>
-        <dt>{t.analysis.metaStatus}</dt>
-        <dd>{t.statuses[analysis.status]}</dd>
-      </div>
-      <div>
-        <dt>{t.analysis.metaDate}</dt>
-        <dd>{formatDate(analysis.createdAt, t.locale)}</dd>
-      </div>
-      <div>
-        <dt>{t.analysis.metaDuration}</dt>
-        <dd>{formatDuration(analysis.durationMs, t.locale)}</dd>
-      </div>
-      {analysis.axeVersion !== null && (
-        <div>
-          <dt>{t.analysis.metaEngine}</dt>
-          <dd>axe-core {analysis.axeVersion}</dd>
-        </div>
-      )}
-    </dl>
-  );
+  return <ResultsView analysis={analysis} />;
 }
 
 function Progress({ analysis }: { readonly analysis: Analysis }) {

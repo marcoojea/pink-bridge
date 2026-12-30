@@ -10,7 +10,7 @@ Pink Bridge audita una página o un sitio pequeño en un navegador real y lo com
 
 **[Prueba la demo](https://marcoojea.github.io/pink-bridge/?lang=es)** (solo lectura, datos de ejemplo) · [Informe de ejemplo](https://marcoojea.github.io/pink-bridge/demo/analyses/f69e5f9d-4257-4c9e-baff-6eea43aad813/report.html)
 
-![Problemas encontrados en una página, filtrados por gravedad: un botón sin nombre y una imagen sin descripción](docs/img/es-problemas.png)
+![Captura de una página con los problemas numerados y, al lado, la lista: un botón que no dice para qué sirve y una imagen sin descripción](docs/img/es-problemas.png)
 
 ## En tu CI
 

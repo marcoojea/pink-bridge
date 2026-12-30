@@ -6,6 +6,7 @@ import {
   comparisonResultSchema,
   findingsResponseSchema,
   listAnalysesResponseSchema,
+  listScreenshotsResponseSchema,
   reviewStateSchema,
   reviewsResponseSchema,
   type Analysis,
@@ -16,6 +17,7 @@ import {
   type Language,
   type ListAnalysesResponse,
   type ReviewState,
+  type Screenshot,
   type UpdateReviewRequest,
 } from "@pink-bridge/shared";
 
@@ -196,6 +198,32 @@ export async function getReviews(analysisId: string, signal?: AbortSignal): Prom
     throw invalidResponse();
   }
   return parsed.data.items;
+}
+
+/** Capturas guardadas de la revisión. Las revisiones antiguas no tienen ninguna. */
+export async function getScreenshots(
+  analysisId: string,
+  signal?: AbortSignal,
+): Promise<Screenshot[]> {
+  const response = await send(screenshotsPath(analysisId), withSignal(signal));
+  const parsed = listScreenshotsResponseSchema.safeParse(response.body);
+  if (!parsed.success) {
+    throw invalidResponse();
+  }
+  return parsed.data.items;
+}
+
+/** Borra las capturas de una revisión; los resultados se conservan. */
+export async function deleteScreenshots(analysisId: string): Promise<void> {
+  await send(screenshotsPath(analysisId), { method: "DELETE" });
+}
+
+export function screenshotHref(analysisId: string, index: number): string {
+  return apiHref(`${screenshotsPath(analysisId)}/${String(index)}`);
+}
+
+function screenshotsPath(analysisId: string): string {
+  return `/api/analyses/${encodeURIComponent(analysisId)}/screenshots`;
 }
 
 export async function saveReview(

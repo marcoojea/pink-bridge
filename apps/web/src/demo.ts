@@ -46,13 +46,21 @@ export function demoRequest(path: string, method: string): string | null {
     if (resource === "findings" || resource === "reviews") {
       return demoFile(`analyses/${id}/${resource}.json`);
     }
+    if (resource === "screenshots") {
+      return demoFile(`analyses/${id}/screenshots.json`);
+    }
     if (resource === "agent-prompts") {
       return demoFile(`analyses/${id}/agent-prompts${suffix}.md`);
     }
     if (resource === "report") {
       const format = url.searchParams.get("format") === "html" ? "html" : "json";
-      return demoFile(`analyses/${id}/report${suffix}.${format}`);
+      const images = format === "html" && url.searchParams.get("images") === "1" ? "-images" : "";
+      return demoFile(`analyses/${id}/report${images}${suffix}.${format}`);
     }
+  }
+  const index = parts[4];
+  if (parts.length === 5 && parts[3] === "screenshots" && index && /^\d+$/.test(index)) {
+    return demoFile(`analyses/${id}/screenshots/${index}.jpg`);
   }
   return null;
 }

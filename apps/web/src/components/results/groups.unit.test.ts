@@ -1,0 +1,100 @@
+import { describe, expect, it } from "vitest";
+import type { Finding, Screenshot } from "@pink-bridge/shared";
+import { boxesIn, firstPlace, groupFindings, headlineOf } from "./groups.js";
+import { makeFinding } from "./testing.js";
+
+const PAGE = "https://ejemplo.es/";
+const capture = (index: number, viewport: Screenshot["viewport"], pageUrl = PAGE): Screenshot => ({
+  index,
+  viewport,
+  pageUrl,
+  width: 1000,
+  height: 800,
+});
+const node = (y: number): Finding["nodes"][number] => ({
+  id: `n${String(y)}`,
+  findingId: "x",
+  target: ["img"],
+  selector: "img",
+  evidence: [],
+  box: { x: 10, y, width: 50, height: 50 },
+});
+
+describe("groupFindings", () => {
+  it("junta la misma regla en varios tamaños, con la peor gravedad, y numera por gravedad", () => {
+    const groups = groupFindings([
+      makeFinding({ id: "1", ruleId: "region", impact: "moderate", viewport: "desktop" }),
+      makeFinding({ id: "2", ruleId: "label", impact: "serious", viewport: "desktop" }),
+      makeFinding({ id: "3", ruleId: "label", impact: "critical", viewport: "mobile" }),
+      makeFinding({ id: "4", ruleId: "region", impact: "moderate", viewport: "mobile" }),
+    ]);
+    expect(groups.map((g) => [g.number, g.ruleId, g.impact, g.findings.length])).toEqual([
+      [1, "label", "critical", 2],
+      [2, "region", "moderate", 2],
+    ]);
+  });
+
+  it("separa las comprobaciones propias por descripción y deja para el final lo que mira una persona", () => {
+    const groups = groupFindings([
+      makeFinding({ id: "1", ruleId: "color-contrast", kind: "needs_review" }),
+      makeFinding({ id: "2", ruleId: "color-contrast", impact: "serious" }),
+      makeFinding({ id: "3", ruleId: "qa-broken-link", impact: "serious", description: "/a" }),
+      makeFinding({ id: "4", ruleId: "qa-broken-link", impact: "serious", description: "/b" }),
+    ]);
+    expect(groups.map((g) => g.findings[0].id)).toEqual(["2", "3", "4", "1"]);
+  });
+});
+
+describe("headlineOf", () => {
+  const of = (...impacts: Finding["impact"][]) =>
+    headlineOf(
+      groupFindings(impacts.map((impact, i) => makeFinding({ ruleId: `r${String(i)}`, impact }))),
+    );
+
+  it("cuenta lo más grave en el titular y el resto aparte", () => {
+    expect(of("critical", "critical", "serious", "minor")).toEqual({
+      level: "blocks",
+      main: 2,
+      rest: 2,
+      review: 0,
+    });
+    expect(of("serious", "minor")).toMatchObject({ level: "hard", main: 1, rest: 1 });
+    expect(of("minor", "unknown")).toMatchObject({ level: "annoying", main: 2, rest: 0 });
+  });
+
+  it("no cuenta como problema lo que tiene que mirar una persona", () => {
+    expect(headlineOf(groupFindings([makeFinding({ kind: "needs_review" })]))).toEqual({
+      level: "none",
+      main: 0,
+      rest: 0,
+      review: 1,
+    });
+  });
+});
+
+describe("sitios en la captura", () => {
+  const captures = [capture(0, "desktop"), capture(1, "mobile")];
+  const [group] = groupFindings([
+    makeFinding({ viewport: "desktop", pageUrl: PAGE, nodes: [node(5000)] }),
+    makeFinding({ viewport: "mobile", pageUrl: PAGE, nodes: [node(20), node(90)] }),
+  ]);
+
+  it("ignora las cajas que quedan fuera de la imagen y busca el primer sitio visible", () => {
+    if (!group || !captures[0] || !captures[1]) throw new Error("faltan datos");
+    expect(boxesIn(group, captures[0], captures)).toEqual([]);
+    expect(boxesIn(group, captures[1], captures).map((box) => box.y)).toEqual([20, 90]);
+    expect(firstPlace(group, captures, captures[0])).toMatchObject({
+      capture: { index: 1 },
+      box: { y: 20 },
+    });
+  });
+
+  it("sin dirección de página solo empareja si no hay duda", () => {
+    const [loose] = groupFindings([makeFinding({ nodes: [node(20)] })]);
+    if (!loose) throw new Error("faltan datos");
+    expect(firstPlace(loose, captures)?.capture.index).toBe(0);
+    expect(
+      firstPlace(loose, [capture(0, "desktop"), capture(1, "desktop", `${PAGE}b`)]),
+    ).toBeNull();
+  });
+});

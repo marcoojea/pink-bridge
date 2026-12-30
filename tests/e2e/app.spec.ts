@@ -1,5 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
+
+const IMAGE_PROBLEM = "Una imagen no tiene descripción";
+const RESULTS_TITLE = "Hay 2 cosas que impiden usar esta web";
 
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
@@ -13,11 +16,26 @@ async function expectNoAxeViolations(page: Page): Promise<void> {
 async function runDemo(page: Page): Promise<void> {
   await page.goto("/#/");
   await page.getByRole("button", { name: "Ver un ejemplo" }).click();
-  await expect(
-    page.getByRole("heading", { level: 1, name: "Resultados de la revisión" }),
-  ).toBeVisible({
+  await expect(page.getByRole("heading", { level: 1, name: RESULTS_TITLE })).toBeVisible({
     timeout: 60_000,
   });
+}
+
+/** El problema en la lista: su botón y, dentro, el detalle que abre. */
+function problem(page: Page, title: string): Locator {
+  return page.locator("li.problem").filter({ has: page.getByRole("heading", { name: title }) });
+}
+
+async function openProblem(page: Page, title: string): Promise<Locator> {
+  const item = problem(page, title);
+  const button = item.getByRole("button", { name: title });
+  await button.click();
+  await expect(button).toHaveAttribute("aria-expanded", "true");
+  return item;
+}
+
+async function openMoreOptions(page: Page, name = "Más opciones"): Promise<void> {
+  await page.locator("summary", { hasText: name }).click();
 }
 
 test("el formulario valida la dirección y enfoca el campo con un mensaje asociado", async ({
@@ -95,27 +113,42 @@ test("la demostración muestra progreso, resultados filtrables y detalle", async
   await expect(
     page.getByRole("heading", { level: 1, name: "Estamos revisando la página" }),
   ).toBeFocused();
-  await expect(
-    page.getByRole("heading", { level: 1, name: "Resultados de la revisión" }),
-  ).toBeVisible({
+  await expect(page.getByRole("heading", { level: 1, name: RESULTS_TITLE })).toBeVisible({
     timeout: 60_000,
   });
 
-  await expect(page.getByText("Mostrando 5 problemas de 5 problemas.")).toBeVisible();
+  // Un problema por tarjeta, aunque aparezca en varios tamaños de pantalla.
+  const problems = page.locator("li.problem");
+  await expect(problems).toHaveCount(5);
+  await expect(problems.first()).toContainText("Impide usarla");
 
+  await openMoreOptions(page);
   await page.getByLabel("Gravedad").selectOption("critical");
-  await expect(page.getByText("Mostrando 2 problemas de 5 problemas.")).toBeVisible();
+  await expect(page.getByText("Mostrando 2 de 5 problemas.")).toBeVisible();
+  await expect(problems).toHaveCount(2);
   await page.getByLabel("Gravedad").selectOption("");
+  await expect(problems).toHaveCount(5);
 
   await page.getByLabel("Tipo de problema").selectOption("needs_review");
   await expect(page.getByText("No hay problemas que coincidan con estos filtros.")).toBeVisible();
   await page.getByRole("button", { name: "Quitar filtros" }).click();
+  await expect(problems).toHaveCount(5);
 
-  await page.getByRole("button", { name: "Ver cómo arreglarlo: Imagen sin descripción" }).click();
-  const detail = page.getByRole("region", { name: "Cómo arreglar: Imagen sin descripción" });
-  await expect(detail).toBeFocused();
+  const detail = await openProblem(page, IMAGE_PROBLEM);
+  await expect(detail.getByText("Cómo se arregla.")).toBeVisible();
+  await detail.getByText("Detalles para quien programa").click();
   await expect(detail.getByText("Norma WCAG relacionada")).toBeVisible();
   await expect(detail.getByText(/WCAG 1\.1\.1/)).toBeVisible();
+});
+
+test("los números de la captura y la lista abren el mismo problema", async ({ page }) => {
+  await runDemo(page);
+  const button = problem(page, IMAGE_PROBLEM).getByRole("button", { name: IMAGE_PROBLEM });
+  await expect(button).toHaveAttribute("aria-expanded", "false");
+
+  await page.getByRole("button", { name: new RegExp(`^\\d+: ${IMAGE_PROBLEM}`) }).click();
+  await expect(button).toHaveAttribute("aria-expanded", "true");
+  await expect(button).toBeInViewport();
 });
 
 test("los resultados avisan de que la revisión manual no está aprobada", async ({ page }) => {
@@ -139,9 +172,7 @@ test("el histórico conserva los análisis y repetir uno crea otro nuevo", async
     .getByRole("button", { name: "Repetir revisión de https://demo.pinkbridge.test/" })
     .first()
     .click();
-  await expect(
-    page.getByRole("heading", { level: 1, name: "Resultados de la revisión" }),
-  ).toBeVisible({
+  await expect(page.getByRole("heading", { level: 1, name: RESULTS_TITLE })).toBeVisible({
     timeout: 60_000,
   });
   expect(page.url()).not.toBe(firstUrl);
@@ -184,17 +215,19 @@ test("revisar una incidencia guarda la nota y dos ejecuciones se comparan desde 
   page,
 }) => {
   await runDemo(page);
+  await openMoreOptions(page);
   await expect(page.getByRole("link", { name: "Datos completos (JSON)" })).toHaveAttribute(
     "download",
     /^datos-.+\.json$/,
   );
 
-  await page.getByRole("button", { name: "Ver cómo arreglarlo: Imagen sin descripción" }).click();
-  const detail = page.getByRole("region", { name: "Cómo arreglar: Imagen sin descripción" });
+  const detail = await openProblem(page, IMAGE_PROBLEM);
+  await detail.getByText("Apuntar mi seguimiento").click();
   await detail.getByLabel("¿En qué punto estás?").selectOption("reviewed");
   await detail.getByLabel("Nota (opcional)").fill("Revisada en QA");
   await detail.getByRole("button", { name: "Guardar mi seguimiento" }).click();
   await expect(detail.getByRole("status")).toHaveText("Tu seguimiento está guardado.");
+  await detail.getByText("Detalles para quien programa").click();
   await expect(detail.getByText("Tu revisión: Revisado")).toBeVisible();
 
   await runDemo(page);
@@ -238,16 +271,28 @@ test("sin desplazamiento horizontal a 320 px en portada y resultados", async ({ 
 
 test("el formulario de revisión se recorre completo con teclado", async ({ page }) => {
   await runDemo(page);
-  await page.getByRole("button", { name: "Ver cómo arreglarlo: Imagen sin descripción" }).focus();
+  const detail = problem(page, IMAGE_PROBLEM);
+  const button = detail.getByRole("button", { name: IMAGE_PROBLEM });
+  await button.focus();
   await page.keyboard.press("Enter");
+  await expect(button).toHaveAttribute("aria-expanded", "true");
+  await expect(button).toBeFocused();
 
-  const detail = page.getByRole("region", { name: "Cómo arreglar: Imagen sin descripción" });
-  await expect(detail).toBeFocused();
-  await detail.getByLabel("¿En qué punto estás?").focus();
+  await page.keyboard.press("Tab");
+  await expect(detail.getByText("Detalles para quien programa")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(detail.getByText("Apuntar mi seguimiento")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  await expect(detail.getByLabel("¿En qué punto estás?")).toBeFocused();
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Tab");
   await expect(detail.getByLabel("Nota (opcional)")).toBeFocused();
   await page.keyboard.type("Revisado con teclado");
+  // Escape en la nota no cierra el problema: se perdería lo escrito.
+  await page.keyboard.press("Escape");
+  await expect(detail.getByLabel("Nota (opcional)")).toHaveValue("Revisado con teclado");
+  await expect(detail.getByLabel("Nota (opcional)")).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(detail.getByRole("button", { name: "Guardar mi seguimiento" })).toBeFocused();
   await page.keyboard.press("Enter");
@@ -256,10 +301,9 @@ test("el formulario de revisión se recorre completo con teclado", async ({ page
 
   // Escape cierra el detalle y devuelve el foco al botón que lo abrió.
   await page.keyboard.press("Escape");
-  await expect(detail).toBeHidden();
-  await expect(
-    page.getByRole("button", { name: "Ver cómo arreglarlo: Imagen sin descripción" }),
-  ).toBeFocused();
+  await expect(button).toHaveAttribute("aria-expanded", "false");
+  await expect(detail.getByText("Cómo se arregla.")).toBeHidden();
+  await expect(button).toBeFocused();
 });
 
 test("el recorrido de sitio muestra el resumen con páginas auditadas", async ({ page }) => {
@@ -267,11 +311,12 @@ test("el recorrido de sitio muestra el resumen con páginas auditadas", async ({
   await page.goto("/#/");
   await page.getByLabel("Revisar también otras páginas").check();
   await page.getByRole("button", { name: "Ver un ejemplo" }).click();
-  await expect(
-    page.getByRole("heading", { level: 1, name: "Resultados de la revisión" }),
-  ).toBeVisible({
-    timeout: 220_000,
-  });
+  await expect(page.getByRole("heading", { level: 1, name: /impiden? usar esta web/ })).toBeVisible(
+    {
+      timeout: 220_000,
+    },
+  );
+  await openMoreOptions(page);
   await expect(page.getByText("Problemas automáticos", { exact: true })).toBeVisible();
   await expect(
     page.getByRole("link", { name: "Instrucciones para un asistente de programación (Markdown)" }),
@@ -281,6 +326,7 @@ test("el recorrido de sitio muestra el resumen con páginas auditadas", async ({
 test("copiar las instrucciones para el asistente confirma la copia", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await runDemo(page);
+  await openMoreOptions(page);
   await page.getByRole("button", { name: "Copiar instrucciones para el asistente" }).click();
   await expect(
     page.getByRole("status").filter({ hasText: "Instrucciones copiadas" }),
@@ -289,49 +335,56 @@ test("copiar las instrucciones para el asistente confirma la copia", async ({ pa
 
 test("los filtros de problemas se conservan al recargar la página", async ({ page }) => {
   await runDemo(page);
+  await openMoreOptions(page);
   await page.getByLabel("Gravedad").selectOption("critical");
   await expect(page).toHaveURL(/gravedad=critical/);
   await page.reload();
+  await expect(page.getByText("Mostrando 2 de 5 problemas.")).toBeVisible();
+  await openMoreOptions(page);
   await expect(page.getByLabel("Gravedad")).toHaveValue("critical");
 });
 
 test("en inglés, el recorrido completo y los informes salen en inglés y sin errores de axe", async ({
   page,
 }) => {
+  const ENGLISH_TITLE = "2 things stop people from using this site";
   await page.goto("/#/");
   await page.getByRole("button", { name: "English" }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expectNoAxeViolations(page);
 
   await page.getByRole("button", { name: "See an example" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Results of the check" })).toBeVisible({
+  await expect(page.getByRole("heading", { level: 1, name: ENGLISH_TITLE })).toBeVisible({
     timeout: 60_000,
   });
-  await expect(page.getByText("Showing 5 of 5 problems.")).toBeVisible();
+  await expect(page.locator("li.problem")).toHaveCount(5);
+  await openProblem(page, "An image has no description");
   await expect(
-    page.getByText("An image has no alternative text, so a screen reader cannot describe it."),
+    page.getByText("People who can’t see the image don’t know what it shows."),
   ).toBeVisible();
   await expectNoAxeViolations(page);
 
-  const href = await page
-    .getByRole("link", { name: "Report to share (HTML)" })
-    .getAttribute("href");
+  await page.getByRole("button", { name: "Share report" }).click();
+  const href = await page.getByRole("link", { name: "Download report" }).getAttribute("href");
   const report = await page.request.get(href ?? "");
   expect(await report.text()).toContain('<html lang="en">');
 
   // La elección se recuerda al volver a abrir la herramienta.
   await page.reload();
-  await expect(page.getByRole("heading", { level: 1, name: "Results of the check" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: ENGLISH_TITLE })).toBeVisible();
 });
 
 test("los resultados con un detalle abierto pasan axe en claro, oscuro y a 320 px", async ({
   page,
 }) => {
   await runDemo(page);
-  await page.getByRole("button", { name: "Ver cómo arreglarlo: Imagen sin descripción" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Cómo arreglar: Imagen sin descripción" }),
-  ).toBeInViewport();
+  const detail = await openProblem(page, IMAGE_PROBLEM);
+  await expect(detail.getByText("Cómo se arregla.")).toBeInViewport();
+  // Con todo desplegado: detalle técnico, seguimiento, compartir y más opciones.
+  await detail.getByText("Detalles para quien programa").click();
+  await detail.getByText("Apuntar mi seguimiento").click();
+  await openMoreOptions(page);
+  await page.getByRole("button", { name: "Compartir informe" }).click();
   for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme });
     await expectNoAxeViolations(page);

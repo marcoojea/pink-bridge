@@ -43,6 +43,22 @@ describe("demoRequest", () => {
     );
   });
 
+  it("sirve la lista de capturas, cada imagen y el informe que las incluye", () => {
+    const api = `/api/analyses/${ID}`;
+    const base = `${import.meta.env.BASE_URL}demo/analyses/${ID}`;
+    expect(demoRequest(`${api}/screenshots`, "GET")).toBe(`${base}/screenshots.json`);
+    expect(demoRequest(`${api}/screenshots/2`, "GET")).toBe(`${base}/screenshots/2.jpg`);
+    expect(demoRequest(`${api}/screenshots/x`, "GET")).toBeNull();
+    expect(demoRequest(`${api}/screenshots`, "DELETE")).toBeNull();
+    expect(demoRequest(`${api}/report?format=html&images=1`, "GET")).toBe(
+      `${base}/report-images.html`,
+    );
+    expect(demoRequest(`${api}/report?format=html&lang=en&images=1`, "GET")).toBe(
+      `${base}/report-images.en.html`,
+    );
+    expect(demoRequest(`${api}/report?format=json&images=1`, "GET")).toBe(`${base}/report.json`);
+  });
+
   it("traduce la comparación según el orden de los dos análisis", () => {
     expect(demoRequest(`/api/analyses/compare?from=${ID}&to=${OTHER}`, "GET")).toBe(
       `${import.meta.env.BASE_URL}demo/compare/${ID}__${OTHER}.json`,

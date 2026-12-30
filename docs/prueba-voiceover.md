@@ -28,9 +28,9 @@ Hazlo sin mirar la pantalla siempre que puedas. Si te pierdes, eso ya es un resu
 3. **Error del formulario.** Deja la dirección vacía y pulsa «Revisar». Debe llevarte al campo y leer el error.
 4. **Progreso.** Pulsa «Ver un ejemplo». ¿Te enteras de que está trabajando y de que ha terminado, sin hacer nada?
 5. **Resultados.** ¿Queda claro cuántos problemas hay y por cuál empezar?
-6. **Filtro.** Cambia «Gravedad» a «Crítico». Debe anunciar cuántos problemas muestra ahora.
-7. **Detalle.** Abre «Ver cómo arreglarlo». ¿Sabes de qué problema es y dónde acaba el detalle? Pulsa Escape: debes volver al mismo botón.
-8. **Guardar.** Cambia el estado y guarda. ¿Anuncia que se ha guardado?
+6. **Filtro.** Abre «Más opciones» y cambia «Gravedad» a «Crítico». Debe anunciar cuántos problemas muestra ahora.
+7. **Detalle.** Pulsa un problema de la lista. ¿Dice si está abierto o cerrado, y sabes dónde acaba el detalle? Pulsa Escape: debes volver al mismo botón.
+8. **Guardar.** Abre «Apuntar mi seguimiento», cambia el estado y guarda. ¿Anuncia que se ha guardado?
 9. **Idioma.** Pulsa «English». La voz debe pasar a una inglesa, no leer inglés con acento español.
 10. **Comparar.** En «Revisiones», compara dos. ¿Se entiende qué es nuevo y qué sigue igual?
 

@@ -10,7 +10,7 @@ Pink Bridge audits a page or a small site in a real browser and compares it with
 
 **[Try the demo](https://marcoojea.github.io/pink-bridge/?lang=en)** (read-only, sample data) · [Example report](https://marcoojea.github.io/pink-bridge/demo/analyses/f69e5f9d-4257-4c9e-baff-6eea43aad813/report.en.html)
 
-![Problems found on a page, filtered by severity: a button without a name and an image without a description](docs/img/en-problems.png)
+![Screenshot of a page with numbered problems next to the list: a button that doesn’t say what it does and an image without a description](docs/img/en-problems.png)
 
 ## Use it in your repository
 
