@@ -42,6 +42,16 @@ describe("CriteriaReview", () => {
     expect(screen.getByText("Cumple: 0")).toBeTruthy();
   });
 
+  it("las pruebas con lector de pantalla van aparte de los 55 y empiezan sin comprobar", () => {
+    show();
+
+    expect(screen.getByText("8 de 8 sin comprobar")).toBeTruthy();
+    const item = open("sr-title");
+    expect(item.textContent).toContain("Al entrar se sabe dónde estás");
+    expect(item.textContent).not.toContain("sr-title");
+    expect(screen.getByText("Sin comprobar: 55")).toBeTruthy();
+  });
+
   it("guarda el resultado, lo confirma y actualiza el recuento", async () => {
     const mock = stubFetch(() => ({
       status: 200,

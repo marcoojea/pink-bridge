@@ -140,6 +140,34 @@ export const RULES_EN: Readonly<Record<string, RuleText>> = {
     description: "An interactive control contains other interactive controls.",
     recommendation: "Do not nest interactive controls; make them sibling elements.",
   },
+  "dialog-focus": {
+    description: "When the dialog opens, keyboard focus stays outside it.",
+    recommendation: "Move focus to the first control of the dialog on open and return it on close.",
+  },
+  "dialog-escape": {
+    description: "The dialog does not close with the Escape key.",
+    recommendation:
+      "Close the dialog on Escape, or make sure there is another clear way out with the keyboard.",
+  },
+  "form-error-silent": {
+    description:
+      "Submitting the empty form changes the screen, but no field is marked as invalid and the error is not announced.",
+    recommendation:
+      "Mark fields with aria-invalid, describe the error with aria-describedby and focus the first one or announce it with role=alert.",
+  },
+  "reflow-horizontal-scroll": {
+    description: "At 320 pixels wide this element forces horizontal scrolling.",
+    recommendation: "Use relative widths, max-width: 100% and let rows wrap.",
+  },
+  "text-spacing-clipped": {
+    description: "When text spacing grows, this element cuts off part of the content.",
+    recommendation:
+      "Do not fix the height of text boxes; use min-height and avoid overflow: hidden.",
+  },
+  "text-resize-clipped": {
+    description: "With text at 200%, this element cuts off part of the content.",
+    recommendation: "Use relative units and do not fix the height of text boxes.",
+  },
   "keyboard-trap": {
     description:
       "Keyboard focus enters this element and neither Tab nor Escape gets it out: the rest of the page is out of reach.",

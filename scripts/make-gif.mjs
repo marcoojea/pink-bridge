@@ -1,12 +1,13 @@
 #!/usr/bin/env node
-// Convierte el vídeo del flujo (WebM, generado por Playwright) en docs/img/flujo.gif con ffmpeg.
+// Convierte el vídeo del flujo (WebM, generado por Playwright) en docs/img/<nombre>.gif con ffmpeg.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
-const source = join(tmpdir(), "pink-bridge-docs-video", "flujo.webm");
-const output = resolve("docs/img/flujo.gif");
+const name = process.argv[2] ?? "flujo";
+const source = join(tmpdir(), "pink-bridge-docs-video", `${name}.webm`);
+const output = resolve(`docs/img/${name}.gif`);
 const palette = join(tmpdir(), "pink-bridge-palette.png");
 
 if (!existsSync(source)) {
@@ -24,7 +25,8 @@ try {
 }
 
 mkdirSync(resolve("docs/img"), { recursive: true });
-const filter = "fps=8,scale=960:-1:flags=lanczos";
+// La demo dura casi un minuto: menos fotogramas y ancho para que el README no pese demasiado.
+const filter = `fps=${name === "demo" ? "6,scale=800" : "8,scale=960"}:-1:flags=lanczos`;
 execFileSync("ffmpeg", [
   "-y",
   "-loglevel",

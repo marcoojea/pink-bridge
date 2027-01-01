@@ -355,6 +355,10 @@ export const en: Texts = {
       "3": "3. Understandable",
       "4": "4. Robust",
     },
+    screenReader: "Screen reader tests",
+    screenReaderLead:
+      "A program cannot do this: listen to the page with VoiceOver or NVDA and record what happens.",
+    screenReaderSummary: "Guided tests",
     left: (left, total) =>
       left === 0 ? "All checked" : `${String(left)} of ${String(total)} not checked`,
     level: (level) => `Level ${level}`,

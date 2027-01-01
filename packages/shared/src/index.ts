@@ -6,6 +6,7 @@ export * from "./baseline.js";
 export * from "./api.js";
 export * from "./criteria-catalog.js";
 export * from "./criteria.js";
+export * from "./screen-reader.js";
 export * from "./i18n.js";
 export * from "./problems/crop.js";
 export * from "./problems/groups.js";

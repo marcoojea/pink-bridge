@@ -12,6 +12,10 @@ Pink Bridge audita una página o un sitio pequeño en un navegador real y lo com
 
 ![Captura de una página con los problemas numerados y, al lado, la lista: un botón que no dice para qué sirve y una imagen sin descripción](docs/img/es-problemas.png)
 
+## Demo en un minuto
+
+![Recorrido de un minuto: se revisa una página de ejemplo, se explican sus problemas, se completan la revisión de los 55 criterios y las pruebas con lector de pantalla, y se abre el informe](docs/img/demo.gif)
+
 ## En tu CI
 
 Crea `.github/workflows/accesibilidad.yml` y cambia la dirección:
@@ -51,7 +55,7 @@ Desde ese momento, el trabajo falla cuando aparece un problema nuevo grave o cr�
 | `baseline`       | Línea base con la que comparar. Falla si hay incidencias nuevas      |                      |
 | `write-baseline` | Guarda el resultado actual como línea base                           |                      |
 | `min-impact`     | Gravedad que hace fallar: `critical`, `serious`, `moderate`, `minor` | `serious`            |
-| `max-pages`      | Páginas del mismo sitio, de 1 a 10                                   | `1`                  |
+| `max-pages`      | Páginas del mismo sitio, de 1 a 50                                   | `1`                  |
 | `report`         | Carpeta para `report.html` y `report.json`                           | `pink-bridge-report` |
 | `language`       | `en` o `es`                                                          | `en`                 |
 

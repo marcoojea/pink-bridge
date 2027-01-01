@@ -71,7 +71,7 @@ describe("parseCliArgs", () => {
     ["dirección y demo a la vez", ["audit", "https://ejemplo.com/", "--demo-site"]],
     ["demasiados argumentos", ["audit", "https://a.com", "https://b.com"]],
     ["max-pages cero", ["audit", "https://a.com", "--max-pages", "0"]],
-    ["max-pages por encima del tope", ["audit", "https://a.com", "--max-pages", "11"]],
+    ["max-pages por encima del tope", ["audit", "https://a.com", "--max-pages", "51"]],
     ["max-pages no numérico", ["audit", "https://a.com", "--max-pages", "x"]],
     ["pausa negativa", ["audit", "https://a.com", "--pause-ms", "-1"]],
     ["pausa excesiva", ["audit", "https://a.com", "--pause-ms", "10001"]],

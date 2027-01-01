@@ -12,6 +12,10 @@ Pink Bridge audits a page or a small site in a real browser and compares it with
 
 ![Screenshot of a page with numbered problems next to the list: a button that doesn’t say what it does and an image without a description](docs/img/en-problems.png)
 
+## One-minute demo (in Spanish)
+
+![One-minute walkthrough: a sample page is checked, its problems explained, the 55-criteria review and screen reader tests shown, and the report opened](docs/img/demo.gif)
+
 ## Use it in your repository
 
 Create `.github/workflows/accessibility.yml` and change the address:
@@ -50,7 +54,7 @@ From then on, the job fails when a new serious or critical problem appears. The 
 | `baseline`       | Baseline to compare with. The job fails if there are new issues |                      |
 | `write-baseline` | Saves the current result as a baseline                          |                      |
 | `min-impact`     | Severity that fails: `critical`, `serious`, `moderate`, `minor` | `serious`            |
-| `max-pages`      | Pages of the same site to audit, 1 to 10                        | `1`                  |
+| `max-pages`      | Pages of the same site to audit, 1 to 50                        | `1`                  |
 | `report`         | Folder for `report.html` and `report.json`                      | `pink-bridge-report` |
 | `language`       | `en` or `es`                                                    | `en`                 |
 

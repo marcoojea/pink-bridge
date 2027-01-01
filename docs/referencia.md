@@ -16,7 +16,7 @@ Plataforma de auditoría de accesibilidad web y generación de informes QA. Anal
 - Informes descargables en JSON y HTML, generados desde el mismo modelo.
 - Histórico persistente en SQLite. Repetir un análisis crea otro nuevo y no sobrescribe el anterior.
 - Comparación de dos análisis completados de la misma URL: nuevas, resueltas y persistentes.
-- Recorrido de sitio: hasta 10 páginas del mismo dominio, cada una en móvil (390), tablet (768) y escritorio (1280). Cada incidencia indica página y tamaño.
+- Recorrido de sitio: hasta 50 páginas del mismo dominio (enlaces y `/sitemap.xml`), cada una en móvil (390), tablet (768) y escritorio (1280). Cada incidencia indica página y tamaño.
 - Pruebas QA además de axe: errores de consola y de página, recursos con error HTTP, contenido mixto, y enlaces rotos entre las páginas visitadas. Los formularios solo se prueban en la demostración; en una web real nunca se rellenan ni se envían.
 - Prompt exportable (Markdown) para Claude Code o Codex, con los fragmentos HTML delimitados como datos.
 - Demostración con un fixture de defectos documentados (ver [catálogo](fixture-catalog.md)); demo de sitio multipágina con `target: "demo-site"`.
@@ -202,7 +202,7 @@ La línea base es un JSON con las incidencias de una auditoría: regla, gravedad
 | `--min-impact <gravedad>`    | `critical`, `serious`, `moderate` o `minor`. Por defecto, `serious`.                       |
 | `--include-review`           | Incluye las comprobaciones de revisión manual. Por defecto, no.                            |
 | `--report <carpeta>`         | Escribe `report.html` y `report.json`.                                                     |
-| `--max-pages <1-10>`         | Revisa varias páginas del mismo sitio. Por defecto, 1.                                     |
+| `--max-pages <1-50>`         | Revisa varias páginas del mismo sitio. Por defecto, 1.                                     |
 | `--pause-ms <0-10000>`       | Pausa entre páginas. Por defecto, 500 ms.                                                  |
 | `--lang <es\|en>`            | Idioma de la salida y de los informes. Por defecto, `es`.                                  |
 | `--demo-site`                | Audita el sitio de demostración del repositorio, sin red.                                  |
@@ -220,7 +220,32 @@ La línea base es un JSON con las incidencias de una auditoría: regla, gravedad
 
 - **Solo páginas públicas.** El CLI no inicia sesión ni recibe cookies. Para una web con acceso restringido hace falta un entorno de preproducción accesible sin login.
 - **Sin localhost ni redes privadas.** El guardia SSRF se mantiene igual que en la API: no hay opción para saltárselo. Para probar en el mismo runner, usa `--demo-site` o una URL de preproducción pública.
-- **Límites de tasa.** Como máximo 10 páginas y una pausa mínima entre lotes de páginas, configurable con `--pause-ms`.
+- **Límites de tasa.** Como máximo 50 páginas y una pausa mínima entre lotes de páginas, configurable con `--pause-ms`.
 - **Mismo alcance que la API.** Solo se detectan los problemas que axe-core y las sondas detectan. Una incidencia «resuelta» no está verificada como corregida.
 - **Revisión manual fuera por defecto.** Las comprobaciones que requieren una persona no bloquean el CI salvo con `--include-review`.
 - **Sin paquete en npm.** El CLI se ejecuta desde este repositorio con `npm run cli`, o desde otro con la GitHub Action.
+
+## Pruebas con lector de pantalla
+
+Debajo de la revisión de los 55 criterios hay ocho pruebas guiadas para hacer con VoiceOver o NVDA. Las hace una persona; Pink Bridge no escucha la página. Sin hacerlas salen como «sin comprobar», también en el informe, y marcar un fallo exige una nota.
+
+## Zonas con acceso
+
+El CLI puede revisar páginas que piden iniciar sesión. Pink Bridge nunca pide ni guarda usuario o contraseña: inicias sesión tú en un navegador y guardas la sesión.
+
+```bash
+npx playwright open --save-storage=sesion.json https://ejemplo.com/entrar
+```
+
+```bash
+npm run cli -- audit https://ejemplo.com/cuenta --max-pages 20 --session sesion.json
+```
+
+- `sesion.json` contiene cookies: trátalo como una contraseña y bórralo al terminar. Git lo ignora.
+- El informe puede incluir fragmentos de HTML con datos de la cuenta. Usa una cuenta de prueba.
+- Con sesión no se siguen enlaces que parecen cerrar sesión o borrar (`logout`, `salir`, `delete`…), pero ese filtro mira solo la dirección. Audita con una cuenta sin datos reales y solo con permiso del dueño del sitio.
+- Si la sesión ha caducado, se auditará la pantalla de acceso: comprueba las páginas del informe.
+
+## Interacción, zoom y pantalla estrecha
+
+En cada página también se abre hasta un máximo de 8 menús, acordeones y ventanas, y se envían vacíos los formularios con campos obligatorios (en una web ajena la petición se intercepta y no llega al servidor). En escritorio se comprueba además el espaciado del texto (WCAG 1.4.12), el texto al 200 % (1.4.4) y el ancho de 320 px (1.4.10). Si no queda tiempo, estas pruebas se recortan: que no haya hallazgos no demuestra que esté bien.

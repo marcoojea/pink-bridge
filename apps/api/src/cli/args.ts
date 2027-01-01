@@ -33,6 +33,8 @@ export interface AuditCliOptions {
   readonly report?: string;
   /** 1 audita una página; más de 1, recorre el mismo sitio (hasta 10). */
   readonly maxPages: number;
+  /** Archivo de sesión de Playwright (cookies ya iniciadas). Nunca usuario ni contraseña. */
+  readonly session?: string;
   /** Pausa entre lotes de páginas. Limita la tasa de peticiones al sitio auditado. */
   readonly pauseMs: number;
   /** Audita el sitio de demostración incluido en el repositorio, sin red. */
@@ -57,7 +59,8 @@ Opciones:
   --min-impact <gravedad>         critical | serious | moderate | minor (por defecto: serious).
   --include-review                Incluye las comprobaciones de revisión manual.
   --report <carpeta>              Escribe report.html y report.json en la carpeta.
-  --max-pages <1-10>              Páginas del mismo sitio a revisar (por defecto: 1).
+  --max-pages <1-50>              Páginas del mismo sitio a revisar (por defecto: 1).
+  --session <archivo.json>        Sesión guardada de Playwright para revisar zonas con acceso.
   --pause-ms <0-10000>            Pausa entre páginas en milisegundos (por defecto: 500).
   --lang <es|en>                  Idioma de la salida y de los informes (por defecto: es).
   --demo-site                     Audita el sitio de demostración, sin red.
@@ -76,7 +79,8 @@ Options:
   --min-impact <severity>         critical | serious | moderate | minor (default: serious).
   --include-review                Include the manual review checks.
   --report <folder>               Write report.html and report.json to the folder.
-  --max-pages <1-10>              Pages of the same site to audit (default: 1).
+  --max-pages <1-50>              Pages of the same site to audit (default: 1).
+  --session <file.json>           Saved Playwright session, to audit pages behind a login.
   --pause-ms <0-10000>            Pause between pages in milliseconds (default: 500).
   --lang <es|en>                  Language of the output and the reports (default: es).
   --demo-site                     Audit the demo site, without network access.
@@ -88,7 +92,7 @@ Exit codes: 0 success, 1 new issues with --fail-on-new,
 
 const DEFAULT_PAUSE_MS = 500;
 const DEMO_SITE_PAGES = 5;
-const MAX_PAGES = 10;
+const MAX_PAGES = 50;
 const MAX_PAUSE_MS = 10_000;
 
 function integerOption(
@@ -219,6 +223,7 @@ export function parseCliArgs(argv: readonly string[]): ParsedCommand {
       includeReview: values["include-review"] === true,
       ...(values.report !== undefined ? { report: values.report } : {}),
       maxPages,
+      ...(values.session !== undefined ? { session: values.session } : {}),
       pauseMs,
       demoSite,
       language,
@@ -235,6 +240,7 @@ const OPTIONS = {
   report: { type: "string" },
   "max-pages": { type: "string" },
   "pause-ms": { type: "string" },
+  session: { type: "string" },
   lang: { type: "string" },
   "demo-site": { type: "boolean" },
   help: { type: "boolean", short: "h" },

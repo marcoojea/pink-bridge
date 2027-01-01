@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pruebas de interacción y adaptación</title>
+    <style>
+      .wide {
+        width: 600px;
+      }
+      .fixed {
+        height: 22px;
+        overflow: hidden;
+        width: 200px;
+        line-height: 1.2;
+        font-size: 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Pruebas</h1>
+      <button type="button" aria-expanded="false" id="more">Ver más</button>
+      <div id="panel" hidden><img src="foto.png" /></div>
+
+      <button type="button" aria-haspopup="dialog" id="open">Abrir aviso</button>
+      <div role="dialog" aria-label="Aviso" id="box" hidden><p>Un aviso.</p></div>
+
+      <form id="signup" novalidate>
+        <label for="mail">Correo</label>
+        <input id="mail" type="email" required />
+        <button>Enviar</button>
+        <p id="error"></p>
+      </form>
+
+      <div class="wide" id="wide">Una caja de ancho fijo.</div>
+      <div class="fixed" id="fixed">Texto en caja fija</div>
+    </main>
+    <script>
+      const toggle = (button, target) =>
+        button.addEventListener("click", () => {
+          target.hidden = false;
+          button.setAttribute("aria-expanded", "true");
+        });
+      toggle(document.getElementById("more"), document.getElementById("panel"));
+      toggle(document.getElementById("open"), document.getElementById("box"));
+      document.getElementById("signup").addEventListener("submit", (event) => {
+        event.preventDefault();
+        document.getElementById("error").textContent = "Falta el correo";
+      });
+    </script>
+  </body>
+</html>
