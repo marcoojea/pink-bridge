@@ -1,0 +1,754 @@
+{
+  "items": [
+    {
+      "id": "b7801d2d-2ee2-4312-a62a-590427054eee:automatic:button-name:p0:desktop",
+      "analysisId": "b7801d2d-2ee2-4312-a62a-590427054eee",
+      "pageUrl": "https://demo.pinkbridge.test/",
+      "viewport": "desktop",
+      "kind": "automatic",
+      "ruleId": "button-name",
+      "description": "Un botón no tiene nombre accesible: quien usa un lector de pantalla no sabe qué hace.",
+      "help": "Buttons must have discernible text",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/button-name?application=playwright",
+      "impact": "critical",
+      "wcagReferences": [
+        "4.1.2"
+      ],
+      "affectedNodeCount": 1,
+      "recommendation": "Añade texto visible, aria-label o aria-labelledby que describa la acción del botón.",
+      "detectedAt": "2027-01-01T10:13:58.394Z",
+      "fingerprint": {
+        "strong": "fe0dec1f9ab0c94ae164ab6b70109ba6d224a80ee4e39cb2611434067c34c0a9",
+        "loose": "4a6bd5e5d095582005a0eee6bb5d609f55bda3364e825d25d3d26e7f6cdf97b1"
+      },
+      "nodes": [
+        {
+          "id": "b7801d2d-2ee2-4312-a62a-590427054eee:automatic:button-name:p0:desktop:0",
+          "findingId": "b7801d2d-2ee2-4312-a62a-590427054eee:automatic:button-name:p0:desktop",
+          "target": [
+            "button"
+          ],
+          "selector": "button",
+          "evidence": [
+            {
+              "type": "html_snippet",
+              "content": "<button class=\"redondo buscar\" type=\"button\">",
+              "redacted": false
+            },
+            {
+              "type": "failure_summary",
+              "content": "Fix any of the following:\n  Element does not have inner text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  El",
+              "redacted": false
+            }
+          ],
+          "box": {
+            "x": 1150,
+            "y": 20,
+            "width": 48,
+            "height": 48
+          }
+        }
+      ]
+    },
+    {
+      "id": "b7801d2d-2ee2-4312-a62a-590427054eee:automatic:image-alt:p0:desktop",
+      "analysisId": "b7801d2d-2ee2-4312-a62a-590427054eee",
+      "pageUrl": "https://demo.pinkbridge.test/",
+      "viewport": "desktop",
+      "kind": "automatic",
+      "ruleId": "image-alt",
+      "description": "Una imagen no tiene texto alternativo, así que un lector de pantalla no puede describirla.",
+      "help": "Images must have alternative text",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/image-alt?application=playwright",
+      "impact": "critical",
+      "wcagReferences": [
+        "1.1.1"
+      ],
+      "affectedNodeCount": 1,
+      "recommendation": "Añade un atributo alt descriptivo. Si la imagen es decorativa, usa alt=\"\" o aria-hidden=\"true\".",
+      "detectedAt": "2027-01-01T10:13:58.394Z",
+      "fingerprint": {
+        "strong": "ddb8e61b10bb81aac951021fee775f8947473e01c8b977b67128d44cdf5fa8e5",
+        "loose": "5f6f84761d8897a20aea4204e921a548a37f826ecba1e3d5744c02205664b45e"
+      },
+      "nodes": [
+        {
+          "id": "b7801d2d-2ee2-4312-a62a-590427054eee:automatic:image-alt:p0:desktop:0",
+          "findingId": "b7801d2d-2ee2-4312-a62a-590427054eee:automatic:image-alt:p0:desktop",
+          "target": [
+            "img[src$=\"pan.svg\"]"
+          ],
+          "selector": "img[src$=\"pan.svg\"]",
+          "evidence": [
+            {
+              "type": "html_snippet",
+              "content": "<img src=\"/pan.svg\">",
+              "redacted": false
+            },
+            {
+              "type": "failure_summary",
+              "content": "Fix any of the following:\n  Element does not have an alt attribute\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+              "redacted": false
+            }
+          ],
+          "box": {
+            "x": 664,
+            "y": 88,
+            "width": 534,
+            "height": 520
+          }
+        }
+      ]
+    },
+    {
+      "id": "b7801d2d-2ee2-4312-a62a-590427054eee:automatic:color-contrast:p0:desktop",
+      "analysisId": "b7801d2d-2ee2-4312-a62a-590427054eee",
+      "pageUrl": "https://demo.pinkbridge.test/",
+      "viewport": "desktop",
+      "kind": "automatic",
+      "ruleId": "color-contrast",
+      "description": "El contraste entre el texto y el fondo es insuficiente para leerlo con comodidad.",
+      "help": "Elements must meet minimum color contrast ratio thresholds",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+      "impact": "serious",
+      "wcagReferences": [
+        "1.4.3"
+      ],
+      "affectedNodeCount": 1,
+      "recommendation": "Aumenta el contraste hasta al menos 4,5:1 en texto normal o 3:1 en texto grande.",
+      "detectedAt": "2027-01-01T10:13:58.394Z",
+      "fingerprint": {
+        "strong": "91a17c0b829864ec2089d3c377748ae8aa90e93e415dafebf3b560d2ec198528",
+        "loose": "2febf71fc38e102edaa12566e144babf1dcb28c4f579a57e02717b551d1c365c"
+      },
+      "nodes": [
+        {
+          "id": "b7801d2d-2ee2-4312-a62a-590427054eee:automatic:color-contrast:p0:desktop:0",
+          "findingId": "b7801d2d-2ee2-4312-a62a-590427054eee:automatic:color-contrast:p0:desktop",
+          "target": [
+            ".horario"
+          ],
+          "selector": ".horario",
+          "evidence": [
+            {
+              "type": "html_snippet",
+              "content": "<p class=\"horario\">Abierto de 7:00 a 14:30</p>",
+              "redacted": false
+            },
+            {
+              "type": "failure_summary",
+              "content": "Fix any of the following:\n  Element has insufficient color contrast of 1.95 (foreground color: #b9b9be, background color: #ffffff, font size: 13.5pt (18px), font weight: normal). Expected contrast ratio of 4.5:1",
+              "redacted": false
+            }
+          ],
+          "box": {
+            "x": 82,
+            "y": 410,
+            "width": 198,
+            "height": 28
+          }
+        }
+      ]
+    },
+    {
+      "id": "b7801d2d-2ee2-4312-a62a-590427054eee:automatic:link-name:p0:desktop",
+      "analysisId": "b7801d2d-2ee2-4312-a62a-590427054eee",
+      "pageUrl": "https://demo.pinkbridge.test/",
+      "viewport": "desktop",
+      "kind": "automatic",
+      "ruleId": "link-name",
+      "description": "Un enlace no tiene texto accesible; su destino o función no se entiende fuera de contexto.",
+      "help": "Links must have discernible text",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/link-name?application=playwright",
+      "impact": "serious",
+      "wcagReferences": [
+        "2.4.4",
+        "4.1.2"
+      ],
+      "affectedNodeCount": 1,
+      "recommendation": "Escribe texto que describa el destino del enlace o usa aria-label.",
+      "detectedAt": "2027-01-01T10:13:58.394Z",
+      "fingerprint": {
+        "strong": "246f0cce5e26f5f7566a6692d1dfc3096e180adbd6b36636162f4c5af0f47072",
+        "loose": "b8813c0251c97157ebc0476a37414bd15ee064dbdba9d7439758db99e8b978b9"
+      },
+      "nodes": [
+        {
+          "id": "b7801d2d-2ee2-4312-a62a-590427054eee:automatic:link-name:p0:desktop:0",
+          "findingId": "b7801d2d-2ee2-4312-a62a-590427054eee:automatic:link-name:p0:desktop",
+          "target": [
+            ".ver-encargos"
+          ],
+          "selector": ".ver-encargos",
+          "evidence": [
+            {
+              "type": "html_snippet",
+              "content": "<a class=\"redondo ver-encargos\" href=\"#encargos\">",
+              "redacted": false
+            },
+            {
+              "type": "failure_summary",
+              "content": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute",
+              "redacted": false
+            }
+          ],
+          "box": {
+            "x": 82,
+            "y": 465,
+            "width": 60,
+            "height": 61
+          }
+        }
+      ]
+    },
+    {
+      "id": "b7801d2d-2ee2-4312-a62a-590427054eee:automatic:heading-order:p0:desktop",
+      "analysisId": "b7801d2d-2ee2-4312-a62a-590427054eee",
+      "pageUrl": "https://demo.pinkbridge.test/",
+      "viewport": "desktop",
+      "kind": "automatic",
+      "ruleId": "heading-order",
+      "description": "Los encabezados saltan niveles y la estructura del documento no es coherente.",
+      "help": "Heading levels should only increase by one",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/heading-order?application=playwright",
+      "impact": "moderate",
+      "wcagReferences": [],
+      "affectedNodeCount": 1,
+      "recommendation": "Usa niveles de encabezado consecutivos (h1, h2, h3…) según la jerarquía del contenido.",
+      "detectedAt": "2027-01-01T10:13:58.394Z",
+      "fingerprint": {
+        "strong": "fcae3a509c8f07c149f2e40fa9244411912353ae60885035ec60e9b37461159d",
+        "loose": "ea00121a1722aa70d88dcc7bb5a0336cc0fbebff34f4ce4525e347ddd5f01d45"
+      },
+      "nodes": [
+        {
+          "id": "b7801d2d-2ee2-4312-a62a-590427054eee:automatic:heading-order:p0:desktop:0",
+          "findingId": "b7801d2d-2ee2-4312-a62a-590427054eee:automatic:heading-order:p0:desktop",
+          "target": [
+            "h4"
+          ],
+          "selector": "h4",
+          "evidence": [
+            {
+              "type": "html_snippet",
+              "content": "<h4 class=\"titulo\">Encargos para el fin de semana</h4>",
+              "redacted": false
+            },
+            {
+              "type": "failure_summary",
+              "content": "Fix any of the following:\n  Heading order invalid",
+              "redacted": false
+            }
+          ],
+          "box": {
+            "x": 82,
+            "y": 1038,
+            "width": 350,
+            "height": 37
+          }
+        }
+      ]
+    },
+    {
+      "id": "b7801d2d-2ee2-4312-a62a-590427054eee:automatic:button-name:p1:tablet",
+      "analysisId": "b7801d2d-2ee2-4312-a62a-590427054eee",
+      "pageUrl": "https://demo.pinkbridge.test/",
+      "viewport": "tablet",
+      "kind": "automatic",
+      "ruleId": "button-name",
+      "description": "Un botón no tiene nombre accesible: quien usa un lector de pantalla no sabe qué hace.",
+      "help": "Buttons must have discernible text",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/button-name?application=playwright",
+      "impact": "critical",
+      "wcagReferences": [
+        "4.1.2"
+      ],
+      "affectedNodeCount": 1,
+      "recommendation": "Añade texto visible, aria-label o aria-labelledby que describa la acción del botón.",
+      "detectedAt": "2027-01-01T10:13:58.394Z",
+      "fingerprint": {
+        "strong": "fe0dec1f9ab0c94ae164ab6b70109ba6d224a80ee4e39cb2611434067c34c0a9",
+        "loose": "4a6bd5e5d095582005a0eee6bb5d609f55bda3364e825d25d3d26e7f6cdf97b1"
+      },
+      "nodes": [
+        {
+          "id": "b7801d2d-2ee2-4312-a62a-590427054eee:automatic:button-name:p1:tablet:0",
+          "findingId": "b7801d2d-2ee2-4312-a62a-590427054eee:automatic:button-name:p1:tablet",
+          "target": [
+            "button"
+          ],
+          "selector": "button",
+          "evidence": [
+            {
+              "type": "html_snippet",
+              "content": "<button class=\"redondo buscar\" type=\"button\">",
+              "redacted": false
+            },
+            {
+              "type": "failure_summary",
+              "content": "Fix any of the following:\n  Element does not have inner text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  El",
+              "redacted": false
+            }
+          ],
+          "box": {
+            "x": 688,
+            "y": 20,
+            "width": 48,
+            "height": 48
+          }
+        }
+      ]
+    },
+    {
+      "id": "b7801d2d-2ee2-4312-a62a-590427054eee:automatic:image-alt:p1:tablet",
+      "analysisId": "b7801d2d-2ee2-4312-a62a-590427054eee",
+      "pageUrl": "https://demo.pinkbridge.test/",
+      "viewport": "tablet",
+      "kind": "automatic",
+      "ruleId": "image-alt",
+      "description": "Una imagen no tiene texto alternativo, así que un lector de pantalla no puede describirla.",
+      "help": "Images must have alternative text",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/image-alt?application=playwright",
+      "impact": "critical",
+      "wcagReferences": [
+        "1.1.1"
+      ],
+      "affectedNodeCount": 1,
+      "recommendation": "Añade un atributo alt descriptivo. Si la imagen es decorativa, usa alt=\"\" o aria-hidden=\"true\".",
+      "detectedAt": "2027-01-01T10:13:58.394Z",
+      "fingerprint": {
+        "strong": "ddb8e61b10bb81aac951021fee775f8947473e01c8b977b67128d44cdf5fa8e5",
+        "loose": "5f6f84761d8897a20aea4204e921a548a37f826ecba1e3d5744c02205664b45e"
+      },
+      "nodes": [
+        {
+          "id": "b7801d2d-2ee2-4312-a62a-590427054eee:automatic:image-alt:p1:tablet:0",
+          "findingId": "b7801d2d-2ee2-4312-a62a-590427054eee:automatic:image-alt:p1:tablet",
+          "target": [
+            "img[src$=\"pan.svg\"]"
+          ],
+          "selector": "img[src$=\"pan.svg\"]",
+          "evidence": [
+            {
+              "type": "html_snippet",
+              "content": "<img src=\"/pan.svg\">",
+              "redacted": false
+            },
+            {
+              "type": "failure_summary",
+              "content": "Fix any of the following:\n  Element does not have an alt attribute\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+              "redacted": false
+            }
+          ],
+          "box": {
+            "x": 408,
+            "y": 88,
+            "width": 328,
+            "height": 520
+          }
+        }
+      ]
+    },
+    {
+      "id": "b7801d2d-2ee2-4312-a62a-590427054eee:automatic:color-contrast:p1:tablet",
+      "analysisId": "b7801d2d-2ee2-4312-a62a-590427054eee",
+      "pageUrl": "https://demo.pinkbridge.test/",
+      "viewport": "tablet",
+      "kind": "automatic",
+      "ruleId": "color-contrast",
+      "description": "El contraste entre el texto y el fondo es insuficiente para leerlo con comodidad.",
+      "help": "Elements must meet minimum color contrast ratio thresholds",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+      "impact": "serious",
+      "wcagReferences": [
+        "1.4.3"
+      ],
+      "affectedNodeCount": 1,
+      "recommendation": "Aumenta el contraste hasta al menos 4,5:1 en texto normal o 3:1 en texto grande.",
+      "detectedAt": "2027-01-01T10:13:58.394Z",
+      "fingerprint": {
+        "strong": "91a17c0b829864ec2089d3c377748ae8aa90e93e415dafebf3b560d2ec198528",
+        "loose": "2febf71fc38e102edaa12566e144babf1dcb28c4f579a57e02717b551d1c365c"
+      },
+      "nodes": [
+        {
+          "id": "b7801d2d-2ee2-4312-a62a-590427054eee:automatic:color-contrast:p1:tablet:0",
+          "findingId": "b7801d2d-2ee2-4312-a62a-590427054eee:automatic:color-contrast:p1:tablet",
+          "target": [
+            ".horario"
+          ],
+          "selector": ".horario",
+          "evidence": [
+            {
+              "type": "html_snippet",
+              "content": "<p class=\"horario\">Abierto de 7:00 a 14:30</p>",
+              "redacted": false
+            },
+            {
+              "type": "failure_summary",
+              "content": "Fix any of the following:\n  Element has insufficient color contrast of 1.95 (foreground color: #b9b9be, background color: #ffffff, font size: 13.5pt (18px), font weight: normal). Expected contrast ratio of 4.5:1",
+              "redacted": false
+            }
+          ],
+          "box": {
+            "x": 32,
+            "y": 368,
+            "width": 198,
+            "height": 27
+          }
+        }
+      ]
+    },
+    {
+      "id": "b7801d2d-2ee2-4312-a62a-590427054eee:automatic:link-name:p1:tablet",
+      "analysisId": "b7801d2d-2ee2-4312-a62a-590427054eee",
+      "pageUrl": "https://demo.pinkbridge.test/",
+      "viewport": "tablet",
+      "kind": "automatic",
+      "ruleId": "link-name",
+      "description": "Un enlace no tiene texto accesible; su destino o función no se entiende fuera de contexto.",
+      "help": "Links must have discernible text",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/link-name?application=playwright",
+      "impact": "serious",
+      "wcagReferences": [
+        "2.4.4",
+        "4.1.2"
+      ],
+      "affectedNodeCount": 1,
+      "recommendation": "Escribe texto que describa el destino del enlace o usa aria-label.",
+      "detectedAt": "2027-01-01T10:13:58.394Z",
+      "fingerprint": {
+        "strong": "246f0cce5e26f5f7566a6692d1dfc3096e180adbd6b36636162f4c5af0f47072",
+        "loose": "b8813c0251c97157ebc0476a37414bd15ee064dbdba9d7439758db99e8b978b9"
+      },
+      "nodes": [
+        {
+          "id": "b7801d2d-2ee2-4312-a62a-590427054eee:automatic:link-name:p1:tablet:0",
+          "findingId": "b7801d2d-2ee2-4312-a62a-590427054eee:automatic:link-name:p1:tablet",
+          "target": [
+            ".ver-encargos"
+          ],
+          "selector": ".ver-encargos",
+          "evidence": [
+            {
+              "type": "html_snippet",
+              "content": "<a class=\"redondo ver-encargos\" href=\"#encargos\">",
+              "redacted": false
+            },
+            {
+              "type": "failure_summary",
+              "content": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute",
+              "redacted": false
+            }
+          ],
+          "box": {
+            "x": 32,
+            "y": 423,
+            "width": 60,
+            "height": 60
+          }
+        }
+      ]
+    },
+    {
+      "id": "b7801d2d-2ee2-4312-a62a-590427054eee:automatic:heading-order:p1:tablet",
+      "analysisId": "b7801d2d-2ee2-4312-a62a-590427054eee",
+      "pageUrl": "https://demo.pinkbridge.test/",
+      "viewport": "tablet",
+      "kind": "automatic",
+      "ruleId": "heading-order",
+      "description": "Los encabezados saltan niveles y la estructura del documento no es coherente.",
+      "help": "Heading levels should only increase by one",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/heading-order?application=playwright",
+      "impact": "moderate",
+      "wcagReferences": [],
+      "affectedNodeCount": 1,
+      "recommendation": "Usa niveles de encabezado consecutivos (h1, h2, h3…) según la jerarquía del contenido.",
+      "detectedAt": "2027-01-01T10:13:58.394Z",
+      "fingerprint": {
+        "strong": "fcae3a509c8f07c149f2e40fa9244411912353ae60885035ec60e9b37461159d",
+        "loose": "ea00121a1722aa70d88dcc7bb5a0336cc0fbebff34f4ce4525e347ddd5f01d45"
+      },
+      "nodes": [
+        {
+          "id": "b7801d2d-2ee2-4312-a62a-590427054eee:automatic:heading-order:p1:tablet:0",
+          "findingId": "b7801d2d-2ee2-4312-a62a-590427054eee:automatic:heading-order:p1:tablet",
+          "target": [
+            "h4"
+          ],
+          "selector": "h4",
+          "evidence": [
+            {
+              "type": "html_snippet",
+              "content": "<h4 class=\"titulo\">Encargos para el fin de semana</h4>",
+              "redacted": false
+            },
+            {
+              "type": "failure_summary",
+              "content": "Fix any of the following:\n  Heading order invalid",
+              "redacted": false
+            }
+          ],
+          "box": {
+            "x": 32,
+            "y": 910,
+            "width": 336,
+            "height": 72
+          }
+        }
+      ]
+    },
+    {
+      "id": "b7801d2d-2ee2-4312-a62a-590427054eee:automatic:button-name:p2:mobile",
+      "analysisId": "b7801d2d-2ee2-4312-a62a-590427054eee",
+      "pageUrl": "https://demo.pinkbridge.test/",
+      "viewport": "mobile",
+      "kind": "automatic",
+      "ruleId": "button-name",
+      "description": "Un botón no tiene nombre accesible: quien usa un lector de pantalla no sabe qué hace.",
+      "help": "Buttons must have discernible text",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/button-name?application=playwright",
+      "impact": "critical",
+      "wcagReferences": [
+        "4.1.2"
+      ],
+      "affectedNodeCount": 1,
+      "recommendation": "Añade texto visible, aria-label o aria-labelledby que describa la acción del botón.",
+      "detectedAt": "2027-01-01T10:13:58.394Z",
+      "fingerprint": {
+        "strong": "fe0dec1f9ab0c94ae164ab6b70109ba6d224a80ee4e39cb2611434067c34c0a9",
+        "loose": "4a6bd5e5d095582005a0eee6bb5d609f55bda3364e825d25d3d26e7f6cdf97b1"
+      },
+      "nodes": [
+        {
+          "id": "b7801d2d-2ee2-4312-a62a-590427054eee:automatic:button-name:p2:mobile:0",
+          "findingId": "b7801d2d-2ee2-4312-a62a-590427054eee:automatic:button-name:p2:mobile",
+          "target": [
+            "button"
+          ],
+          "selector": "button",
+          "evidence": [
+            {
+              "type": "html_snippet",
+              "content": "<button class=\"redondo buscar\" type=\"button\">",
+              "redacted": false
+            },
+            {
+              "type": "failure_summary",
+              "content": "Fix any of the following:\n  Element does not have inner text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  El",
+              "redacted": false
+            }
+          ],
+          "box": {
+            "x": 322,
+            "y": 20,
+            "width": 48,
+            "height": 48
+          }
+        }
+      ]
+    },
+    {
+      "id": "b7801d2d-2ee2-4312-a62a-590427054eee:automatic:image-alt:p2:mobile",
+      "analysisId": "b7801d2d-2ee2-4312-a62a-590427054eee",
+      "pageUrl": "https://demo.pinkbridge.test/",
+      "viewport": "mobile",
+      "kind": "automatic",
+      "ruleId": "image-alt",
+      "description": "Una imagen no tiene texto alternativo, así que un lector de pantalla no puede describirla.",
+      "help": "Images must have alternative text",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/image-alt?application=playwright",
+      "impact": "critical",
+      "wcagReferences": [
+        "1.1.1"
+      ],
+      "affectedNodeCount": 1,
+      "recommendation": "Añade un atributo alt descriptivo. Si la imagen es decorativa, usa alt=\"\" o aria-hidden=\"true\".",
+      "detectedAt": "2027-01-01T10:13:58.394Z",
+      "fingerprint": {
+        "strong": "ddb8e61b10bb81aac951021fee775f8947473e01c8b977b67128d44cdf5fa8e5",
+        "loose": "5f6f84761d8897a20aea4204e921a548a37f826ecba1e3d5744c02205664b45e"
+      },
+      "nodes": [
+        {
+          "id": "b7801d2d-2ee2-4312-a62a-590427054eee:automatic:image-alt:p2:mobile:0",
+          "findingId": "b7801d2d-2ee2-4312-a62a-590427054eee:automatic:image-alt:p2:mobile",
+          "target": [
+            "img[src$=\"pan.svg\"]"
+          ],
+          "selector": "img[src$=\"pan.svg\"]",
+          "evidence": [
+            {
+              "type": "html_snippet",
+              "content": "<img src=\"/pan.svg\">",
+              "redacted": false
+            },
+            {
+              "type": "failure_summary",
+              "content": "Fix any of the following:\n  Element does not have an alt attribute\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+              "redacted": false
+            }
+          ],
+          "box": {
+            "x": 20,
+            "y": 390,
+            "width": 350,
+            "height": 321
+          }
+        }
+      ]
+    },
+    {
+      "id": "b7801d2d-2ee2-4312-a62a-590427054eee:automatic:color-contrast:p2:mobile",
+      "analysisId": "b7801d2d-2ee2-4312-a62a-590427054eee",
+      "pageUrl": "https://demo.pinkbridge.test/",
+      "viewport": "mobile",
+      "kind": "automatic",
+      "ruleId": "color-contrast",
+      "description": "El contraste entre el texto y el fondo es insuficiente para leerlo con comodidad.",
+      "help": "Elements must meet minimum color contrast ratio thresholds",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+      "impact": "serious",
+      "wcagReferences": [
+        "1.4.3"
+      ],
+      "affectedNodeCount": 1,
+      "recommendation": "Aumenta el contraste hasta al menos 4,5:1 en texto normal o 3:1 en texto grande.",
+      "detectedAt": "2027-01-01T10:13:58.394Z",
+      "fingerprint": {
+        "strong": "91a17c0b829864ec2089d3c377748ae8aa90e93e415dafebf3b560d2ec198528",
+        "loose": "2febf71fc38e102edaa12566e144babf1dcb28c4f579a57e02717b551d1c365c"
+      },
+      "nodes": [
+        {
+          "id": "b7801d2d-2ee2-4312-a62a-590427054eee:automatic:color-contrast:p2:mobile:0",
+          "findingId": "b7801d2d-2ee2-4312-a62a-590427054eee:automatic:color-contrast:p2:mobile",
+          "target": [
+            ".horario"
+          ],
+          "selector": ".horario",
+          "evidence": [
+            {
+              "type": "html_snippet",
+              "content": "<p class=\"horario\">Abierto de 7:00 a 14:30</p>",
+              "redacted": false
+            },
+            {
+              "type": "failure_summary",
+              "content": "Fix any of the following:\n  Element has insufficient color contrast of 1.95 (foreground color: #b9b9be, background color: #ffffff, font size: 13.5pt (18px), font weight: normal). Expected contrast ratio of 4.5:1",
+              "redacted": false
+            }
+          ],
+          "box": {
+            "x": 20,
+            "y": 243,
+            "width": 198,
+            "height": 28
+          }
+        }
+      ]
+    },
+    {
+      "id": "b7801d2d-2ee2-4312-a62a-590427054eee:automatic:link-name:p2:mobile",
+      "analysisId": "b7801d2d-2ee2-4312-a62a-590427054eee",
+      "pageUrl": "https://demo.pinkbridge.test/",
+      "viewport": "mobile",
+      "kind": "automatic",
+      "ruleId": "link-name",
+      "description": "Un enlace no tiene texto accesible; su destino o función no se entiende fuera de contexto.",
+      "help": "Links must have discernible text",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/link-name?application=playwright",
+      "impact": "serious",
+      "wcagReferences": [
+        "2.4.4",
+        "4.1.2"
+      ],
+      "affectedNodeCount": 1,
+      "recommendation": "Escribe texto que describa el destino del enlace o usa aria-label.",
+      "detectedAt": "2027-01-01T10:13:58.394Z",
+      "fingerprint": {
+        "strong": "246f0cce5e26f5f7566a6692d1dfc3096e180adbd6b36636162f4c5af0f47072",
+        "loose": "b8813c0251c97157ebc0476a37414bd15ee064dbdba9d7439758db99e8b978b9"
+      },
+      "nodes": [
+        {
+          "id": "b7801d2d-2ee2-4312-a62a-590427054eee:automatic:link-name:p2:mobile:0",
+          "findingId": "b7801d2d-2ee2-4312-a62a-590427054eee:automatic:link-name:p2:mobile",
+          "target": [
+            ".ver-encargos"
+          ],
+          "selector": ".ver-encargos",
+          "evidence": [
+            {
+              "type": "html_snippet",
+              "content": "<a class=\"redondo ver-encargos\" href=\"#encargos\">",
+              "redacted": false
+            },
+            {
+              "type": "failure_summary",
+              "content": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute",
+              "redacted": false
+            }
+          ],
+          "box": {
+            "x": 20,
+            "y": 298,
+            "width": 60,
+            "height": 61
+          }
+        }
+      ]
+    },
+    {
+      "id": "b7801d2d-2ee2-4312-a62a-590427054eee:automatic:heading-order:p2:mobile",
+      "analysisId": "b7801d2d-2ee2-4312-a62a-590427054eee",
+      "pageUrl": "https://demo.pinkbridge.test/",
+      "viewport": "mobile",
+      "kind": "automatic",
+      "ruleId": "heading-order",
+      "description": "Los encabezados saltan niveles y la estructura del documento no es coherente.",
+      "help": "Heading levels should only increase by one",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/heading-order?application=playwright",
+      "impact": "moderate",
+      "wcagReferences": [],
+      "affectedNodeCount": 1,
+      "recommendation": "Usa niveles de encabezado consecutivos (h1, h2, h3…) según la jerarquía del contenido.",
+      "detectedAt": "2027-01-01T10:13:58.394Z",
+      "fingerprint": {
+        "strong": "fcae3a509c8f07c149f2e40fa9244411912353ae60885035ec60e9b37461159d",
+        "loose": "ea00121a1722aa70d88dcc7bb5a0336cc0fbebff34f4ce4525e347ddd5f01d45"
+      },
+      "nodes": [
+        {
+          "id": "b7801d2d-2ee2-4312-a62a-590427054eee:automatic:heading-order:p2:mobile:0",
+          "findingId": "b7801d2d-2ee2-4312-a62a-590427054eee:automatic:heading-order:p2:mobile",
+          "target": [
+            "h4"
+          ],
+          "selector": "h4",
+          "evidence": [
+            {
+              "type": "html_snippet",
+              "content": "<h4 class=\"titulo\">Encargos para el fin de semana</h4>",
+              "redacted": false
+            },
+            {
+              "type": "failure_summary",
+              "content": "Fix any of the following:\n  Heading order invalid",
+              "redacted": false
+            }
+          ],
+          "box": {
+            "x": 20,
+            "y": 1020,
+            "width": 350,
+            "height": 37
+          }
+        }
+      ]
+    }
+  ],
+  "total": 15,
+  "limit": 500,
+  "offset": 0
+}

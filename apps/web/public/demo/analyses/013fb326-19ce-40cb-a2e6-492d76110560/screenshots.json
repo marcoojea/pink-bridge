@@ -1,0 +1,79 @@
+{
+  "items": [
+    {
+      "index": 0,
+      "pageUrl": "https://demo.pinkbridge.test/",
+      "viewport": "desktop",
+      "width": 1280,
+      "height": 1269,
+      "keyboard": {
+        "complete": true,
+        "stops": [
+          {
+            "box": {
+              "x": 82,
+              "y": 26,
+              "width": 146,
+              "height": 36
+            }
+          },
+          {
+            "box": {
+              "x": 887,
+              "y": 30,
+              "width": 33,
+              "height": 28
+            }
+          },
+          {
+            "box": {
+              "x": 947,
+              "y": 30,
+              "width": 60,
+              "height": 28
+            }
+          },
+          {
+            "box": {
+              "x": 1034,
+              "y": 30,
+              "width": 80,
+              "height": 28
+            }
+          },
+          {
+            "box": {
+              "x": 1150,
+              "y": 20,
+              "width": 48,
+              "height": 48
+            }
+          },
+          {
+            "box": {
+              "x": 82,
+              "y": 465,
+              "width": 60,
+              "height": 61
+            }
+          }
+        ],
+        "unreachable": []
+      }
+    },
+    {
+      "index": 1,
+      "pageUrl": "https://demo.pinkbridge.test/",
+      "viewport": "tablet",
+      "width": 768,
+      "height": 1203
+    },
+    {
+      "index": 2,
+      "pageUrl": "https://demo.pinkbridge.test/",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 1643
+    }
+  ]
+}
