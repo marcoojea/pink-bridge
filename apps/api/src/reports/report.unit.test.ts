@@ -188,3 +188,43 @@ describe("contenido del informe", () => {
     expect(html).not.toContain("<script");
   });
 });
+
+describe("criterios de WCAG en el informe", () => {
+  const review = {
+    criterion: "2.1.1",
+    status: "pass",
+    note: "Probado <a mano>",
+    updatedAt: "2026-11-14T10:00:00.000Z",
+  } as const;
+  const build = (criteria: Parameters<typeof buildReport>[5]) =>
+    buildReport(analysis, [finding], [], "2026-11-14T11:00:00.000Z", "es", criteria);
+
+  it("sin revisión de una persona dice que no la hay y no da nada por cumplido", () => {
+    const model = build([]);
+
+    expect(model.criteria.items).toHaveLength(55);
+    expect(model.criteria.counts.pass).toBe(0);
+    const html = renderReportHtml(model, [finding]);
+    expect(html).toContain("Nadie ha revisado todavía a mano los 55 criterios");
+    expect(html).not.toContain('class="criteria"');
+  });
+
+  it("incluye cada criterio, quién lo decidió y su nota escapada", () => {
+    const html = renderReportHtml(build([review]), [finding]);
+
+    expect(
+      html.match(/<p class="criterion-(pass|fail|not_applicable|not_checked)">/g),
+    ).toHaveLength(55);
+    expect(html).toContain("Cumple · lo ha decidido una persona");
+    expect(html).toContain("Probado &lt;a mano&gt;");
+  });
+
+  it("si una persona descarta un problema encontrado, el informe lo enseña", () => {
+    const failing = { ...finding, wcagReferences: ["2.1.1"] };
+    const model = buildReport(analysis, [failing], [], "2026-11-14T11:00:00.000Z", "es", [review]);
+    const html = renderReportHtml(model, [failing]);
+
+    expect(html).toContain("aunque la revisión automática encontró:");
+    expect(html).toContain('<a href="#problema-1">');
+  });
+});

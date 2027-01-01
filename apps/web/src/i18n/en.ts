@@ -340,6 +340,42 @@ export const en: Texts = {
     dataTitle: "About this check",
   },
 
+  criteria: {
+    title: "Full review against WCAG 2.2",
+    lead: "The automatic review only sees part of the picture. These are the 55 level A and AA criteria, with what to look at in each one. Finding no problems does not mean a criterion is met: that is your decision. The outcome is included in the report.",
+    statuses: {
+      pass: "Met",
+      fail: "Not met",
+      not_applicable: "Not applicable",
+      not_checked: "Not checked",
+    },
+    principles: {
+      "1": "1. Perceivable",
+      "2": "2. Operable",
+      "3": "3. Understandable",
+      "4": "4. Robust",
+    },
+    left: (left, total) =>
+      left === 0 ? "All checked" : `${String(left)} of ${String(total)} not checked`,
+    level: (level) => `Level ${level}`,
+    automatic: "automatic review",
+    start: "Check the next one",
+    next: "Go to the next unchecked one",
+    complete: "You have checked all 55 criteria.",
+    failures: "The automatic review found:",
+    doubts: "The automatic review is not sure about:",
+    result: "Outcome",
+    note: "Note (optional)",
+    noteRequired: "Explanation (required)",
+    noteHint: "What you tested and where. It is included in the report.",
+    explainFailure: "Say what fails and where on the page. It is included in the report.",
+    explainDiscard:
+      "Problems were found for this criterion. Say why you are setting them aside. It is included in the report.",
+    missingNote: "The explanation is missing. Without it the outcome cannot be justified.",
+    save: "Save outcome",
+    saved: "Outcome saved.",
+  },
+
   review: {
     options: {
       pending: "I have not looked at it yet",

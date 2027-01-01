@@ -4,6 +4,7 @@ import type {
   AnalysisStatus,
   AnalysisSummary,
   Finding,
+  CriterionReview,
   ReviewState,
   Screenshot,
 } from "@pink-bridge/shared";
@@ -81,6 +82,8 @@ export interface AnalysisStore {
   upsertReview(review: ReviewState): Promise<void>;
   getReview(findingId: string): Promise<ReviewState | undefined>;
   listReviews(analysisId: string): Promise<ReviewState[]>;
+  upsertCriterionReview(analysisId: string, review: CriterionReview): Promise<void>;
+  listCriterionReviews(analysisId: string): Promise<CriterionReview[]>;
 }
 
 export class AnalysisStoreError extends Error {
@@ -108,6 +111,7 @@ export class InMemoryAnalysisStore implements AnalysisStore {
   private readonly analyses = new Map<string, AnalysisRecord>();
   private readonly findingsByAnalysis = new Map<string, Finding[]>();
   private readonly reviews = new Map<string, ReviewState>();
+  private readonly criterionReviews = new Map<string, Map<string, CriterionReview>>();
   private readonly screenshots = new Map<string, readonly ScreenshotRecord[]>();
 
   insertAnalysis(record: AnalysisRecord): Promise<void> {
@@ -164,6 +168,7 @@ export class InMemoryAnalysisStore implements AnalysisStore {
       }
       this.findingsByAnalysis.delete(id);
       this.screenshots.delete(id);
+      this.criterionReviews.delete(id);
       this.analyses.delete(id);
     }
     return expired.length;
@@ -233,6 +238,21 @@ export class InMemoryAnalysisStore implements AnalysisStore {
   getReview(findingId: string): Promise<ReviewState | undefined> {
     const review = this.reviews.get(findingId);
     return Promise.resolve(review ? structuredClone(review) : undefined);
+  }
+
+  upsertCriterionReview(analysisId: string, review: CriterionReview): Promise<void> {
+    const reviews = this.criterionReviews.get(analysisId) ?? new Map<string, CriterionReview>();
+    reviews.set(review.criterion, structuredClone(review));
+    this.criterionReviews.set(analysisId, reviews);
+    return Promise.resolve();
+  }
+
+  listCriterionReviews(analysisId: string): Promise<CriterionReview[]> {
+    return Promise.resolve(
+      [...(this.criterionReviews.get(analysisId)?.values() ?? [])].map((review) =>
+        structuredClone(review),
+      ),
+    );
   }
 
   listReviews(analysisId: string): Promise<ReviewState[]> {

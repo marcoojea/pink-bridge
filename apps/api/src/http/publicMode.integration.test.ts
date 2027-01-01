@@ -140,12 +140,17 @@ describe("caducidad en memoria", () => {
     const extra = await add("2026-01-02T10:00:00.000Z");
     const recent = await add("2026-01-02T11:00:00.000Z");
     const running = await add(null);
+    const review = { criterion: "1.1.1", status: "pass" as const, note: null, updatedAt: old };
+    await store.upsertCriterionReview(old, review);
+    await store.upsertCriterionReview(recent, review);
 
     expect(store.prune("2026-01-02T00:00:00.000Z", 1)).toBe(2);
     expect(await store.getAnalysis(old)).toBeUndefined();
     expect(await store.getAnalysis(extra)).toBeUndefined();
     expect(await store.getAnalysis(recent)).toBeDefined();
     expect(await store.getAnalysis(running)).toBeDefined();
+    expect(await store.listCriterionReviews(old)).toEqual([]);
+    expect(await store.listCriterionReviews(recent)).toEqual([review]);
   });
 });
 

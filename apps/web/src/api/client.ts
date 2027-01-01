@@ -9,6 +9,8 @@ import {
   listAnalysesResponseSchema,
   listScreenshotsResponseSchema,
   reviewStateSchema,
+  criterionReviewSchema,
+  criterionReviewsResponseSchema,
   reviewsResponseSchema,
   type Analysis,
   type ComparisonResult,
@@ -19,6 +21,8 @@ import {
   type ListAnalysesResponse,
   type ReviewState,
   type Screenshot,
+  type CriterionReview,
+  type UpdateCriterionRequest,
   type UpdateReviewRequest,
 } from "@pink-bridge/shared";
 
@@ -233,6 +237,38 @@ export async function getReviews(analysisId: string, signal?: AbortSignal): Prom
     throw invalidResponse();
   }
   return parsed.data.items;
+}
+
+const criteriaPath = (analysisId: string): string =>
+  `/api/analyses/${encodeURIComponent(analysisId)}/criteria`;
+
+export async function getCriteria(
+  analysisId: string,
+  signal?: AbortSignal,
+): Promise<CriterionReview[]> {
+  const response = await send(criteriaPath(analysisId), withSignal(signal));
+  const parsed = criterionReviewsResponseSchema.safeParse(response.body);
+  if (!parsed.success) {
+    throw invalidResponse();
+  }
+  return parsed.data.items;
+}
+
+export async function saveCriterion(
+  analysisId: string,
+  criterion: string,
+  request: UpdateCriterionRequest,
+): Promise<CriterionReview> {
+  const response = await send(`${criteriaPath(analysisId)}/${criterion}`, {
+    method: "PATCH",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(request),
+  });
+  const parsed = criterionReviewSchema.safeParse(response.body);
+  if (!parsed.success) {
+    throw invalidResponse();
+  }
+  return parsed.data;
 }
 
 /** Capturas guardadas de la revisión. Las revisiones antiguas no tienen ninguna. */

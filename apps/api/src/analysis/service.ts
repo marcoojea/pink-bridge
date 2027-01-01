@@ -1,5 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { dirname } from "node:path";
+import {
+  criterionNeedsNote,
+  criterionResults,
+  type CriterionReview,
+  type UpdateCriterionRequest,
+} from "@pink-bridge/shared";
 import type {
   Analysis,
   AnalysisErrorCode,
@@ -63,7 +69,7 @@ class StageTimings {
 
 export class ServiceError extends Error {
   constructor(
-    readonly status: 404 | 409 | 429,
+    readonly status: 400 | 404 | 409 | 429,
     readonly code: string,
     message: string,
   ) {
@@ -337,9 +343,15 @@ export class AnalysisService {
   }
 
   /** Datos para el informe. Un análisis fallido no tiene informe: nunca se presenta como "sin incidencias". */
-  async reportData(
-    analysisId: string,
-  ): Promise<{ analysis: Analysis; findings: Finding[]; reviews: ReviewState[] } | undefined> {
+  async reportData(analysisId: string): Promise<
+    | {
+        analysis: Analysis;
+        findings: Finding[];
+        reviews: ReviewState[];
+        criteria: CriterionReview[];
+      }
+    | undefined
+  > {
     const record = await this.store.getAnalysis(analysisId);
     if (!record) {
       return undefined;
@@ -353,7 +365,8 @@ export class AnalysisService {
     }
     const findings = await this.store.listFindings(analysisId, {});
     const reviews = await this.store.listReviews(analysisId);
-    return { analysis: toPublicAnalysis(record), findings, reviews };
+    const criteria = await this.store.listCriterionReviews(analysisId);
+    return { analysis: toPublicAnalysis(record), findings, reviews, criteria };
   }
 
   /** Compara dos auditorías completadas de la misma URL normalizada. */
@@ -393,6 +406,48 @@ export class AnalysisService {
       return undefined;
     }
     return this.store.listReviews(analysisId);
+  }
+
+  /** Guarda lo que una persona ha comprobado de un criterio de WCAG. */
+  async setCriterionReview(
+    analysisId: string,
+    criterion: string,
+    request: UpdateCriterionRequest,
+  ): Promise<CriterionReview | undefined> {
+    const analysis = await this.store.getAnalysis(analysisId);
+    if (!analysis) {
+      return undefined;
+    }
+    if (analysis.status !== "completed") {
+      throw new ServiceError(
+        409,
+        "analysis_not_completed",
+        "Solo se pueden revisar los criterios de un análisis completado.",
+      );
+    }
+    const note = request.note === undefined || request.note === "" ? null : request.note;
+    const review: CriterionReview = {
+      criterion,
+      status: request.status,
+      note,
+      updatedAt: this.now().toISOString(),
+    };
+    const findings = await this.store.listFindings(analysisId, {});
+    const result = criterionResults(findings, []).find((item) => item.criterion.id === criterion);
+    if (note === null && criterionNeedsNote(request.status, result?.failures.length ?? 0)) {
+      throw new ServiceError(
+        400,
+        "validation_error",
+        "Explica en la nota qué has visto: sin esa explicación, el resultado no se puede justificar.",
+      );
+    }
+    await this.store.upsertCriterionReview(analysisId, review);
+    return review;
+  }
+
+  async criterionReviews(analysisId: string): Promise<CriterionReview[] | undefined> {
+    const analysis = await this.store.getAnalysis(analysisId);
+    return analysis ? this.store.listCriterionReviews(analysisId) : undefined;
   }
 
   /** Marca como fallidos los análisis que quedaron en cola o en curso tras un reinicio. */

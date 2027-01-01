@@ -480,3 +480,44 @@ test("el informe descargable pasa axe en claro, oscuro y a 320 px, y numera como
   await expectNoHorizontalScroll(page);
   expect(consoleErrors).toEqual([]);
 });
+
+test("la revisión con WCAG se guarda, sale en el informe y pasa axe en claro, oscuro y a 320 px", async ({
+  page,
+}) => {
+  await runDemo(page);
+  await page.getByRole("button", { name: "Comprobar el siguiente" }).click();
+  const criterion = page.locator("details.criterion").filter({ hasText: "1.2.1" });
+  await expect(criterion.locator("summary")).toBeFocused();
+  await criterion.getByLabel("Resultado").selectOption("not_applicable");
+  await criterion.getByLabel("Nota (opcional)").fill("La página no tiene audio ni vídeo.");
+  await criterion.getByRole("button", { name: "Guardar resultado" }).click();
+  await expect(criterion.getByText("Resultado guardado.")).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByText("No aplica: 1")).toBeVisible();
+
+  // Un fallo encontrado por la revisión automática lleva al problema.
+  await page.locator(".criteria > details").first().locator("> summary").click();
+  const failed = page.locator("details.criterion").filter({ hasText: "1.1.1" });
+  await failed.locator("summary").click();
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await expectNoAxeViolations(page);
+  }
+  await page.setViewportSize({ width: 320, height: 640 });
+  await expectNoAxeViolations(page);
+  await expectNoHorizontalScroll(page);
+  await failed.getByRole("button", { name: /Una imagen no tiene descripción/ }).click();
+  await expect(
+    page.getByText("Quien no puede ver la imagen no sabe qué hay en ella."),
+  ).toBeInViewport();
+
+  await page.getByRole("button", { name: "Compartir informe" }).click();
+  const href = await page.getByRole("link", { name: "Descargar informe" }).getAttribute("href");
+  const report = await page.request.get(href ?? "");
+  await page.setContent(await report.text());
+  await expect(page.getByText("La página no tiene audio ni vídeo.")).toBeVisible();
+  await expect(page.locator(".criteria > li")).toHaveCount(55);
+  await expectNoHorizontalScroll(page);
+  await expectNoAxeViolations(page);
+});

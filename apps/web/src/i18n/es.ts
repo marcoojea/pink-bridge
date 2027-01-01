@@ -352,6 +352,42 @@ export const es = {
     dataTitle: "Datos de la revisión",
   },
 
+  criteria: {
+    title: "Revisión completa con WCAG 2.2",
+    lead: "La revisión automática solo ve una parte. Aquí tienes los 55 criterios de nivel A y AA, con lo que hay que mirar en cada uno. Que no se haya encontrado ningún problema no significa que se cumpla: eso lo decides tú. El resultado sale en el informe.",
+    statuses: {
+      pass: "Cumple",
+      fail: "Falla",
+      not_applicable: "No aplica",
+      not_checked: "Sin comprobar",
+    },
+    principles: {
+      "1": "1. Se puede percibir",
+      "2": "2. Se puede usar",
+      "3": "3. Se entiende",
+      "4": "4. Funciona con otras herramientas",
+    },
+    left: (left: number, total: number): string =>
+      left === 0 ? "Todo comprobado" : `${String(left)} de ${String(total)} sin comprobar`,
+    level: (level: string): string => `Nivel ${level}`,
+    automatic: "revisión automática",
+    start: "Comprobar el siguiente",
+    next: "Pasar al siguiente sin comprobar",
+    complete: "Has comprobado los 55 criterios.",
+    failures: "La revisión automática ha encontrado:",
+    doubts: "La revisión automática no está segura de:",
+    result: "Resultado",
+    note: "Nota (opcional)",
+    noteRequired: "Explicación (obligatoria)",
+    noteHint: "Qué has probado y dónde. Se incluye en el informe.",
+    explainFailure: "Cuenta qué falla y en qué parte de la página. Se incluye en el informe.",
+    explainDiscard:
+      "Hay problemas encontrados en este criterio. Cuenta por qué no los tienes en cuenta. Se incluye en el informe.",
+    missingNote: "Falta la explicación. Sin ella no se puede justificar el resultado.",
+    save: "Guardar resultado",
+    saved: "Resultado guardado.",
+  },
+
   review: {
     /** Estados que el usuario elige, con texto pensado para quien no conoce la herramienta. */
     options: {

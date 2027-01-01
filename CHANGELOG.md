@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 ### Añadido
 
 - Recorrido con el teclado: Pink Bridge pasa por la página con el tabulador, como quien no usa ratón, y dibuja el camino numerado sobre la captura y en el informe HTML. Señala dónde se queda atascado, dónde no se ve el foco y qué controles no se alcanzan. Lo dudoso, como un orden extraño, queda para que lo mire una persona. No pulsa botones, así que no revisa lo que se abre al pulsar.
+- Revisión completa con WCAG 2.2: los 55 criterios de nivel A y AA, uno a uno, con lo que hay que mirar en cada uno. Una persona decide si se cumple, falla o no aplica, y el informe recoge el resultado, las notas y los problemas relacionados. Lo que nadie ha mirado sale como «sin comprobar», nunca como cumplido.
 
 ### Cambiado
 

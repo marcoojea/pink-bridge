@@ -1,5 +1,8 @@
 import {
   API_VERSION,
+  countCriteria,
+  CRITERION_STATUSES,
+  criterionResults,
   DEFAULT_LANGUAGE,
   findingText,
   groupFindings,
@@ -13,6 +16,9 @@ import {
   whereText,
   type Analysis,
   type AnalysisSummary,
+  type CriterionResult,
+  type CriterionReview,
+  type CriterionStatus,
   type Finding,
   type Language,
   type ProblemGroup,
@@ -60,6 +66,22 @@ export interface ReportFinding {
   }[];
 }
 
+/** Un criterio de WCAG 2.2 A o AA, con lo que se ha decidido y quién. */
+export interface ReportCriterion {
+  readonly id: string;
+  readonly level: "A" | "AA";
+  readonly name: string;
+  readonly status: CriterionStatus;
+  /** `null`: no lo ha decidido nadie, sigue sin comprobar. */
+  readonly source: CriterionResult["source"];
+  readonly note: string | null;
+  readonly updatedAt: string | null;
+  /** Incidencias que la revisión automática da por seguras en este criterio. */
+  readonly failureIds: readonly string[];
+  /** Incidencias que tiene que mirar una persona. */
+  readonly doubtIds: readonly string[];
+}
+
 export interface ReportModel {
   readonly schemaVersion: 1;
   readonly language: Language;
@@ -78,6 +100,10 @@ export interface ReportModel {
   };
   readonly summary: AnalysisSummary | null;
   readonly findings: readonly ReportFinding[];
+  readonly criteria: {
+    readonly counts: Readonly<Record<CriterionStatus, number>>;
+    readonly items: readonly ReportCriterion[];
+  };
   readonly limitations: readonly string[];
 }
 
@@ -88,7 +114,9 @@ export function buildReport(
   reviews: readonly ReviewState[],
   generatedAt: string,
   language: Language = DEFAULT_LANGUAGE,
+  criterionReviews: readonly CriterionReview[] = [],
 ): ReportModel {
+  const criteria = criterionResults(findings, criterionReviews);
   const texts = REPORT_TEXTS[language];
   const reviewsById = new Map(reviews.map((review) => [review.findingId, review]));
 
@@ -137,6 +165,20 @@ export function buildReport(
         })),
       };
     }),
+    criteria: {
+      counts: countCriteria(criteria),
+      items: criteria.map(({ criterion, status, source, review, failures, doubts }) => ({
+        id: criterion.id,
+        level: criterion.level,
+        name: criterion.text[language].name,
+        status,
+        source,
+        note: review?.note ?? null,
+        updatedAt: review?.updatedAt ?? null,
+        failureIds: failures.map(({ id }) => id),
+        doubtIds: doubts.map(({ id }) => id),
+      })),
+    },
     limitations: texts.limitations,
   };
 }
@@ -256,6 +298,43 @@ function problemItem(
  * Informe HTML en un solo fichero, sin scripts ni recursos externos.
  * `findings` son las mismas incidencias del modelo, con el sitio que ocupan en las capturas.
  */
+/** Los criterios, uno a uno. Si nadie ha revisado ninguno, solo se dice eso: la lista no aportaría nada. */
+function renderCriteria(
+  { criteria, language }: ReportModel,
+  groups: readonly ProblemGroup[],
+): string {
+  const texts = REPORT_TEXTS[language].criteria;
+  const links = (ids: readonly string[]): string =>
+    groups
+      .filter((group) => group.findings.some(({ id }) => ids.includes(id)))
+      .map(
+        (group) =>
+          `<a href="#problema-${String(group.number)}">${String(group.number)}. ${escapeHtml(problemTitle(group.ruleId, language))}</a>`,
+      )
+      .join(", ");
+  const item = (criterion: ReportCriterion): string => {
+    const discarded = criterion.source === "person" && criterion.status !== "fail";
+    return `<li>
+      <p><strong>${criterion.id} ${escapeHtml(criterion.name)}</strong> <span class="muted">(${criterion.level})</span></p>
+      <p class="criterion-${criterion.status}">${texts.statuses[criterion.status]}${criterion.source === null ? "" : ` · ${texts.sources[criterion.source]}`}</p>
+      ${criterion.note === null ? "" : `<p class="criterion-note">${escapeHtml(criterion.note)}</p>`}
+      ${criterion.failureIds.length === 0 ? "" : `<p>${discarded ? texts.discarded : texts.failures} ${links(criterion.failureIds)}</p>`}
+      ${criterion.doubtIds.length === 0 ? "" : `<p>${texts.doubts} ${links(criterion.doubtIds)}</p>`}
+    </li>`;
+  };
+  const reviewed = criteria.items.some(({ source }) => source === "person");
+  return `<section>
+  <h2>${texts.title}</h2>
+  <p>${reviewed ? texts.lead : texts.nobody}</p>
+  ${
+    reviewed
+      ? `${facts(CRITERION_STATUSES.map((status) => [texts.statuses[status], String(criteria.counts[status])]))}
+  <ul class="criteria">${criteria.items.map(item).join("\n")}</ul>`
+      : ""
+  }
+</section>`;
+}
+
 export function renderReportHtml(
   model: ReportModel,
   findings: readonly Finding[],
@@ -316,6 +395,8 @@ ${renderImages(captures)}
   ${automatic === "" ? "" : `<section>\n  <h2>${shared.listTitle}</h2>\n  <ol class="problems">${automatic}</ol>\n</section>`}
 
   ${review === "" ? "" : `<section>\n  <h2>${shared.reviewTitle}</h2>\n  <ol class="problems">${review}</ol>\n</section>`}
+
+  ${renderCriteria(model, groups)}
 
   <details><summary>${shared.technical}</summary><div class="technical">
     ${facts([

@@ -52,7 +52,7 @@ export function demoRequest(path: string, method: string): string | null {
   }
   if (parts.length === 4) {
     const resource = parts[3];
-    if (resource === "findings" || resource === "reviews") {
+    if (resource === "findings" || resource === "reviews" || resource === "criteria") {
       return demoFile(`analyses/${id}/${resource}.json`);
     }
     if (resource === "screenshots") {

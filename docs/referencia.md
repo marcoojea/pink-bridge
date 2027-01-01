@@ -12,6 +12,7 @@ Plataforma de auditoría de accesibilidad web y generación de informes QA. Anal
 - Análisis con Chromium y axe-core con progreso por etapas reales.
 - Resultados con resumen, filtros combinables (tipo, gravedad, regla) y detalle con selectores y fragmentos HTML saneados.
 - Estados de revisión humana (pendiente, revisada, aceptada, corregida) guardados aparte de los resultados.
+- Revisión guiada de los 55 criterios A y AA de WCAG 2.2. El resultado de cada uno lo decide una persona; si no se ha mirado, queda «sin comprobar».
 - Informes descargables en JSON y HTML, generados desde el mismo modelo.
 - Histórico persistente en SQLite. Repetir un análisis crea otro nuevo y no sobrescribe el anterior.
 - Comparación de dos análisis completados de la misma URL: nuevas, resueltas y persistentes.
@@ -102,6 +103,8 @@ Umbrales de cobertura (fallan el comando si no se cumplen): líneas y sentencias
 | `GET /api/analyses/:id/reviews`                              | Estados de revisión del análisis                                                                                                                                                                                                     |
 | `GET /api/analyses/:id/agent-prompts?lang=es\|en`            | Markdown con las incidencias pendientes para un agente de código (solo análisis completados)                                                                                                                                         |
 | `PATCH /api/findings/:id/review`                             | Guarda estado y nota de revisión                                                                                                                                                                                                     |
+| `GET /api/analyses/:id/criteria`                             | Criterios de WCAG ya revisados por una persona                                                                                                                                                                                       |
+| `PATCH /api/analyses/:id/criteria/:criterion`                | Guarda el resultado de un criterio y su nota. La nota es obligatoria si falla o si se descarta un problema encontrado                                                                                                                |
 | `GET /api/analyses/:id/report?format=json\|html&lang=es\|en` | Informe descargable (solo análisis completados). Con `images=1`, el HTML incluye las capturas con los problemas numerados                                                                                                            |
 | `GET /api/analyses/compare?from&to`                          | Comparación de dos análisis completados de la misma URL                                                                                                                                                                              |
 

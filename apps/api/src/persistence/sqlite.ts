@@ -2,6 +2,7 @@ import Database from "better-sqlite3";
 import {
   keyboardPathSchema,
   type AnalysisStatus,
+  type CriterionReview,
   type Finding,
   type ReviewState,
   type Screenshot,
@@ -119,6 +120,20 @@ const MIGRATIONS: readonly Migration[] = [
     version: 5,
     name: "recorrido-con-teclado",
     sql: `ALTER TABLE screenshots ADD COLUMN keyboard_json TEXT;`,
+  },
+  {
+    version: 6,
+    name: "revision-de-criterios",
+    sql: `
+      CREATE TABLE criterion_reviews (
+        analysis_id TEXT NOT NULL REFERENCES analyses (id),
+        criterion TEXT NOT NULL,
+        status TEXT NOT NULL CHECK (status IN ('pass', 'fail', 'not_applicable', 'not_checked')),
+        note TEXT,
+        updated_at TEXT NOT NULL,
+        PRIMARY KEY (analysis_id, criterion)
+      );
+    `,
   },
 ];
 
@@ -489,6 +504,26 @@ export class SqliteAnalysisStore implements AnalysisStore {
       )
       .all(analysisId) as ReviewRow[];
     return Promise.resolve(rows.map(toReview));
+  }
+
+  upsertCriterionReview(analysisId: string, review: CriterionReview): Promise<void> {
+    this.db
+      .prepare(
+        `INSERT INTO criterion_reviews (analysis_id, criterion, status, note, updated_at) VALUES (@analysisId, @criterion, @status, @note, @updatedAt)
+         ON CONFLICT (analysis_id, criterion) DO UPDATE SET status = excluded.status, note = excluded.note, updated_at = excluded.updated_at`,
+      )
+      .run({ analysisId, ...review });
+    return Promise.resolve();
+  }
+
+  listCriterionReviews(analysisId: string): Promise<CriterionReview[]> {
+    const rows = this.db
+      .prepare(
+        `SELECT criterion, status, note, updated_at AS updatedAt FROM criterion_reviews
+         WHERE analysis_id = ? ORDER BY criterion`,
+      )
+      .all(analysisId) as CriterionReview[];
+    return Promise.resolve(rows);
   }
 
   close(): void {

@@ -68,6 +68,12 @@ export const REPORT_STYLES = `
     pre { padding: 0.75rem; border-radius: 8px; background: var(--raised); white-space: pre-wrap; }
     li > pre { margin-top: 0.5rem; }
     code { font: 0.875em/1.5 ui-monospace, Menlo, Consolas, monospace; }
+    .criteria { display: grid; grid-template-columns: minmax(0, 1fr); margin: 1rem 0 0; padding: 0; list-style: none; }
+    .criteria > li { padding-block: 0.75rem; border-top: 1px solid var(--border); break-inside: avoid; }
+    .criteria p { margin: 0; max-width: 42rem; }
+    .criterion-fail { color: var(--accent); font-weight: 600; }
+    .criterion-not_checked { color: var(--muted); }
+    .criterion-note { white-space: pre-wrap; }
     .limits { max-width: 42rem; }
     @page { size: A4; margin: 16mm; }
     @media print {
