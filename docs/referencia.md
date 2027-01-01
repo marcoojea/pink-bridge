@@ -160,7 +160,8 @@ docker run --rm --security-opt seccomp=unconfined -p 127.0.0.1:8080:8080 pink-br
 
 ## Limitaciones y riesgos residuales
 
-- **Automatización parcial.** axe-core no detecta todo: el fixture documenta tres defectos que no detecta (ver catálogo). Las pruebas no sustituyen la navegación con teclado, los lectores de pantalla, el zoom ni el reflow, ni las pruebas con personas usuarias.
+- **Automatización parcial.** axe-core no detecta todo: el fixture documenta tres defectos que no detecta, uno de los cuales encuentra el recorrido con teclado (ver catálogo). Las pruebas no sustituyen la navegación manual con teclado, los lectores de pantalla, el zoom ni el reflow, ni las pruebas con personas usuarias.
+- **Recorrido con teclado.** Solo en tamaño de escritorio y solo con el tabulador, hasta 12 segundos o 100 paradas. No pulsa botones ni envía formularios, así que no revisa menús ni ventanas que se abren al pulsar. Si no llega al final, lo dice y no da por inalcanzable lo que falta. Durante el recorrido se bloquean los envíos de datos y los cambios de página.
 - **Estado de la página.** Solo se evalúa el DOM tras la carga. No se cubren flujos interactivos ni contenido que aparece después.
 - **HTTPS tunelizado.** El proxy no puede inspeccionar el contenido de los túneles HTTPS. Los límites de tamaño de esas conexiones son un presupuesto de bytes por túnel, no por respuesta.
 - **Resolución por sesión de análisis.** Dentro de un mismo análisis, cada nombre de host se resuelve una sola vez y todas sus conexiones usan esa respuesta. Cada conexión sigue validando las direcciones contra el guardia de IP antes de conectar, así que un DNS que cambie a mitad del análisis no lleva el tráfico a otro destino. Un fallo de resolución no se guarda, y un análisis nuevo vuelve a resolver. Como defensa en profundidad, el despliegue debería limitar la salida de red del proceso de la API.

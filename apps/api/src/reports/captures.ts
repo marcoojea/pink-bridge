@@ -2,6 +2,7 @@ import {
   boxesIn,
   cropAround,
   firstPlace,
+  keyboardMarks,
   problemTitle,
   PROBLEM_TEXTS,
   spreadPins,
@@ -124,6 +125,56 @@ export function renderCaptures(
   <p>${REPORT_TEXTS[language].capturesNote}</p>
   <figure class="${main.viewport}"><figcaption>${captureName(main, language)}</figcaption>${frame(main)}</figure>
   ${others}
+</section>`;
+}
+
+/** Número de cada parada, en píxeles de una captura mostrada a WIDE. */
+const STOP = 26;
+
+function keyboardFrame(capture: ReportCapture, language: Language): string {
+  const path = capture.keyboard;
+  if (path === undefined || path.stops.length + path.unreachable.length === 0) {
+    return "";
+  }
+  const texts = PROBLEM_TEXTS[language];
+  // shortcut: los números encogen con la captura en pantallas estrechas, moverlos con CSS si molesta.
+  const unit = capture.width / WIDE;
+  const side = STOP * unit;
+  const marks = keyboardMarks(path, side, capture);
+  const label = (x: number, y: number, text: string, failed: boolean): string => {
+    const shape = failed
+      ? `<rect x="${(x - side / 2).toFixed(1)}" y="${(y - side / 2).toFixed(1)}" width="${side.toFixed(1)}" height="${side.toFixed(1)}" />`
+      : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(side / 2).toFixed(1)}" />`;
+    return `<g class="${failed ? "stop failed" : "stop"}">${shape}<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${(13 * unit).toFixed(1)}">${text}</text></g>`;
+  };
+  const line = `<polyline points="${marks.map(({ x, y }) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ")}" />`;
+  const missed = path.unreachable
+    .map((box) => outline(box) + label(box.x + box.width, box.y, "✕", true))
+    .join("");
+  const stops = marks
+    .map(({ number, x, y, failed }) => label(x, y, String(number), failed))
+    .join("");
+  const summary = escapeHtml(texts.keyboardSummary(path));
+  const printWidth = ((PRINT_HEIGHT_CM * capture.width) / capture.height).toFixed(1);
+  return `<p>${summary}</p>
+  <div class="scroll keyboard" role="region" tabindex="0" aria-label="${escapeHtml(texts.keyboardTitle)}: ${captureName(capture, language)}" style="--print-width:${printWidth}cm"><svg viewBox="0 0 ${String(capture.width)} ${String(capture.height)}" role="img" aria-label="${summary}">${imageOf(capture)}${line}${missed}${stops}</svg></div>`;
+}
+
+/** Camino del tabulador sobre la captura de escritorio; el de las demás páginas, plegado. */
+export function renderKeyboard(captures: readonly ReportCapture[], language: Language): string {
+  const texts = PROBLEM_TEXTS[language];
+  const [main, ...others] = captures.flatMap((capture) => {
+    const frame = keyboardFrame(capture, language);
+    return frame === "" ? [] : [{ name: captureName(capture, language), frame }];
+  });
+  if (main === undefined) {
+    return "";
+  }
+  return `<section>
+  <h2>${texts.keyboardTitle}</h2>
+  <p>${texts.keyboardLegend}</p>
+  <figure><figcaption>${main.name}</figcaption>${main.frame}</figure>
+  ${others.map(({ name, frame }) => `<details><summary>${name}</summary>${frame}</details>`).join("\n")}
 </section>`;
 }
 

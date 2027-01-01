@@ -70,7 +70,7 @@ describe("informes", () => {
     expect(body.schemaVersion).toBe(1);
     expect(body.analysis.axeVersion).toBe(AXE_VERSION);
     expect(body.analysis.ruleSet).toContain(AXE_VERSION);
-    expect(body.findings).toHaveLength(5);
+    expect(body.findings).toHaveLength(7);
     expect(body.limitations.join(" ")).toContain("no certifica la conformidad");
     expect(response.body).not.toContain("submissionToken");
   });
@@ -153,7 +153,7 @@ describe("comparación", () => {
 
     expect(response.statusCode).toBe(200);
     const result = comparisonResultSchema.parse(response.json());
-    expect(result.persistentFindings).toHaveLength(5);
+    expect(result.persistentFindings).toHaveLength(7);
     expect(result.persistentFindings.every((entry) => entry.matchType === "exact")).toBe(true);
     expect(result.newFindings).toEqual([]);
     expect(result.resolvedFindings).toEqual([]);

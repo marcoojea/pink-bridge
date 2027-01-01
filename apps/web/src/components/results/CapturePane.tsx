@@ -1,9 +1,11 @@
 import { useEffect, useId, useRef, useState } from "react";
 import {
   boxesIn,
+  keyboardMarks,
   problemTitle,
   spreadPins,
   type Box,
+  type KeyboardPath,
   type ProblemGroup,
   type Screenshot,
 } from "@pink-bridge/shared";
@@ -40,6 +42,8 @@ export function CapturePane({
   const scrollRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(640);
+  const [showKeyboard, setShowKeyboard] = useState(false);
+  const path = showKeyboard ? capture.keyboard : undefined;
   const { src, failed, onError } = useCaptureSrc(analysisId, capture.index);
 
   useEffect(() => {
@@ -110,6 +114,18 @@ export function CapturePane({
           </select>
         </div>
       )}
+      {capture.keyboard !== undefined && !failed && (
+        <button
+          type="button"
+          className="secondary keyboard-toggle"
+          aria-pressed={showKeyboard}
+          onClick={() => {
+            setShowKeyboard(!showKeyboard);
+          }}
+        >
+          {t.results.showKeyboard}
+        </button>
+      )}
       {failed ? (
         <p role="alert" className="notice">
           {t.results.captureFailed}
@@ -143,44 +159,115 @@ export function CapturePane({
                   onError={onError}
                 />
               )}
-              {selected?.boxes.map((box) => (
-                <span
-                  key={`${String(box.x)}-${String(box.y)}-${String(box.width)}-${String(box.height)}`}
-                  className="capture-box"
-                  aria-hidden="true"
-                  style={boxStyle(box, capture)}
-                />
-              ))}
-              {marked.map(({ group }, position) => {
-                const spot = spots[position];
-                return (
-                  <button
-                    key={group.key}
-                    id={`punto-${String(group.number)}`}
-                    type="button"
-                    className="pin"
-                    aria-label={t.results.pin(group.number, problemTitle(group.ruleId, language))}
-                    aria-pressed={group.key === selectedKey}
-                    onClick={() => {
-                      onSelect(group.key);
-                    }}
-                    style={
-                      spot && {
-                        left: percent(spot.x, width),
-                        top: percent(spot.y, capture.height * scale),
+              {path && <KeyboardOverlay path={path} capture={capture} scale={scale} />}
+              {!path &&
+                selected?.boxes.map((box) => (
+                  <span
+                    key={`${String(box.x)}-${String(box.y)}-${String(box.width)}-${String(box.height)}`}
+                    className="capture-box"
+                    aria-hidden="true"
+                    style={boxStyle(box, capture)}
+                  />
+                ))}
+              {!path &&
+                marked.map(({ group }, position) => {
+                  const spot = spots[position];
+                  return (
+                    <button
+                      key={group.key}
+                      id={`punto-${String(group.number)}`}
+                      type="button"
+                      className="pin"
+                      aria-label={t.results.pin(group.number, problemTitle(group.ruleId, language))}
+                      aria-pressed={group.key === selectedKey}
+                      onClick={() => {
+                        onSelect(group.key);
+                      }}
+                      style={
+                        spot && {
+                          left: percent(spot.x, width),
+                          top: percent(spot.y, capture.height * scale),
+                        }
                       }
-                    }
-                  >
-                    <span aria-hidden="true">{group.number}</span>
-                  </button>
-                );
-              })}
+                    >
+                      <span aria-hidden="true">{group.number}</span>
+                    </button>
+                  );
+                })}
             </div>
           </div>
-          {marked.length > 0 && <p className="hint">{t.results.captureHint}</p>}
+          {path && (
+            <>
+              <p role="status">{t.results.keyboardSummary(path)}</p>
+              <p className="hint">{t.results.keyboardLegend}</p>
+            </>
+          )}
+          {!path && marked.length > 0 && <p className="hint">{t.results.captureHint}</p>}
         </>
       )}
     </section>
+  );
+}
+
+/** Lado de cada número del recorrido, en píxeles de pantalla. */
+const STOP_SIZE = 26;
+
+/** Solo el dibujo: lo que cuenta está escrito debajo de la captura. */
+function KeyboardOverlay({
+  path,
+  capture,
+  scale,
+}: {
+  readonly path: KeyboardPath;
+  readonly capture: Screenshot;
+  readonly scale: number;
+}) {
+  const side = STOP_SIZE / scale;
+  const marks = keyboardMarks(path, side, capture);
+  const missed = path.unreachable.map((box) => ({ box, x: box.x + box.width, y: box.y }));
+  return (
+    <svg
+      className="keyboard-path"
+      viewBox={`0 0 ${String(capture.width)} ${String(capture.height)}`}
+      fontSize={13 / scale}
+      aria-hidden="true"
+    >
+      <polyline points={marks.map(({ x, y }) => `${String(x)},${String(y)}`).join(" ")} />
+      {missed.map(({ box, x, y }) => (
+        <g key={`${String(box.x)}-${String(box.y)}-${String(box.width)}-${String(box.height)}`}>
+          <rect className="keyboard-missed-halo" {...box} />
+          <rect className="keyboard-missed" {...box} />
+          <rect
+            className="keyboard-failed"
+            x={x - side / 2}
+            y={y - side / 2}
+            width={side}
+            height={side}
+          />
+          <text x={x} y={y}>
+            ✕
+          </text>
+        </g>
+      ))}
+      {marks.map(({ number, x, y, failed }) => (
+        <g key={number}>
+          {failed ? (
+            <rect
+              className="keyboard-failed"
+              x={x - side / 2}
+              y={y - side / 2}
+              width={side}
+              height={side}
+            />
+          ) : (
+            <circle cx={x} cy={y} r={side / 2} />
+          )}
+          <text x={x} y={y}>
+            {number}
+          </text>
+        </g>
+      ))}
+    </svg>
   );
 }
 

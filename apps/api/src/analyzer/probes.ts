@@ -58,6 +58,8 @@ export async function collectLinks(page: Page): Promise<string[]> {
 export interface MutationGuard {
   active: boolean;
   intercepted: number;
+  /** Durante el recorrido con teclado la página tampoco puede irse a otra dirección. */
+  stay: boolean;
 }
 
 export type EmptySubmitResult =

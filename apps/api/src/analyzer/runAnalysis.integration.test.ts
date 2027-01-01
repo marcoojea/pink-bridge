@@ -13,11 +13,13 @@ const EXPECTED_FIXTURE_RULES = [
   "color-contrast",
   "heading-order",
   "image-alt",
+  "keyboard-focus-visible",
+  "keyboard-unreachable",
   "link-name",
 ].sort();
 
 describe("runAnalysis (integración con Chromium)", () => {
-  it("analiza el fixture de demostración y detecta las 5 reglas esperadas", async () => {
+  it("analiza el fixture de demostración y detecta las 7 reglas esperadas", async () => {
     const result = await runAnalysis({
       source: { kind: "demo", fixturePath: FIXTURE_PATH },
       limits: { totalMs: 90_000, navigationMs: 30_000 },

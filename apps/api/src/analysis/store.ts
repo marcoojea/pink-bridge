@@ -204,12 +204,13 @@ export class InMemoryAnalysisStore implements AnalysisStore {
   listScreenshots(analysisId: string): Promise<Screenshot[]> {
     return Promise.resolve(
       (this.screenshots.get(analysisId) ?? []).map(
-        ({ index, pageUrl, viewport, width, height }) => ({
+        ({ index, pageUrl, viewport, width, height, keyboard }) => ({
           index,
           pageUrl,
           viewport,
           width,
           height,
+          ...(keyboard !== undefined ? { keyboard } : {}),
         }),
       ),
     );

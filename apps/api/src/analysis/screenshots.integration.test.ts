@@ -78,6 +78,7 @@ describe("capturas de una revisión", () => {
         viewport: "desktop",
         width: 1280,
         height: MAX_CAPTURE_HEIGHT,
+        keyboard: expect.objectContaining({ complete: true }) as unknown,
       },
     ]);
   });

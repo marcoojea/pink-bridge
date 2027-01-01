@@ -231,13 +231,36 @@ describe("SqliteAnalysisStore: invariantes dentro de la base de datos", () => {
   });
 });
 
+describe("capturas", () => {
+  it("conserva el camino del teclado y lo omite en las que no lo tienen", async () => {
+    const analysis = record();
+    await store.insertAnalysis(analysis);
+    const base = { pageUrl: analysis.url, width: 1280, height: 800, data: Buffer.from("jpg") };
+    const keyboard = {
+      complete: true,
+      stops: [
+        { box: null },
+        { box: { x: 1, y: 2, width: 3, height: 4 }, problem: "order" as const },
+      ],
+      unreachable: [{ x: 5, y: 6, width: 7, height: 8 }],
+    };
+    await store.insertScreenshots(analysis.id, [
+      { ...base, index: 0, viewport: "desktop", keyboard },
+      { ...base, index: 1, viewport: "mobile" },
+    ]);
+    const [desktop, mobile] = await store.listScreenshots(analysis.id);
+    expect(desktop?.keyboard).toEqual(keyboard);
+    expect(mobile).not.toHaveProperty("keyboard");
+  });
+});
+
 describe("migraciones", () => {
   it("son idempotentes: una segunda ejecución no aplica nada", () => {
     const db = openDatabase(databasePath);
     try {
       expect(migrate(db)).toEqual([]);
       const rows = db.prepare("SELECT version FROM schema_migrations").all();
-      expect(rows).toHaveLength(4);
+      expect(rows).toHaveLength(5);
     } finally {
       db.close();
     }
@@ -289,7 +312,7 @@ describe("persistencia tras reinicio", () => {
       expect(await second.service.get(id)).toEqual(before);
       expect(before?.status).toBe("completed");
       expect(await second.service.findings(id, {})).toEqual(beforeFindings);
-      expect(beforeFindings).toHaveLength(5);
+      expect(beforeFindings).toHaveLength(7);
     } finally {
       await second.app.close();
     }

@@ -26,6 +26,7 @@ import {
   type PageObservations,
 } from "./probes.js";
 import { CAPTURE_MS, capturePage, type PageCapture } from "./capture.js";
+import { WALK_MS, walkKeyboard, type KeyboardWalk } from "./keyboard.js";
 import type { RawAxeResults } from "./normalize.js";
 import { normalizeHostname, systemResolver, type Resolver } from "./ssrf.js";
 import { DEFAULT_ALLOWED_PORTS } from "./urlPolicy.js";
@@ -150,6 +151,11 @@ async function routeRequest(
   if (guard.active && request.method() !== "GET") {
     guard.intercepted += 1;
     await route.fulfill({ status: 204, body: "" });
+    return;
+  }
+
+  if (guard.stay && request.isNavigationRequest() && request.frame().parentFrame() === null) {
+    await route.abort("aborted");
     return;
   }
 
@@ -312,6 +318,9 @@ export async function openSession(options: SessionOptions): Promise<BrowserSessi
 /** Tiempo que la captura deja libre para terminar la auditoría dentro de su límite total. */
 const CAPTURE_MARGIN_MS = 5_000;
 
+/** Un móvil o una tableta se usan con el dedo: el teclado solo se recorre en escritorio. */
+const KEYBOARD_MIN_WIDTH = 1_024;
+
 /** Tope de espera: una página no puede retrasar la auditoría con animaciones largas. */
 const ANIMATIONS_MS = 2_000;
 
@@ -378,7 +387,7 @@ async function runPage(options: RunOptions, session: BrowserSession): Promise<Ru
     });
 
     const source = options.source;
-    const guard: MutationGuard = { active: false, intercepted: 0 };
+    const guard: MutationGuard = { active: false, intercepted: 0, stay: false };
     await browserContext.route("**/*", (route, request) => {
       routeRequest(route, request, source, guard).catch(() => route.abort("failed"));
     });
@@ -436,10 +445,25 @@ async function runPage(options: RunOptions, session: BrowserSession): Promise<Ru
     if (options.probe) {
       links = await collectLinks(page).catch(() => []);
     }
+    const remaining = () => limits.totalMs - (Date.now() - startedAt) - CAPTURE_MARGIN_MS;
+    let walk: KeyboardWalk | null = null;
+    if ((options.viewport?.width ?? KEYBOARD_MIN_WIDTH) >= KEYBOARD_MIN_WIDTH) {
+      guard.active = true;
+      guard.stay = true;
+      walk = await walkKeyboard(page, Math.min(WALK_MS, remaining() - CAPTURE_MS));
+      guard.active = false;
+      guard.stay = false;
+      if (walk !== null) {
+        raw = {
+          ...raw,
+          violations: [...raw.violations, ...walk.violations],
+          incomplete: [...raw.incomplete, ...walk.incomplete],
+        };
+      }
+    }
     let screenshot: PageCapture | undefined;
     if (options.capture) {
-      const remaining = limits.totalMs - (Date.now() - startedAt) - CAPTURE_MARGIN_MS;
-      const captured = await capturePage(page, raw, Math.min(CAPTURE_MS, remaining));
+      const captured = await capturePage(page, raw, Math.min(CAPTURE_MS, remaining()), walk);
       if (captured !== null) {
         raw = captured.raw;
         screenshot = captured.capture;

@@ -368,6 +368,33 @@ describe("Análisis", () => {
     expect(document.activeElement).toBe(pin);
   });
 
+  it("enseña el camino del teclado sobre la captura y vuelve a los problemas", async () => {
+    const box = { x: 100, y: 80, width: 200, height: 60 };
+    const [node] = makeFinding().nodes;
+    const keyboard = {
+      complete: false,
+      stops: [{ box }, { box, problem: "trap" }],
+      unreachable: [box],
+    };
+    stubResults([makeFinding({ nodes: node ? [{ ...node, box }] : [] })], {
+      status: 200,
+      body: { items: [{ ...CAPTURE, keyboard }] },
+    });
+    openResults();
+
+    const toggle = await screen.findByRole("button", { name: "Ver el recorrido con el teclado" });
+    const pin = { name: "1: Una imagen no tiene descripción" };
+    expect(screen.getByRole("button", pin)).toBeTruthy();
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-pressed")).toBe("true");
+    expect(
+      screen.getByText(/El tabulador para en 2 sitios\..*No se pudo llegar al final/),
+    ).toBeTruthy();
+    expect(screen.queryByRole("button", pin)).toBeNull();
+    fireEvent.click(toggle);
+    expect(screen.getByRole("button", pin)).toBeTruthy();
+  });
+
   it("explica en una frase que no hay capturas o que no se han podido cargar", async () => {
     stubResults([makeFinding()]);
     openResults();

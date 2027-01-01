@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Reservas del Hotel Marisma</title>
+    <style>
+      body {
+        margin: 0 auto;
+        max-width: 960px;
+        padding: 24px;
+        font:
+          18px/1.5 system-ui,
+          sans-serif;
+        color: #1d2433;
+        background: #fff;
+      }
+      nav {
+        display: flex;
+        gap: 24px;
+        justify-content: space-between;
+      }
+      a {
+        color: #1b4f9c;
+      }
+      a:focus-visible,
+      input:focus-visible {
+        outline: 3px solid #1b4f9c;
+        outline-offset: 2px;
+      }
+      /* Foco visible con sombra, sin outline: no es un fallo. */
+      .shadow-focus {
+        outline: none;
+        transition: box-shadow 0.3s;
+      }
+      .shadow-focus:focus {
+        box-shadow: 0 0 0 4px #1b4f9c;
+      }
+      /* Fallo: el foco no se ve. */
+      .no-focus {
+        outline: none;
+      }
+      button,
+      .fake-button {
+        display: inline-block;
+        padding: 10px 18px;
+        font: inherit;
+        color: #fff;
+        background: #1b4f9c;
+        border: 0;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      .reverse {
+        display: flex;
+        flex-direction: row-reverse;
+        justify-content: flex-end;
+        gap: 24px;
+      }
+      section {
+        margin-top: 40px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav aria-label="Principal">
+        <a id="nav-rooms" href="#habitaciones">Habitaciones</a>
+        <a id="nav-offers" href="#ofertas">Ofertas</a>
+        <a id="nav-contact" href="#contacto">Contacto</a>
+      </nav>
+    </header>
+    <main>
+      <h1>Reserva tu estancia</h1>
+      <section id="habitaciones">
+        <h2>Habitaciones</h2>
+        <button id="shadow" class="shadow-focus" type="button">Ver fotos</button>
+        <button id="invisible" class="no-focus" type="button">Ver precios</button>
+        <div id="fake" class="fake-button" role="button">Reservar</div>
+        <span id="listener" class="fake-button">Añadir a favoritos</span>
+      </section>
+      <section id="ofertas">
+        <h2>Ofertas</h2>
+        <div class="reverse">
+          <a id="order-first" href="#semana">Una semana</a>
+          <a id="order-second" href="#finde">Fin de semana</a>
+        </div>
+      </section>
+      <section id="contacto">
+        <h2>Código de descuento</h2>
+        <label for="code">Código</label>
+        <input id="code" type="text" autocomplete="off" />
+      </section>
+      <section>
+        <h2>Ayuda</h2>
+        <a id="after-trap" href="#ayuda">Preguntas frecuentes</a>
+      </section>
+    </main>
+    <script>
+      document.getElementById("listener").addEventListener("click", () => {});
+      if (location.hash !== "#sin-atasco") {
+        document.getElementById("code").addEventListener("keydown", (event) => {
+          if (event.key === "Tab") event.preventDefault();
+        });
+      }
+    </script>
+  </body>
+</html>

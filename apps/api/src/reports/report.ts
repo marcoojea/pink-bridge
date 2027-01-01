@@ -19,7 +19,13 @@ import {
   type ReviewState,
   type ViewportName,
 } from "@pink-bridge/shared";
-import { renderCaptures, renderCrop, renderImages, type ReportCapture } from "./captures.js";
+import {
+  renderCaptures,
+  renderCrop,
+  renderImages,
+  renderKeyboard,
+  type ReportCapture,
+} from "./captures.js";
 import { escapeHtml } from "./escape.js";
 import { REPORT_STYLES } from "./report-styles.js";
 import { REPORT_TEXTS } from "./texts.js";
@@ -305,6 +311,7 @@ ${renderImages(captures)}
   </div>
 
   ${renderCaptures(captures, groups, language)}
+  ${renderKeyboard(captures, language)}
 
   ${automatic === "" ? "" : `<section>\n  <h2>${shared.listTitle}</h2>\n  <ol class="problems">${automatic}</ol>\n</section>`}
 

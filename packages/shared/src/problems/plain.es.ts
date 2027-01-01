@@ -242,6 +242,26 @@ export const PLAIN_ES: Readonly<Partial<Record<string, PlainText>>> = {
     what: "Al pulsar el tabulador, el foco salta de un sitio a otro sin seguir la página.",
     fix: "Quita ese orden a mano y deja que siga el de la página.",
   },
+  "keyboard-trap": {
+    title: "El teclado se queda atascado",
+    what: "Quien no usa ratón llega hasta aquí y no puede seguir ni usar el resto de la página.",
+    fix: "Haz que el tabulador salga de este elemento como de cualquier otro.",
+  },
+  "keyboard-focus-visible": {
+    title: "No se ve dónde está el teclado",
+    what: "Al avanzar con el tabulador, nada cambia en pantalla: no se sabe qué se va a pulsar.",
+    fix: "Pon un borde bien visible al elemento cuando recibe el foco.",
+  },
+  "keyboard-unreachable": {
+    title: "Hay algo que solo funciona con el ratón",
+    what: "Se puede pulsar, pero el tabulador no llega. Quien usa el teclado no puede usarlo.",
+    fix: "Haz que sea un botón o un enlace de verdad.",
+  },
+  "keyboard-order": {
+    title: "El teclado salta hacia atrás",
+    what: "El tabulador va a algo que está antes en la página. Puede despistar a quien la recorre.",
+    fix: "Ordena el contenido por dentro igual que se ve. Si el salto tiene sentido, déjalo así.",
+  },
   "qa-resource-error": {
     title: "Hay archivos de la página que no cargan",
     what: "Puede faltar una imagen, un estilo o una función.",
