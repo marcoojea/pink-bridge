@@ -29,6 +29,8 @@ type Step = z.infer<typeof stepSchema>;
 /** Funciones que viven en la página. Lo que devuelven viene de fuera: se valida siempre. */
 interface Walker {
   start(): unknown;
+  /** Deja la página sin foco y arriba del todo. */
+  finish(): unknown;
   step(): unknown;
   /** Quedan elementos por visitar a los que el tabulador debería llegar. */
   pending(): unknown;
@@ -55,6 +57,7 @@ const WALKER = `(() => {
   let missed = [];
   let last = null;
   let lastRect = null;
+  let origin = null;
 
   const active = () => {
     let element = document.activeElement;
@@ -158,15 +161,21 @@ const WALKER = `(() => {
 
   return {
     start() {
-      // Un elemento de paso al principio devuelve el punto de partida arriba del todo.
-      const origin = document.createElement("span");
-      origin.tabIndex = -1;
+      // Un elemento de paso al principio devuelve el punto de partida arriba del todo. Con
+      // tabindex 1 y puesto hasta la primera pulsación, no se salta los que lo llevan positivo.
+      origin = document.createElement("span");
+      origin.tabIndex = 1;
       document.body.prepend(origin);
       origin.focus();
-      origin.remove();
       window.scrollTo({ top: 0, behavior: "instant" });
     },
+    finish() {
+      last?.blur();
+      this.start();
+      origin.remove();
+    },
     step() {
+      origin?.remove();
       const element = active();
       const previous = last;
       last = element;
@@ -404,10 +413,7 @@ async function walk(page: Page, deadline: number): Promise<KeyboardWalk> {
   const certain = unreached.filter((node) => node.certain);
   const doubtful = unreached.filter((node) => !node.certain);
 
-  await walker.evaluate((w) => {
-    w.blur();
-    w.start();
-  });
+  await walker.evaluate((w) => w.finish());
 
   return {
     violations: [

@@ -79,6 +79,22 @@ describe("recorrido con el teclado (integración con Chromium)", () => {
     }
   }, 60_000);
 
+  it("empieza por los enlaces con tabindex positivo, como el navegador", async () => {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    try {
+      await page.setContent(`<!doctype html><html lang="es"><a href="/menu">Menú</a>
+        <a id="skip" href="#main" tabindex="1">Saltar al contenido</a>
+        <main id="main"><a href="/uno">Uno</a></main></html>`);
+      const walk = await walkKeyboard(page, WALK_MS);
+      expect(found(walk?.violations)).toEqual({});
+      expect(found(walk?.incomplete)).not.toHaveProperty("keyboard-unreachable");
+      expect((await walk?.measure(() => null))?.stops).toHaveLength(3);
+      expect(await page.locator("span").count()).toBe(0);
+    } finally {
+      await page.close();
+    }
+  }, 60_000);
+
   it("sin tiempo para recorrerla, no da ningún resultado", async () => {
     expect(await walkFixture("", 100)).toBeNull();
   }, 60_000);
