@@ -24,6 +24,9 @@ const stepSchema = z.object({
 });
 const unreachedSchema = z.array(nodeSchema.extend({ certain: z.boolean() }));
 
+/** Veces que se compara un elemento vacío antes de dar su foco por visible. */
+const EMPTY_ATTEMPTS = 3;
+
 type Step = z.infer<typeof stepSchema>;
 
 /** Funciones que viven en la página. Lo que devuelven viene de fuera: se valida siempre. */
@@ -315,10 +318,20 @@ async function focusIsInvisible(
       timeout: 3_000,
       ...(isEmpty ? { style: ":focus { outline: none !important; }" } : {}),
     });
-  const focused = await look();
-  const blurred = (await walker.evaluate((w) => w.blur())) === true ? await look() : null;
-  await walker.evaluate((w) => w.refocus());
-  return blurred !== null && focused.equals(blurred);
+  // En Linux dos capturas de lo mismo pueden variar. Si una pareja sale idéntica, el foco no se ve.
+  // shortcut: solo se repite con elementos vacíos, ampliarlo si el resto también varía.
+  for (let attempt = 0; attempt < (isEmpty ? EMPTY_ATTEMPTS : 1); attempt += 1) {
+    const focused = await look();
+    const blurred = (await walker.evaluate((w) => w.blur())) === true ? await look() : null;
+    await walker.evaluate((w) => w.refocus());
+    if (blurred === null) {
+      return false;
+    }
+    if (focused.equals(blurred)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 async function walk(page: Page, deadline: number): Promise<KeyboardWalk> {

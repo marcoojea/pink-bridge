@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -92,6 +93,24 @@ describe("recorrido con el teclado (integración con Chromium)", () => {
       expect(await page.locator("span").count()).toBe(0);
     } finally {
       await page.close();
+    }
+  }, 60_000);
+
+  it("da lo mismo en diez recorridos seguidos de la web de ejemplo", async () => {
+    const demo = new URL("../../../../tests/fixtures/demo/index.html", import.meta.url);
+    const html = await readFile(demo, "utf8");
+    for (let round = 0; round < 10; round += 1) {
+      const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+      try {
+        await page.setContent(html);
+        const walk = await walkKeyboard(page, WALK_MS);
+        expect(Object.keys(found(walk?.violations)).sort(), `recorrido ${String(round)}`).toEqual([
+          "keyboard-focus-visible",
+          "keyboard-unreachable",
+        ]);
+      } finally {
+        await page.close();
+      }
     }
   }, 60_000);
 
