@@ -227,6 +227,26 @@ export const PLAIN_EN: Readonly<Partial<Record<string, PlainText>>> = {
     what: "When you press Tab, the focus jumps around instead of following the page.",
     fix: "Remove that manual order and let it follow the page.",
   },
+  "keyboard-trap": {
+    title: "The keyboard gets stuck",
+    what: "People who don’t use a mouse get this far and can’t move on or use the rest of the page.",
+    fix: "Make sure the Tab key leaves this element like any other.",
+  },
+  "keyboard-focus-visible": {
+    title: "You can’t see where the keyboard is",
+    what: "When you move with Tab, nothing changes on screen: you can’t tell what you’re about to press.",
+    fix: "Give the element a clearly visible border when it gets the focus.",
+  },
+  "keyboard-unreachable": {
+    title: "Something only works with a mouse",
+    what: "It can be clicked, but Tab doesn’t reach it. People who use a keyboard can’t use it.",
+    fix: "Turn it into a real button or link.",
+  },
+  "keyboard-order": {
+    title: "The keyboard jumps backwards",
+    what: "Tab moves to something that comes earlier on the page. It can confuse people going through it.",
+    fix: "Order the content in the code the way it looks. If the jump makes sense, leave it.",
+  },
   "qa-resource-error": {
     title: "Some of the page’s files don’t load",
     what: "An image, a style or a feature may be missing.",

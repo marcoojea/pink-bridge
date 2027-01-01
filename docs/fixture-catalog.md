@@ -14,25 +14,33 @@ Resultados medidos con **axe-core 4.14.0** y Chromium (Playwright 1.65), sin aju
 | DEMO-005 | Encabezados saltados (`h1` → `h4`)                  | `heading-order`  | moderate | sin criterio WCAG (buena práctica) |
 | DEMO-006 | Enlace vacío                                        | `link-name`      | serious  | 2.4.4, 4.1.2                       |
 
-## No detectados por axe (falsos negativos conocidos)
+## Detectados por el recorrido con teclado
 
-| ID       | Defecto                                                             | Motivo                                                                 | Cómo se revisa                                                |
-| -------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------- |
-| DEMO-003 | Campo sin `label` asociado, solo `placeholder`                      | axe acepta `placeholder` como nombre accesible                         | Revisión manual del nombre accesible (árbol de accesibilidad) |
-| DEMO-007 | Error de validación solo en color, sin asociación ni `aria-invalid` | Requiere evaluar el comportamiento del formulario                      | Revisión manual con lector de pantalla y prueba de envío      |
-| DEMO-008 | `div` con `onclick` no enfocable ni accionable con teclado          | axe no detecta la falta de interacción por teclado en un `div` sin rol | Revisión manual con Tab / Enter / Espacio                     |
+| ID       | Defecto                                                    | Regla                    | Impacto  | WCAG  |
+| -------- | ---------------------------------------------------------- | ------------------------ | -------- | ----- |
+| DEMO-006 | El enlace vacío recibe el foco, pero no se ve              | `keyboard-focus-visible` | serious  | 2.4.7 |
+| DEMO-008 | `div` con `onclick` no enfocable ni accionable con teclado | `keyboard-unreachable`   | critical | 2.1.1 |
+
+Los atascos y el orden se prueban en `tests/fixtures/keyboard`.
+
+## No detectados (falsos negativos conocidos)
+
+| ID       | Defecto                                                             | Motivo                                            | Cómo se revisa                                                |
+| -------- | ------------------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------- |
+| DEMO-003 | Campo sin `label` asociado, solo `placeholder`                      | axe acepta `placeholder` como nombre accesible    | Revisión manual del nombre accesible (árbol de accesibilidad) |
+| DEMO-007 | Error de validación solo en color, sin asociación ni `aria-invalid` | Requiere evaluar el comportamiento del formulario | Revisión manual con lector de pantalla y prueba de envío      |
 
 ## Revisión manual adicional
 
 El fixture incluye un párrafo de recordatorio. Estas comprobaciones no pueden automatizarse con fiabilidad en el MVP:
 
-- Orden de tabulación y foco visible.
+- Si el orden de tabulación tiene sentido y el foco se distingue bien. El recorrido solo avisa de los fallos claros y de los saltos dudosos.
 - Reflow y zoom al 200 %.
 - Lectura con lector de pantalla.
 
 ## Reglas de uso
 
-- El motor debe detectar las 5 incidencias automáticas. Si una desaparece, es una regresión del motor o de axe, y debe investigarse antes de aceptarla.
+- El motor debe detectar las 7 incidencias automáticas: 5 de axe y 2 del recorrido con teclado. Si una desaparece, es una regresión del motor o de axe, y debe investigarse antes de aceptarla.
 - Las incidencias de la tabla "No detectados" nunca se presentan como superadas. La aplicación las mostrará como revisión manual, no como aprobadas.
 - Los IDs `DEMO-###` son estables y se usan en tests y en esta documentación.
 

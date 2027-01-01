@@ -1,4 +1,4 @@
-import type { ViewportName } from "../analysis.js";
+import type { KeyboardPath, ViewportName } from "../analysis.js";
 import type { Language } from "../i18n.js";
 import type { Level, ProblemGroup } from "./groups.js";
 import type { PlainText } from "./plain.es.js";
@@ -28,6 +28,10 @@ const RULE_NAMES_ES: Readonly<Record<string, string>> = {
   "page-has-heading-one": "Falta el título principal",
   "duplicate-id": "Identificadores repetidos",
   "aria-allowed-attr": "Atributo ARIA no permitido",
+  "keyboard-trap": "Teclado atascado",
+  "keyboard-focus-visible": "Foco invisible",
+  "keyboard-unreachable": "Control fuera del teclado",
+  "keyboard-order": "Salto en el orden del teclado",
 };
 
 const RULE_NAMES_EN: Readonly<Record<string, string>> = {
@@ -45,6 +49,10 @@ const RULE_NAMES_EN: Readonly<Record<string, string>> = {
   "page-has-heading-one": "Main heading is missing",
   "duplicate-id": "Repeated ids",
   "aria-allowed-attr": "ARIA attribute not allowed",
+  "keyboard-trap": "Keyboard trap",
+  "keyboard-focus-visible": "Invisible focus",
+  "keyboard-unreachable": "Control out of keyboard reach",
+  "keyboard-order": "Jump in the keyboard order",
 };
 
 export function ruleName(ruleId: string, language: Language): string {
@@ -74,6 +82,10 @@ export interface ProblemTexts {
   readonly captureTitle: string;
   readonly captureAlt: (size: string, page: string) => string;
   readonly size: Sizes;
+  readonly keyboardTitle: string;
+  /** Resumen del recorrido: es también lo que oye quien no ve el dibujo. */
+  readonly keyboardSummary: (path: KeyboardPath) => string;
+  readonly keyboardLegend: string;
   readonly detailImage: (title: string) => string;
   readonly wholePage: string;
   readonly notVisible: string;
@@ -118,6 +130,17 @@ export const PROBLEM_TEXTS: Readonly<Record<Language, ProblemTexts>> = {
     captureTitle: "Captura de la página",
     captureAlt: (size: string, page: string): string => `Captura de ${page} en ${size}`,
     size: { mobile: "Móvil", tablet: "Tablet", desktop: "Escritorio" },
+    keyboardTitle: "Recorrido con el teclado",
+    keyboardSummary: ({ stops, unreachable, complete }): string =>
+      [
+        `El tabulador para en ${count(stops.length, "sitio", "sitios")}.`,
+        `Paradas con algún problema: ${String(stops.filter(({ problem }) => problem).length)}.`,
+        complete
+          ? `Controles a los que no llega: ${String(unreachable.length)}.`
+          : "No se pudo llegar al final, así que no sabemos qué se queda fuera.",
+      ].join(" "),
+    keyboardLegend:
+      "Los números siguen el orden del tabulador. En un cuadrado rojo, las paradas con algún problema. Con una ✕, lo que se pulsa con el ratón y el teclado no alcanza. No se pulsa ningún botón, así que lo que se abre al pulsar no está revisado.",
     detailImage: (title: string): string => `Detalle de la captura: ${title}`,
     wholePage: "Afecta a toda la página.",
     notVisible: "No se puede señalar en la captura: está oculto o fuera de ella.",
@@ -161,6 +184,17 @@ export const PROBLEM_TEXTS: Readonly<Record<Language, ProblemTexts>> = {
     captureTitle: "Screenshot of the page",
     captureAlt: (size: string, page: string): string => `Screenshot of ${page} on ${size}`,
     size: { mobile: "Mobile", tablet: "Tablet", desktop: "Desktop" },
+    keyboardTitle: "Keyboard path",
+    keyboardSummary: ({ stops, unreachable, complete }): string =>
+      [
+        `The Tab key stops in ${count(stops.length, "place", "places")}.`,
+        `Stops with a problem: ${String(stops.filter(({ problem }) => problem).length)}.`,
+        complete
+          ? `Controls it can’t reach: ${String(unreachable.length)}.`
+          : "It couldn’t get to the end, so we don’t know what is left out.",
+      ].join(" "),
+    keyboardLegend:
+      "The numbers follow the Tab order. Stops with a problem are in a red square. A ✕ marks what works with a mouse but the keyboard can’t reach. No button is pressed, so anything that opens on click is not checked.",
     detailImage: (title: string): string => `Close-up of the screenshot: ${title}`,
     wholePage: "It affects the whole page.",
     notVisible: "It can’t be marked on the screenshot: it’s hidden or outside it.",

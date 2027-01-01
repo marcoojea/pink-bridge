@@ -136,6 +136,27 @@ export const RULE_CATALOG: Readonly<Record<string, RuleExplanation>> = {
     explanation: "Un control interactivo contiene otros controles interactivos.",
     recommendation: "Evita anidar controles interactivos; sepáralos en elementos hermanos.",
   },
+  "keyboard-trap": {
+    explanation:
+      "El foco de teclado entra en este elemento y no sale ni con Tab ni con Escape: el resto de la página queda fuera de alcance.",
+    recommendation:
+      "No bloquees la tecla Tab en los manejadores de teclado, o deja salir con Escape y avisa de ello.",
+  },
+  "keyboard-focus-visible": {
+    explanation: "El elemento recibe el foco de teclado, pero la pantalla no cambia.",
+    recommendation:
+      "No quites el outline sin poner otro indicador; define un estilo claro en :focus-visible.",
+  },
+  "keyboard-unreachable": {
+    explanation: "Este control se puede pulsar con el ratón, pero el tabulador no llega a él.",
+    recommendation:
+      'Usa button o a con href. Si no es posible, añade role, tabindex="0" y respuesta a Intro y Espacio.',
+  },
+  "keyboard-order": {
+    explanation: "Al pulsar Tab, el foco salta a un elemento que se ve antes que el anterior.",
+    recommendation:
+      "Haz que el orden del HTML coincida con el visual; evita order, row-reverse y tabindex positivos.",
+  },
 };
 
 export function explainRule(ruleId: string, fallbackHelp: string): RuleExplanation {

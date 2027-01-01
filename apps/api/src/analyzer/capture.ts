@@ -1,5 +1,6 @@
 import type { Page } from "playwright";
-import type { Box } from "@pink-bridge/shared";
+import type { Box, KeyboardPath } from "@pink-bridge/shared";
+import type { KeyboardWalk } from "./keyboard.js";
 import {
   MAX_NODES_PER_FINDING,
   type RawAxeNode,
@@ -36,6 +37,8 @@ export interface PageCapture {
   readonly height: number;
   /** Imagen JPEG. */
   readonly data: Buffer;
+  /** Camino del tabulador, si se recorrió la página con el teclado. */
+  readonly keyboard?: KeyboardPath;
 }
 
 export interface CaptureResult {
@@ -181,7 +184,11 @@ function withBoxes(
   }));
 }
 
-async function capture(page: Page, raw: RawAxeResults): Promise<CaptureResult> {
+async function capture(
+  page: Page,
+  raw: RawAxeResults,
+  walk: KeyboardWalk | null,
+): Promise<CaptureResult> {
   await page.evaluate(LOAD_LAZY_CONTENT);
   await page.evaluate(HIDE_OVERLAYS);
   await page.evaluate(SETTLE_ANIMATIONS);
@@ -206,6 +213,8 @@ async function capture(page: Page, raw: RawAxeResults): Promise<CaptureResult> {
     }
   });
 
+  const keyboard = await walk?.measure((value) => toVisibleBox(value, size)).catch(() => undefined);
+
   const data = await page.screenshot({
     type: "jpeg",
     quality: JPEG_QUALITY,
@@ -223,7 +232,7 @@ async function capture(page: Page, raw: RawAxeResults): Promise<CaptureResult> {
   });
 
   return {
-    capture: { ...size, data },
+    capture: { ...size, data, ...(keyboard !== undefined ? { keyboard } : {}) },
     raw: {
       ...raw,
       violations: withBoxes(raw.violations, boxes),
@@ -240,6 +249,7 @@ export async function capturePage(
   page: Page,
   raw: RawAxeResults,
   budgetMs: number,
+  walk: KeyboardWalk | null = null,
 ): Promise<CaptureResult | null> {
   if (budgetMs <= 0) {
     return null;
@@ -251,7 +261,7 @@ export async function capturePage(
     }, budgetMs);
   });
   try {
-    return await Promise.race([capture(page, raw).catch(() => null), timeout]);
+    return await Promise.race([capture(page, raw, walk).catch(() => null), timeout]);
   } finally {
     clearTimeout(timer);
   }

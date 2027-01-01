@@ -2,6 +2,16 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## Sin publicar
+
+### Añadido
+
+- Recorrido con el teclado: Pink Bridge pasa por la página con el tabulador, como quien no usa ratón, y dibuja el camino numerado sobre la captura y en el informe HTML. Señala dónde se queda atascado, dónde no se ve el foco y qué controles no se alcanzan. Lo dudoso, como un orden extraño, queda para que lo mire una persona. No pulsa botones, así que no revisa lo que se abre al pulsar.
+
+### Cambiado
+
+- Las reglas nuevas del teclado cuentan como incidencias automáticas. Si usas `--fail-on-new`, la próxima auditoría puede fallar por problemas que ya estaban: revísalos y vuelve a generar la línea base con `--write-baseline`.
+
 ## 0.2.0 - 2026-12-30
 
 ### Añadido

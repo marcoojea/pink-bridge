@@ -418,6 +418,23 @@ test("los resultados con un detalle abierto pasan axe en claro, oscuro y a 320 p
   await expectNoHorizontalScroll(page);
 });
 
+test("el camino del teclado se ve sobre la captura y pasa axe en claro, oscuro y a 320 px", async ({
+  page,
+}) => {
+  await runDemo(page);
+  const toggle = page.getByRole("button", { name: "Ver el recorrido con el teclado" });
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText(/El tabulador para en \d+ sitios/)).toBeVisible();
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await expectNoAxeViolations(page);
+  }
+  await page.setViewportSize({ width: 320, height: 640 });
+  await expectNoAxeViolations(page);
+  await expectNoHorizontalScroll(page);
+});
+
 test("el informe descargable pasa axe en claro, oscuro y a 320 px, y numera como la web", async ({
   page,
 }) => {

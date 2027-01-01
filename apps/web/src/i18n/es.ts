@@ -326,6 +326,7 @@ export const es = {
     showing: (visible: number, total: number): string =>
       `Mostrando ${String(visible)} de ${count(total, "problema", "problemas")}.`,
     captureHint: "Pulsa un número para ver qué pasa ahí.",
+    showKeyboard: "Ver el recorrido con el teclado",
     captureScroll: "Captura de la página, con desplazamiento",
     captureLoading: "Cargando la captura…",
     captureFailed: "No se ha podido cargar la captura.",

@@ -10,7 +10,15 @@ import { InMemoryAnalysisStore, type AnalysisRecord } from "../analysis/store.js
 const FIXTURE = fileURLToPath(
   new URL("../../../../tests/fixtures/demo/index.html", import.meta.url),
 );
-const EXPECTED_RULES = ["button-name", "color-contrast", "heading-order", "image-alt", "link-name"];
+const EXPECTED_RULES = [
+  "button-name",
+  "color-contrast",
+  "heading-order",
+  "image-alt",
+  "keyboard-focus-visible",
+  "keyboard-unreachable",
+  "link-name",
+];
 
 let bridge: PinkBridgeApp;
 
@@ -118,7 +126,11 @@ describe("POST /api/analyses: ciclo completo", () => {
     });
     const criticalRules = critical.json<{ items: { ruleId: string; impact: string }[] }>().items;
     expect(criticalRules.every((item) => item.impact === "critical")).toBe(true);
-    expect(criticalRules.map((item) => item.ruleId).sort()).toEqual(["button-name", "image-alt"]);
+    expect(criticalRules.map((item) => item.ruleId).sort()).toEqual([
+      "button-name",
+      "image-alt",
+      "keyboard-unreachable",
+    ]);
 
     const byRule = await bridge.app.inject({
       method: "GET",

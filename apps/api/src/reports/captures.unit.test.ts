@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { groupFindings, type Finding } from "@pink-bridge/shared";
-import { renderCaptures, renderCrop, renderImages, type ReportCapture } from "./captures.js";
+import {
+  renderCaptures,
+  renderCrop,
+  renderImages,
+  renderKeyboard,
+  type ReportCapture,
+} from "./captures.js";
 
 const ID = "6f0c1f39-5f0c-4c39-9b0f-0a3f0a7b1a11";
 
@@ -92,6 +98,44 @@ describe("renderCaptures", () => {
     expect(renderCaptures([capture], groupFindings([finding()]), "en")).toContain(
       "There is no issue to point to in this screenshot.",
     );
+  });
+});
+
+describe("renderKeyboard", () => {
+  const walked: ReportCapture = {
+    ...capture,
+    viewport: "desktop",
+    width: 1280,
+    keyboard: {
+      complete: true,
+      stops: [
+        { box: { x: 10, y: 10, width: 80, height: 20 } },
+        { box: { x: 10, y: 200, width: 80, height: 20 }, problem: "focus" },
+      ],
+      unreachable: [{ x: 10, y: 400, width: 80, height: 20 }],
+    },
+  };
+
+  it("no añade nada si no se recorrió ninguna página con el teclado", () => {
+    expect(renderKeyboard([capture], "es")).toBe("");
+  });
+
+  it("numera las paradas y separa las que fallan y lo que no se alcanza", () => {
+    const html = renderKeyboard([capture, walked], "es");
+    expect([...html.matchAll(/<text[^>]*>([^<]+)</g)].map(([, text]) => text)).toEqual([
+      "✕",
+      "1",
+      "2",
+    ]);
+    expect(html.match(/class="stop failed"/g)).toHaveLength(2);
+    expect(html).toContain("El tabulador para en 2 sitios.");
+    expect(html).not.toContain("<details>");
+  });
+
+  it("pliega las demás páginas", () => {
+    expect(
+      renderKeyboard([walked, { ...walked, index: 1 }], "en").match(/<details>/g),
+    ).toHaveLength(1);
   });
 });
 

@@ -1441,6 +1441,64 @@ button.pin:active:not(:disabled, [aria-disabled="true"]) {
   background: #d1005b;
 }
 
+.keyboard-toggle {
+  margin-bottom: 16px;
+}
+
+.keyboard-toggle[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px currentcolor;
+}
+
+/* Como los números de la captura: colores fijos, sin depender del tema. */
+.keyboard-path {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.keyboard-path * {
+  vector-effect: non-scaling-stroke;
+}
+
+.keyboard-path polyline {
+  fill: none;
+  stroke: #111113;
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+
+.keyboard-path circle,
+.keyboard-path .keyboard-failed {
+  fill: #111113;
+  stroke: #ffffff;
+  stroke-width: 2;
+}
+
+.keyboard-path .keyboard-failed {
+  fill: #d1005b;
+}
+
+.keyboard-path .keyboard-missed,
+.keyboard-path .keyboard-missed-halo {
+  fill: none;
+  stroke: #d1005b;
+  stroke-width: 3;
+}
+
+.keyboard-path .keyboard-missed-halo {
+  stroke: #ffffff;
+  stroke-width: 7;
+}
+
+.keyboard-path text {
+  fill: #ffffff;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
 .results-list {
   flex: 1 1 25rem;
   min-width: 0;

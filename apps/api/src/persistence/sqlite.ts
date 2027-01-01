@@ -1,5 +1,11 @@
 import Database from "better-sqlite3";
-import type { AnalysisStatus, Finding, ReviewState, Screenshot } from "@pink-bridge/shared";
+import {
+  keyboardPathSchema,
+  type AnalysisStatus,
+  type Finding,
+  type ReviewState,
+  type Screenshot,
+} from "@pink-bridge/shared";
 import {
   AnalysisStoreError,
   type AnalysisPatch,
@@ -108,6 +114,11 @@ const MIGRATIONS: readonly Migration[] = [
         PRIMARY KEY (analysis_id, position)
       );
     `,
+  },
+  {
+    version: 5,
+    name: "recorrido-con-teclado",
+    sql: `ALTER TABLE screenshots ADD COLUMN keyboard_json TEXT;`,
   },
 ];
 
@@ -391,8 +402,8 @@ export class SqliteAnalysisStore implements AnalysisStore {
 
   insertScreenshots(analysisId: string, screenshots: readonly ScreenshotRecord[]): Promise<void> {
     const insert = this.db.prepare(
-      `INSERT INTO screenshots (analysis_id, position, page_url, viewport, width, height, data)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO screenshots (analysis_id, position, page_url, viewport, width, height, data, keyboard_json)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
     );
     try {
       this.db.transaction(() => {
@@ -405,6 +416,7 @@ export class SqliteAnalysisStore implements AnalysisStore {
             item.width,
             item.height,
             item.data,
+            item.keyboard === undefined ? null : JSON.stringify(item.keyboard),
           );
         }
       })();
@@ -419,11 +431,18 @@ export class SqliteAnalysisStore implements AnalysisStore {
   listScreenshots(analysisId: string): Promise<Screenshot[]> {
     const rows = this.db
       .prepare(
-        `SELECT position AS "index", page_url AS pageUrl, viewport, width, height
+        `SELECT position AS "index", page_url AS pageUrl, viewport, width, height, keyboard_json
          FROM screenshots WHERE analysis_id = ? ORDER BY position`,
       )
-      .all(analysisId) as Screenshot[];
-    return Promise.resolve(rows);
+      .all(analysisId) as (Screenshot & { keyboard_json: string | null })[];
+    return Promise.resolve(
+      rows.map(({ keyboard_json, ...row }) => ({
+        ...row,
+        ...(keyboard_json !== null
+          ? { keyboard: keyboardPathSchema.parse(JSON.parse(keyboard_json)) }
+          : {}),
+      })),
+    );
   }
 
   getScreenshotImage(analysisId: string, index: number): Promise<Buffer | undefined> {

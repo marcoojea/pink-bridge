@@ -45,10 +45,13 @@ describe("frases comunes de los problemas", () => {
         : typeof value === "function"
           ? [1, 2].map((n) => (value as (...values: unknown[]) => string)(n, n))
           : Object.values(value as object).flatMap(phrases);
-    const english = phrases(PROBLEM_TEXTS.en);
-    expect(english.length).toBe(phrases(PROBLEM_TEXTS.es).length);
+    // El resumen del teclado recibe un recorrido, no números: se prueba en keyboard.unit.test.ts.
+    const all = (language: "es" | "en"): string[] =>
+      phrases({ ...PROBLEM_TEXTS[language], keyboardSummary: "-" });
+    const english = all("en");
+    expect(english.length).toBe(all("es").length);
     expect(english.filter((text) => /[áéíóúñ¿¡«»]/i.test(text))).toEqual([]);
-    expect([...english, ...phrases(PROBLEM_TEXTS.es)]).not.toContain("");
+    expect([...english, ...all("es")]).not.toContain("");
   });
 
   it("usa el título llano y, si no lo hay, el nombre de la regla", () => {

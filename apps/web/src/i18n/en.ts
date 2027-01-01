@@ -314,6 +314,7 @@ export const en: Texts = {
     showing: (visible: number, total: number): string =>
       `Showing ${String(visible)} of ${count(total, "problem", "problems")}.`,
     captureHint: "Choose a number to see what’s wrong there.",
+    showKeyboard: "Show the keyboard path",
     captureScroll: "Scrollable screenshot of the page",
     captureLoading: "Loading the screenshot…",
     captureFailed: "The screenshot could not be loaded.",

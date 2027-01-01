@@ -35,6 +35,11 @@ export const REPORT_STYLES = `
     rect { fill: none; stroke: #d1005b; stroke-width: 3; vector-effect: non-scaling-stroke; }
     rect.halo { stroke: #ffffff; stroke-width: 6; }
     .pin { position: absolute; left: var(--x); top: var(--y); display: grid; place-items: center; min-width: 28px; height: 28px; border: 2px solid #ffffff; border-radius: 14px; background: #111113; color: #ffffff; font-size: 0.875rem; font-variant-numeric: tabular-nums; line-height: 1; text-decoration: none; transform: translate(-50%, -50%); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    p + .keyboard { margin-top: 0.75rem; }
+    .keyboard polyline { fill: none; stroke: #111113; stroke-width: 2; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; }
+    .stop circle, .stop rect { fill: #111113; stroke: #ffffff; stroke-width: 2; vector-effect: non-scaling-stroke; }
+    .stop.failed rect { fill: #d1005b; }
+    .stop text { fill: #ffffff; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
     @container (max-width: 40rem) { .pin { left: var(--sx); top: var(--sy); } }
     .problems { padding: 0; list-style: none; }
     .problem { padding-block: 1.5rem; border-top: 1px solid var(--border); scroll-margin-top: 1rem; }

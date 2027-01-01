@@ -140,6 +140,27 @@ export const RULES_EN: Readonly<Record<string, RuleText>> = {
     description: "An interactive control contains other interactive controls.",
     recommendation: "Do not nest interactive controls; make them sibling elements.",
   },
+  "keyboard-trap": {
+    description:
+      "Keyboard focus enters this element and neither Tab nor Escape gets it out: the rest of the page is out of reach.",
+    recommendation:
+      "Do not block the Tab key in keyboard handlers, or let Escape leave the element and say so.",
+  },
+  "keyboard-focus-visible": {
+    description: "The element receives keyboard focus, but nothing changes on screen.",
+    recommendation:
+      "Do not remove the outline without another indicator; define a clear :focus-visible style.",
+  },
+  "keyboard-unreachable": {
+    description: "This control works with a mouse, but the Tab key does not reach it.",
+    recommendation:
+      'Use button or a with href. If that is not possible, add role, tabindex="0" and respond to Enter and Space.',
+  },
+  "keyboard-order": {
+    description: "When pressing Tab, focus jumps to an element shown before the previous one.",
+    recommendation:
+      "Make the HTML order match the visual order; avoid order, row-reverse and positive tabindex.",
+  },
 };
 
 const GENERIC_RECOMMENDATION_EN =

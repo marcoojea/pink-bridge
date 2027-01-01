@@ -138,6 +138,26 @@ export const viewportNameSchema = z.enum(VIEWPORT_NAMES);
 export type ViewportName = z.infer<typeof viewportNameSchema>;
 
 /** Captura de una página en un tamaño de ventana. La imagen se pide aparte, por su índice. */
+/** Problemas de una parada del recorrido con teclado: atasco, foco invisible u orden dudoso. */
+export const KEYBOARD_PROBLEMS = ["trap", "focus", "order"] as const;
+
+/** Camino del tabulador por la página, en las coordenadas de la captura. */
+export const keyboardPathSchema = z
+  .object({
+    /** Falso si no llegó al final: por un atasco, una ventana abierta o falta de tiempo. */
+    complete: z.boolean(),
+    /** En orden. La posición es null si esa parada no se ve en la captura. */
+    stops: z.array(
+      z
+        .object({ box: boxSchema.nullable(), problem: z.enum(KEYBOARD_PROBLEMS).optional() })
+        .strict(),
+    ),
+    /** Lo que se puede pulsar con el ratón y el tabulador no alcanza. */
+    unreachable: z.array(boxSchema),
+  })
+  .strict();
+export type KeyboardPath = z.infer<typeof keyboardPathSchema>;
+
 export const screenshotSchema = z
   .object({
     index: z.number().int().nonnegative(),
@@ -145,6 +165,8 @@ export const screenshotSchema = z
     viewport: viewportNameSchema,
     width: z.number().int().positive(),
     height: z.number().int().positive(),
+    /** Solo en escritorio. Ausente en auditorías anteriores al recorrido con teclado. */
+    keyboard: keyboardPathSchema.optional(),
   })
   .strict();
 export type Screenshot = z.infer<typeof screenshotSchema>;

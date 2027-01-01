@@ -58,12 +58,13 @@ function writeAnalysis(run: AuditRun, now: string): void {
   writeJson(
     join(folder, "screenshots.json"),
     listScreenshotsResponseSchema.parse({
-      items: run.screenshots.map(({ index, pageUrl, viewport, width, height }) => ({
+      items: run.screenshots.map(({ index, pageUrl, viewport, width, height, keyboard }) => ({
         index,
         pageUrl,
         viewport,
         width,
         height,
+        ...(keyboard !== undefined ? { keyboard } : {}),
       })),
     }),
   );
