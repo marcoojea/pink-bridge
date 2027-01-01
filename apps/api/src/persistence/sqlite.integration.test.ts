@@ -254,13 +254,32 @@ describe("capturas", () => {
   });
 });
 
+describe("revisión de criterios", () => {
+  it("conserva una decisión por criterio tras reabrir la base de datos", async () => {
+    const analysis = record();
+    await store.insertAnalysis(analysis);
+    const first = {
+      criterion: "1.1.1",
+      status: "fail" as const,
+      note: "Falta el texto del logotipo.",
+      updatedAt: "2026-11-12T10:00:00.000Z",
+    };
+    const second = { ...first, status: "pass" as const, note: null };
+    await store.upsertCriterionReview(analysis.id, first);
+    await store.upsertCriterionReview(analysis.id, second);
+    store.close();
+    store = new SqliteAnalysisStore(openDatabase(databasePath));
+    expect(await store.listCriterionReviews(analysis.id)).toEqual([second]);
+  });
+});
+
 describe("migraciones", () => {
   it("son idempotentes: una segunda ejecución no aplica nada", () => {
     const db = openDatabase(databasePath);
     try {
       expect(migrate(db)).toEqual([]);
       const rows = db.prepare("SELECT version FROM schema_migrations").all();
-      expect(rows).toHaveLength(5);
+      expect(rows).toHaveLength(6);
     } finally {
       db.close();
     }

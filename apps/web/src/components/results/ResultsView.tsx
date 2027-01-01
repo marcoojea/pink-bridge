@@ -8,18 +8,20 @@ import {
   headlineOf,
   NO_FILTERS,
   type Analysis,
+  type CriterionReview,
   type Finding,
   type FindingFilters,
   type ProblemGroup,
   type ReviewState,
   type Screenshot,
 } from "@pink-bridge/shared";
-import { getFindings, getReviews, getScreenshots } from "../../api/client.js";
+import { getCriteria, getFindings, getReviews, getScreenshots } from "../../api/client.js";
 import { messageOf } from "../../errors.js";
 import { useTexts } from "../../i18n/index.js";
 import { formatDate } from "../../labels.js";
 import { hashParams, setHashParams } from "../../router.js";
 import { CapturePane } from "./CapturePane.js";
+import { CriteriaReview } from "./CriteriaReview.js";
 import { MoreOptions } from "./MoreOptions.js";
 import { filtersFromParams, ProblemFilters } from "./ProblemFilters.js";
 import { problemButtonId, ProblemItem } from "./ProblemItem.js";
@@ -28,20 +30,23 @@ import { SharePanel } from "./SharePanel.js";
 interface Loaded {
   readonly findings: readonly Finding[];
   readonly reviews: Readonly<Record<string, ReviewState>>;
+  readonly criteria: readonly CriterionReview[];
   readonly captures: readonly Screenshot[];
   readonly capturesFailed: boolean;
 }
 
 async function load(id: string, signal: AbortSignal): Promise<Loaded> {
-  const [findings, reviews, captures] = await Promise.all([
+  const [findings, reviews, criteria, captures] = await Promise.all([
     getFindings(id, {}, signal),
     getReviews(id, signal),
+    getCriteria(id, signal),
     // Sin capturas el resultado sigue siendo útil: el fallo se avisa en su sitio.
     getScreenshots(id, signal).catch(() => null),
   ]);
   return {
     findings,
     reviews: Object.fromEntries(reviews.map((review) => [review.findingId, review])),
+    criteria,
     captures: captures ?? [],
     capturesFailed: captures === null,
   };
@@ -200,8 +205,8 @@ function Results({
     setOpenerId(null);
   }
 
-  function openFromCapture(group: ProblemGroup): void {
-    setOpenerId(`punto-${String(group.number)}`);
+  function openFrom(opener: string, group: ProblemGroup): void {
+    setOpenerId(opener);
     // El detalle tiene que estar pintado antes de mover el foco, o la página se desplaza mal.
     flushSync(() => {
       setChosenKey(group.key);
@@ -272,7 +277,7 @@ function Results({
             onSelect={(key) => {
               const group = visible.find((item) => item.key === key);
               if (group) {
-                openFromCapture(group);
+                openFrom(`punto-${String(group.number)}`, group);
               }
             }}
           />
@@ -308,6 +313,17 @@ function Results({
           )}
         </div>
       </div>
+      <CriteriaReview
+        analysisId={analysis.id}
+        findings={data.findings}
+        groups={groups}
+        initialReviews={data.criteria}
+        onOpenProblem={(group, opener) => {
+          // Un filtro puesto podría esconder justo el problema que se quiere ver.
+          changeFilters(NO_FILTERS);
+          openFrom(opener, group);
+        }}
+      />
       <p className="hint">{t.analysis.disclaimer}</p>
       <MoreOptions
         analysis={analysis}

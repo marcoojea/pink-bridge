@@ -56,7 +56,7 @@ function stubResults(
   screenshots: { status: number; body: unknown } = { status: 200, body: { items: [] } },
 ) {
   return stubFetch((url) => {
-    if (url.endsWith("/reviews")) return { status: 200, body: { items: [] } };
+    if (/\/(reviews|criteria)$/.test(url)) return { status: 200, body: { items: [] } };
     if (url.endsWith("/screenshots")) return screenshots;
     if (url.includes("/screenshots/")) return { status: 404, body: {} };
     if (url.includes("/findings?")) {
@@ -215,7 +215,8 @@ describe("Análisis", () => {
   it("muestra el progreso con la etapa actual y hace sondeo hasta completar", async () => {
     let calls = 0;
     stubFetch((url) => {
-      if (/\/(reviews|screenshots)$/.test(url)) return { status: 200, body: { items: [] } };
+      if (/\/(reviews|criteria|screenshots)$/.test(url))
+        return { status: 200, body: { items: [] } };
       if (/\/findings\?|analyses\?/.test(url)) return { status: 200, body: EMPTY_PAGE };
       calls += 1;
       if (calls === 1) {

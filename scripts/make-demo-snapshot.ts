@@ -55,6 +55,7 @@ function writeAnalysis(run: AuditRun, now: string): void {
     offset: 0,
   });
   writeJson(join(folder, "reviews.json"), { items: [] });
+  writeJson(join(folder, "criteria.json"), { items: [] });
   writeJson(
     join(folder, "screenshots.json"),
     listScreenshotsResponseSchema.parse({

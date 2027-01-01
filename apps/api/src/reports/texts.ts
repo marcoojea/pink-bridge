@@ -1,4 +1,10 @@
-import type { Finding, Language, ReviewState, ViewportName } from "@pink-bridge/shared";
+import type {
+  CriterionStatus,
+  Finding,
+  Language,
+  ReviewState,
+  ViewportName,
+} from "@pink-bridge/shared";
 
 interface ReportTexts {
   readonly title: string;
@@ -28,6 +34,16 @@ interface ReportTexts {
   readonly reviewStatuses: Readonly<Record<ReviewState["status"], string>>;
   readonly kinds: Readonly<Record<Finding["kind"], string>>;
   readonly impacts: Readonly<Record<Finding["impact"], string>>;
+  readonly criteria: {
+    readonly title: string;
+    readonly lead: string;
+    readonly nobody: string;
+    readonly statuses: Readonly<Record<CriterionStatus, string>>;
+    readonly sources: Readonly<Record<"person" | "automatic", string>>;
+    readonly failures: string;
+    readonly discarded: string;
+    readonly doubts: string;
+  };
   readonly limits: string;
   /** Límites metodológicos que todo informe incluye. Es el texto del JSON. */
   readonly limitations: readonly string[];
@@ -76,6 +92,22 @@ export const REPORT_TEXTS: Readonly<Record<Language, ReportTexts>> = {
       moderate: "Moderado",
       minor: "Menor",
       unknown: "Sin clasificar",
+    },
+    criteria: {
+      title: "Revisión con WCAG 2.2, niveles A y AA",
+      lead: "Resultado de los 55 criterios. «Sin comprobar» no significa que se cumpla.",
+      nobody:
+        "Nadie ha revisado todavía a mano los 55 criterios. Este informe solo recoge lo que encuentra la revisión automática.",
+      statuses: {
+        pass: "Cumple",
+        fail: "Falla",
+        not_applicable: "No aplica",
+        not_checked: "Sin comprobar",
+      },
+      sources: { person: "lo ha decidido una persona", automatic: "revisión automática" },
+      failures: "Problemas encontrados:",
+      discarded: "Lo ha decidido una persona aunque la revisión automática encontró:",
+      doubts: "La revisión automática no está segura de:",
     },
     limits: "Lo que esta revisión no puede decirte",
     limitations: [
@@ -135,6 +167,22 @@ export const REPORT_TEXTS: Readonly<Record<Language, ReportTexts>> = {
       moderate: "Moderate",
       minor: "Minor",
       unknown: "Unclassified",
+    },
+    criteria: {
+      title: "Review against WCAG 2.2, levels A and AA",
+      lead: "Outcome for the 55 criteria. “Not checked” does not mean it is met.",
+      nobody:
+        "Nobody has reviewed the 55 criteria by hand yet. This report only covers what the automatic review finds.",
+      statuses: {
+        pass: "Met",
+        fail: "Not met",
+        not_applicable: "Not applicable",
+        not_checked: "Not checked",
+      },
+      sources: { person: "decided by a person", automatic: "automatic review" },
+      failures: "Problems found:",
+      discarded: "Decided by a person although the automatic review found:",
+      doubts: "The automatic review is not sure about:",
     },
     limits: "What this check cannot tell you",
     limitations: [

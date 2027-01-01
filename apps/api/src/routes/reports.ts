@@ -65,7 +65,7 @@ export function registerReportRoutes(
       }
       const filename = `pink-bridge-${params.data.id}.${query.data.format}`;
       // Un análisis completado no cambia; solo cambian sus revisiones. La clave lo refleja.
-      const key = `${params.data.id}|${query.data.format}|${query.data.lang}|${digest(data.reviews)}`;
+      const key = `${params.data.id}|${query.data.format}|${query.data.lang}|${digest([data.reviews, data.criteria])}`;
       // Con capturas pesa varios MB: ni se guarda en la caché ni se busca en ella.
       const captures =
         query.data.format === "html" && query.data.images === "1"
@@ -79,6 +79,7 @@ export function registerReportRoutes(
           data.reviews,
           new Date().toISOString(),
           query.data.lang,
+          data.criteria,
         );
         body =
           query.data.format === "html"
