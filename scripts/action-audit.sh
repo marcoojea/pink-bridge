@@ -33,6 +33,18 @@ fi
 report="$(absolute "${PB_REPORT:-pink-bridge-report}")"
 args+=(--report "$report")
 
+# El comentario va a la carpeta temporal del runner; se borra antes para no publicar uno anterior.
+comment=""
+if [ "${PB_COMMENT:-false}" = "true" ]; then
+  if [ -n "${PB_BASELINE:-}" ]; then
+    comment="${RUNNER_TEMP:-${TMPDIR:-/tmp}}/pink-bridge-comment.md"
+    rm -f "$comment"
+    args+=(--comment "$comment")
+  else
+    echo "::warning title=Pink Bridge::No comment: it needs a baseline to compare with."
+  fi
+fi
+
 # La dirección va al final y tras «--»: un valor que empiece por «-» no se lee como opción.
 if [ -n "${PB_URL:-}" ]; then
   args+=(-- "$PB_URL")
@@ -51,5 +63,9 @@ if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
 fi
 if [ -n "${GITHUB_OUTPUT:-}" ]; then
   printf 'report=%s\nexit-code=%s\n' "$report" "$code" >>"$GITHUB_OUTPUT"
+  # Si la auditoría no terminó no hay archivo, y entonces no se comenta nada.
+  if [ -n "$comment" ] && [ -s "$comment" ]; then
+    printf 'comment=%s\n' "$comment" >>"$GITHUB_OUTPUT"
+  fi
 fi
 exit "$code"

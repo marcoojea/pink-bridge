@@ -45,15 +45,18 @@ jobs:
 
 Desde ese momento, el trabajo falla cuando aparece un problema nuevo grave o crítico. El resumen sale en la propia ejecución y el informe HTML completo, en el artefacto.
 
-| Entrada          | Qué hace                                                             | Por defecto          |
-| ---------------- | -------------------------------------------------------------------- | -------------------- |
-| `url`            | Página pública que se audita                                         |                      |
-| `baseline`       | Línea base con la que comparar. Falla si hay incidencias nuevas      |                      |
-| `write-baseline` | Guarda el resultado actual como línea base                           |                      |
-| `min-impact`     | Gravedad que hace fallar: `critical`, `serious`, `moderate`, `minor` | `serious`            |
-| `max-pages`      | Páginas del mismo sitio, de 1 a 10                                   | `1`                  |
-| `report`         | Carpeta para `report.html` y `report.json`                           | `pink-bridge-report` |
-| `language`       | `en` o `es`                                                          | `en`                 |
+| Entrada          | Qué hace                                                              | Por defecto          |
+| ---------------- | --------------------------------------------------------------------- | -------------------- |
+| `url`            | Página pública que se audita                                          |                      |
+| `baseline`       | Línea base con la que comparar. Falla si hay incidencias nuevas       |                      |
+| `write-baseline` | Guarda el resultado actual como línea base                            |                      |
+| `min-impact`     | Gravedad que hace fallar: `critical`, `serious`, `moderate`, `minor`  | `serious`            |
+| `max-pages`      | Páginas del mismo sitio, de 1 a 10                                    | `1`                  |
+| `report`         | Carpeta para `report.html` y `report.json`                            | `pink-bridge-report` |
+| `language`       | `en` o `es`                                                           | `en`                 |
+| `comment`        | Con `true`, comenta en el pull request (no está en `v0.2.0` ni antes) | `false`              |
+
+Con `comment: true` y una línea base, Pink Bridge deja un comentario en el pull request con los problemas nuevos y los que ya no están, y lo actualiza en cada subida. El trabajo necesita `pull-requests: write` en `permissions`. En los pull requests que vienen de un fork no comenta, porque GitHub les da un token de solo lectura.
 
 ## En tu ordenador
 

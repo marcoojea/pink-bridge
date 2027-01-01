@@ -37,6 +37,8 @@ describe("parseCliArgs", () => {
       "--include-review",
       "--report",
       "informe",
+      "--comment",
+      "comentario.md",
       "--max-pages",
       "4",
       "--pause-ms",
@@ -49,6 +51,7 @@ describe("parseCliArgs", () => {
       minImpact: "critical",
       includeReview: true,
       report: "informe",
+      comment: "comentario.md",
       maxPages: 4,
       pauseMs: 0,
     });

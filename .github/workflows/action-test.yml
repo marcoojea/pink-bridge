@@ -8,6 +8,7 @@ on:
     paths:
       - action.yml
       - scripts/action-audit.sh
+      - scripts/action-comment.sh
       - apps/api/src/**
       - packages/shared/src/**
       - package-lock.json
@@ -20,6 +21,9 @@ jobs:
   action:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write # comentario con lo nuevo y lo resuelto
     steps:
       - uses: actions/checkout@v7
 
@@ -29,6 +33,8 @@ jobs:
         with:
           demo-site: "true"
           baseline: .github/a11y/baseline-demo.json
+          language: es
+          comment: "true"
 
       - name: Comprobar que existe el informe
         env:

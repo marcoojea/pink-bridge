@@ -34,6 +34,12 @@ inputs:
     description: "Language of the output and the reports: en or es."
     required: false
     default: en
+  comment:
+    description: >-
+      Set to true to comment on the pull request with what is new and what is resolved.
+      Needs a baseline and the pull-requests: write permission.
+    required: false
+    default: "false"
   demo-site:
     description: Set to true to audit the bundled demo site, without network access.
     required: false
@@ -86,4 +92,16 @@ runs:
         PB_REPORT: ${{ inputs.report }}
         PB_LANGUAGE: ${{ inputs.language }}
         PB_DEMO_SITE: ${{ inputs.demo-site }}
+        PB_COMMENT: ${{ inputs.comment }}
       run: bash "$GITHUB_ACTION_PATH/scripts/action-audit.sh"
+
+    # Paso aparte: el token solo lo ve quien comenta, no el proceso que abre la web auditada.
+    - name: Comment on the pull request
+      if: ${{ !cancelled() && steps.audit.outputs.comment != '' && github.event.pull_request.number }}
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        PB_COMMENT_FILE: ${{ steps.audit.outputs.comment }}
+        PB_PULL_REQUEST: ${{ github.event.pull_request.number }}
+        PB_COMMIT: ${{ github.event.pull_request.head.sha }}
+      run: bash "$GITHUB_ACTION_PATH/scripts/action-comment.sh"

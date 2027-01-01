@@ -2,6 +2,12 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## Sin publicar
+
+### Añadido
+
+- La GitHub Action puede comentar en el pull request qué problemas son nuevos y cuáles ya no están, y actualiza ese mismo comentario en cada subida. Se activa con `comment: true`. En el CLI, `--comment <archivo>` escribe el mismo texto.
+
 ## 0.2.0 - 2026-12-30
 
 ### Añadido

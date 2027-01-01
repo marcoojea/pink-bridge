@@ -100,8 +100,15 @@ describe("CLI audit (sitio de demostración)", () => {
     const reducedPath = join(folder, "reducida.json");
     await writeFile(reducedPath, JSON.stringify(reduced), "utf8");
 
-    const result = await run([...DEMO, "--baseline", reducedPath, "--fail-on-new"]);
+    const commentPath = join(folder, "comentario.md");
+    const result = await run([
+      ...DEMO,
+      ...["--baseline", reducedPath, "--fail-on-new", "--comment", commentPath],
+    ]);
     expect(result.code).toBe(EXIT.newFindings);
+    const comment = await readFile(commentPath, "utf8");
+    expect(comment).toContain("<!-- pink-bridge https://demo.pinkbridge.test/ -->");
+    expect(comment).toContain("#### Nuevas: 1");
     expect(result.out).toContain("(bloquea el CI)");
     expect(result.out).toContain("Resultado: FALLO.");
 
