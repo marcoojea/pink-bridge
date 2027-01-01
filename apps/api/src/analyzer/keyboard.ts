@@ -19,7 +19,7 @@ const nodeSchema = z.object({ target: z.array(z.string()).min(1), html: z.string
 const stepSchema = z.object({
   status: z.enum(["new", "repeat", "inner", "end"]),
   index: z.number().int(),
-  focus: z.enum(["visible", "compare", "skip"]),
+  focus: z.enum(["visible", "compare", "compare-empty", "skip"]),
   jump: z.boolean(),
 });
 const unreachedSchema = z.array(nodeSchema.extend({ certain: z.boolean() }));
@@ -114,7 +114,9 @@ const WALKER = `(() => {
   const focusCheck = (element) => {
     if (element.matches(INNER_STOPS) || element.matches(TEXT_FIELDS)) return "skip";
     if (ancestor(element, (node) => node.getAttribute("aria-hidden") === "true")) return "skip";
-    if (!visible(element)) return "compare";
+    if (!visible(element)) {
+      return [...element.querySelectorAll("*")].some(visible) ? "compare" : "compare-empty";
+    }
     const style = getComputedStyle(element);
     const transparent = /^rgba\\(.*, 0\\)$/.test(style.outlineColor);
     if (style.outlineStyle !== "none" && parseFloat(style.outlineWidth) > 0 && !transparent) {
@@ -290,9 +292,20 @@ async function press(page: Page, walker: JSHandle<Walker>, key: string): Promise
 }
 
 /** Compara la pantalla con el foco puesto y quitado. Ante la duda, el foco se da por visible. */
-async function focusIsInvisible(page: Page, walker: JSHandle<Walker>): Promise<boolean> {
+async function focusIsInvisible(
+  page: Page,
+  walker: JSHandle<Walker>,
+  isEmpty: boolean,
+): Promise<boolean> {
   // Las animaciones se dan por terminadas: una sombra que aparece poco a poco también cuenta.
-  const look = () => page.screenshot({ animations: "disabled", scale: "css", timeout: 3_000 });
+  // El borde de un elemento vacío es, según el sistema, nada o una raya: no dice dónde está el foco.
+  const look = () =>
+    page.screenshot({
+      animations: "disabled",
+      scale: "css",
+      timeout: 3_000,
+      ...(isEmpty ? { style: ":focus { outline: none !important; }" } : {}),
+    });
   const focused = await look();
   const blurred = (await walker.evaluate((w) => w.blur())) === true ? await look() : null;
   await walker.evaluate((w) => w.refocus());
@@ -317,7 +330,8 @@ async function walk(page: Page, deadline: number): Promise<KeyboardWalk> {
       return;
     }
     count = step.index + 1;
-    if (step.focus === "compare" && (await focusIsInvisible(page, walker))) {
+    const isEmpty = step.focus === "compare-empty";
+    if ((isEmpty || step.focus === "compare") && (await focusIsInvisible(page, walker, isEmpty))) {
       problems.focus.push(step.index);
     }
     if (step.jump) {

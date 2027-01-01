@@ -61,6 +61,24 @@ describe("recorrido con el teclado (integración con Chromium)", () => {
     });
   }, 60_000);
 
+  it("la raya que dibuja el foco en un enlace vacío no cuenta como foco visible", async () => {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    try {
+      await page.setContent(`<!doctype html><html lang="es"><style>
+        a:focus { outline: 2px solid #000; }
+        #photo span { position: absolute; top: 200px; width: 80px; height: 40px; background: #ccc; }
+        #check { position: absolute; width: 1px; height: 1px; opacity: 0; }
+        #check:focus + label { background: #ff0; }
+        </style><p>Ver <a id="empty" href="/vacio"></a></p>
+        <a id="photo" href="/foto"><span></span></a>
+        <input id="check" type="checkbox"><label for="check">Acepto</label></html>`);
+      const walk = await walkKeyboard(page, WALK_MS);
+      expect(found(walk?.violations)).toEqual({ "keyboard-focus-visible": ["#empty"] });
+    } finally {
+      await page.close();
+    }
+  }, 60_000);
+
   it("sin tiempo para recorrerla, no da ningún resultado", async () => {
     expect(await walkFixture("", 100)).toBeNull();
   }, 60_000);
