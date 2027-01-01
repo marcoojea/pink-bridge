@@ -35,6 +35,8 @@ interface ReportTexts {
   readonly kinds: Readonly<Record<Finding["kind"], string>>;
   readonly impacts: Readonly<Record<Finding["impact"], string>>;
   readonly criteria: {
+    readonly screenReader: string;
+    readonly unheard: string;
     readonly title: string;
     readonly lead: string;
     readonly nobody: string;
@@ -94,6 +96,8 @@ export const REPORT_TEXTS: Readonly<Record<Language, ReportTexts>> = {
       unknown: "Sin clasificar",
     },
     criteria: {
+      screenReader: "Pruebas con lector de pantalla",
+      unheard: "Nadie ha probado la página con un lector de pantalla.",
       title: "Revisión con WCAG 2.2, niveles A y AA",
       lead: "Resultado de los 55 criterios. «Sin comprobar» no significa que se cumpla.",
       nobody:
@@ -169,6 +173,8 @@ export const REPORT_TEXTS: Readonly<Record<Language, ReportTexts>> = {
       unknown: "Unclassified",
     },
     criteria: {
+      screenReader: "Screen reader tests",
+      unheard: "Nobody has tried the page with a screen reader.",
       title: "Review against WCAG 2.2, levels A and AA",
       lead: "Outcome for the 55 criteria. “Not checked” does not mean it is met.",
       nobody:

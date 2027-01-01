@@ -1,12 +1,14 @@
 import { z } from "zod";
 import type { Finding } from "./analysis.js";
 import { CRITERIA, type Criterion } from "./criteria-catalog.js";
+import { SCREEN_READER_TESTS } from "./screen-reader.js";
 
 export const CRITERION_STATUSES = ["pass", "fail", "not_applicable", "not_checked"] as const;
 export const criterionStatusSchema = z.enum(CRITERION_STATUSES);
 export type CriterionStatus = z.infer<typeof criterionStatusSchema>;
 
-const KNOWN_CRITERIA = new Set(CRITERIA.map(({ id }) => id));
+// Las pruebas con lector de pantalla se guardan igual que los criterios, con identificador propio.
+const KNOWN_CRITERIA = new Set([...CRITERIA, ...SCREEN_READER_TESTS].map(({ id }) => id));
 export const criterionIdSchema = z
   .string()
   .refine((id) => KNOWN_CRITERIA.has(id), "El criterio no existe en WCAG 2.2 A y AA.");

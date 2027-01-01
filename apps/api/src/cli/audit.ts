@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import {
   analysisSchema,
@@ -20,10 +21,27 @@ import {
   runAnalysis,
   type RunOptions,
   type RunResult,
+  type StorageState,
 } from "../analyzer/runAnalysis.js";
 import { runSite, type SiteRunOptions, type SiteRunResult } from "../analyzer/site.js";
 import { normalizeTargetUrl } from "../analyzer/urlPolicy.js";
-import type { AuditCliOptions } from "./args.js";
+import { UsageError, type AuditCliOptions } from "./args.js";
+
+/** Lee el archivo de sesión de Playwright. Su contenido nunca se muestra ni se guarda. */
+export async function readSession(path: string): Promise<StorageState> {
+  try {
+    const state = JSON.parse(await readFile(path, "utf8")) as StorageState;
+    if (Array.isArray(state.cookies) && Array.isArray(state.origins)) {
+      return state;
+    }
+  } catch {
+    // El mensaje del analizador de JSON podría repetir parte de las cookies.
+  }
+  throw new UsageError(
+    `No se pudo leer la sesión «${path}».`,
+    `Could not read the session file "${path}".`,
+  );
+}
 
 /** Sitio de demostración incluido en el repositorio. Se sirve desde el propio motor, sin red. */
 export const DEMO_SITE_ROOT = fileURLToPath(
@@ -82,6 +100,9 @@ export async function runAudit(options: AuditCliOptions, deps: AuditDeps = {}): 
   const target = demo ? undefined : normalizeTargetUrl(options.url);
   const { url: normalizedUrl, mode } = auditTarget(options);
 
+  const storageState =
+    options.session === undefined ? undefined : await readSession(options.session);
+
   try {
     let findings: Finding[];
     let summary: AnalysisSummary;
@@ -95,6 +116,7 @@ export async function runAudit(options: AuditCliOptions, deps: AuditDeps = {}): 
       const run = await (deps.runPage ?? runAnalysis)({
         source: { kind: "url", url: target.url },
         probe: false,
+        ...(storageState !== undefined ? { storageState } : {}),
       });
       const normalized = normalizeAxeResults(run.raw, {
         analysisId,
@@ -109,6 +131,7 @@ export async function runAudit(options: AuditCliOptions, deps: AuditDeps = {}): 
           ? { demoSiteRoot: deps.demoSiteRoot ?? DEMO_SITE_ROOT }
           : { startUrl: normalizedUrl }),
         maxPages: options.maxPages,
+        ...(storageState !== undefined ? { storageState } : {}),
         viewports: VIEWPORTS,
         pauseMs: options.pauseMs,
         capture: deps.capture ?? false,

@@ -5,6 +5,7 @@ import {
   CRITERION_NOTE_MAX,
   CRITERION_STATUSES,
   criterionResults,
+  screenReaderResults,
   problemTitle,
   type CriterionResult,
   type CriterionReview,
@@ -52,6 +53,15 @@ export function CriteriaReview({
   const [reviews, setReviews] = useState(initialReviews);
   const results = criterionResults(findings, reviews);
   const counts = countCriteria(results);
+  const heard = screenReaderResults(reviews);
+  const unheard = heard.filter(({ status }) => status === "not_checked").length;
+
+  function save(review: CriterionReview): void {
+    setReviews((current) => [
+      ...current.filter(({ criterion }) => criterion !== review.criterion),
+      review,
+    ]);
+  }
 
   /** El siguiente sin comprobar después del indicado; al llegar al final, vuelve a empezar. */
   function openNext(after?: string): void {
@@ -106,12 +116,7 @@ export function CriteriaReview({
                   result={result}
                   groups={groups}
                   onOpenProblem={onOpenProblem}
-                  onSaved={(review) => {
-                    setReviews((current) => [
-                      ...current.filter(({ criterion }) => criterion !== review.criterion),
-                      review,
-                    ]);
-                  }}
+                  onSaved={save}
                   onNext={
                     results.some(
                       ({ status, criterion }) =>
@@ -128,13 +133,39 @@ export function CriteriaReview({
           </details>
         );
       })}
+      <h3>{t.criteria.screenReader}</h3>
+      <p>{t.criteria.screenReaderLead}</p>
+      <details className="more">
+        <summary>
+          {t.criteria.screenReaderSummary}{" "}
+          <span className="hint">{t.criteria.left(unheard, heard.length)}</span>
+        </summary>
+        <ul className="criteria-list">
+          {heard.map((result) => (
+            <CriterionItem
+              key={result.criterion.id}
+              analysisId={analysisId}
+              result={{ ...result, source: null, failures: [], doubts: [] }}
+              groups={groups}
+              onOpenProblem={onOpenProblem}
+              onSaved={save}
+              onNext={undefined}
+            />
+          ))}
+        </ul>
+      </details>
     </section>
   );
 }
 
 interface ItemProps {
   readonly analysisId: string;
-  readonly result: CriterionResult;
+  /** Un criterio de WCAG o una prueba con lector de pantalla, que no tiene nivel. */
+  readonly result: Omit<CriterionResult, "criterion"> & {
+    readonly criterion: Pick<CriterionResult["criterion"], "id" | "text"> & {
+      readonly level?: CriterionResult["criterion"]["level"];
+    };
+  };
   readonly groups: readonly ProblemGroup[];
   readonly onOpenProblem: (group: ProblemGroup, openerId: string) => void;
   readonly onSaved: (review: CriterionReview) => void;
@@ -160,8 +191,14 @@ function CriterionItem(props: ItemProps) {
       >
         <summary id={summaryId(criterion.id)}>
           <span>
-            {criterion.id} {criterion.text[language].name}{" "}
-            <span className="hint">{t.criteria.level(criterion.level)}</span>
+            {criterion.level === undefined ? (
+              criterion.text[language].name
+            ) : (
+              <>
+                {criterion.id} {criterion.text[language].name}{" "}
+                <span className="hint">{t.criteria.level(criterion.level)}</span>
+              </>
+            )}
           </span>{" "}
           <span className="criterion-status" data-status={status}>
             {t.criteria.statuses[status]}

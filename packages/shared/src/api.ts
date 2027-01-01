@@ -7,7 +7,7 @@ export const createAnalysisRequestSchema = z
   .object({
     url: z.string().min(1).max(MAX_URL_LENGTH).optional(),
     target: z.enum(["demo", "demo-site"]).optional(),
-    maxPages: z.number().int().min(1).max(10).optional(),
+    maxPages: z.number().int().min(1).max(50).optional(),
     submissionToken: z.uuid(),
     /** Guardar capturas de las páginas. Por defecto, sí. */
     screenshots: z.boolean().optional(),

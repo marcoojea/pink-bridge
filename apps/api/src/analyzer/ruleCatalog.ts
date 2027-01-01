@@ -136,6 +136,35 @@ export const RULE_CATALOG: Readonly<Record<string, RuleExplanation>> = {
     explanation: "Un control interactivo contiene otros controles interactivos.",
     recommendation: "Evita anidar controles interactivos; sepáralos en elementos hermanos.",
   },
+  "dialog-focus": {
+    explanation: "Al abrir la ventana, el foco del teclado se queda fuera de ella.",
+    recommendation:
+      "Mueve el foco al primer control de la ventana al abrirla y devuélvelo al cerrarla.",
+  },
+  "dialog-escape": {
+    explanation: "La ventana no se cierra con la tecla Escape.",
+    recommendation:
+      "Cierra la ventana con Escape o comprueba que hay otra forma clara de salir con teclado.",
+  },
+  "form-error-silent": {
+    explanation:
+      "Al enviar el formulario vacío cambia la pantalla, pero ningún campo se marca como erróneo ni se anuncia el error.",
+    recommendation:
+      "Marca los campos con aria-invalid, describe el error con aria-describedby y lleva el foco al primero o anúncialo con role=alert.",
+  },
+  "reflow-horizontal-scroll": {
+    explanation:
+      "A 320 píxeles de ancho hay que desplazarse en horizontal por culpa de este elemento.",
+    recommendation: "Usa anchos relativos, max-width: 100 % y deja que las filas salten de línea.",
+  },
+  "text-spacing-clipped": {
+    explanation: "Al aumentar el espaciado del texto, este elemento corta parte del contenido.",
+    recommendation: "No fijes alturas en cajas con texto; usa min-height y evita overflow: hidden.",
+  },
+  "text-resize-clipped": {
+    explanation: "Con el texto al 200 %, este elemento corta parte del contenido.",
+    recommendation: "Usa unidades relativas y no fijes la altura de las cajas con texto.",
+  },
   "keyboard-trap": {
     explanation:
       "El foco de teclado entra en este elemento y no sale ni con Tab ni con Escape: el resto de la página queda fuera de alcance.",

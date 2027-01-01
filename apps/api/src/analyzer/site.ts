@@ -9,7 +9,9 @@ import {
   type RunLimits,
   type RunResult,
   type RunSource,
+  type StorageState,
 } from "./runAnalysis.js";
+import { readSitemap, SIGNS_OUT } from "./sitemap.js";
 import type { Resolver } from "./ssrf.js";
 
 /** Tamaños de ventana del recorrido. */
@@ -56,6 +58,7 @@ export interface SiteRunOptions {
   readonly allowedPorts?: readonly number[];
   readonly limits?: Partial<RunLimits>;
   readonly testOnlyTrustedHosts?: readonly string[];
+  readonly storageState?: StorageState;
   /** Pausa entre lotes de páginas, para no saturar el sitio auditado. Por defecto, ninguna. */
   readonly pauseMs?: number;
   /** Guarda una captura por página y viewport. Por defecto, no. */
@@ -164,6 +167,7 @@ export async function runSite(options: SiteRunOptions): Promise<SiteRunResult> {
     ...(options.testOnlyTrustedHosts !== undefined
       ? { testOnlyTrustedHosts: options.testOnlyTrustedHosts }
       : {}),
+    ...(options.storageState !== undefined ? { storageState: options.storageState } : {}),
   });
 
   const queue: string[] = [startUrl];
@@ -176,8 +180,21 @@ export async function runSite(options: SiteRunOptions): Promise<SiteRunResult> {
   const pages: PageOutcome[] = [];
 
   try {
-    while (queue.length > 0 && visited.size < options.maxPages) {
+    // El mapa del sitio completa lo que no se alcanza siguiendo enlaces.
+    const mapped =
+      demo || options.maxPages === 1
+        ? []
+        : (await readSitemap(session, origin)).filter(
+            (url) => options.storageState === undefined || !SIGNS_OUT.test(url),
+          );
+    while ((queue.length > 0 || mapped.length > 0) && visited.size < options.maxPages) {
       const batch: string[] = [];
+      while (queue.length === 0 && mapped.length > 0) {
+        const url = normalizeLink(mapped.shift() ?? "", origin);
+        if (url !== null && !visited.has(url) && !reached.has(url)) {
+          queue.push(url);
+        }
+      }
       while (
         queue.length > 0 &&
         batch.length < PAGE_CONCURRENCY &&
@@ -253,6 +270,8 @@ export async function runSite(options: SiteRunOptions): Promise<SiteRunResult> {
           const next = normalizeLink(href, origin);
           if (
             next !== null &&
+            // Con sesión iniciada, seguir «salir» o «borrar» cambiaría la cuenta.
+            (options.storageState === undefined || !SIGNS_OUT.test(next)) &&
             !visited.has(next) &&
             !reached.has(next) &&
             !queue.includes(next) &&

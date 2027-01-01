@@ -227,6 +227,36 @@ export const PLAIN_EN: Readonly<Partial<Record<string, PlainText>>> = {
     what: "When you press Tab, the focus jumps around instead of following the page.",
     fix: "Remove that manual order and let it follow the page.",
   },
+  "dialog-focus": {
+    title: "The dialog opens without getting focus",
+    what: "Keyboard and screen reader users don’t notice that something opened.",
+    fix: "Move focus into the dialog when it opens.",
+  },
+  "dialog-escape": {
+    title: "Escape doesn’t close the dialog",
+    what: "Keyboard users may get stuck inside.",
+    fix: "Let Escape close the dialog.",
+  },
+  "form-error-silent": {
+    title: "Form errors are not announced",
+    what: "People who can’t see the screen don’t know what failed or where.",
+    fix: "Say which field failed and announce it.",
+  },
+  "reflow-horizontal-scroll": {
+    title: "The page doesn’t fit a narrow screen",
+    what: "With high zoom or a small phone you have to scroll sideways to read.",
+    fix: "Let the content adapt to the width.",
+  },
+  "text-spacing-clipped": {
+    title: "Text is cut off with more spacing",
+    what: "People who need more space between letters or lines lose text.",
+    fix: "Let the box grow with the text.",
+  },
+  "text-resize-clipped": {
+    title: "Text is cut off when enlarged",
+    what: "People who need large text can’t read all of it.",
+    fix: "Let the box grow with the text.",
+  },
   "keyboard-trap": {
     title: "The keyboard gets stuck",
     what: "People who don’t use a mouse get this far and can’t move on or use the rest of the page.",

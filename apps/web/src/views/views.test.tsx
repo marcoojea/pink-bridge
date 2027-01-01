@@ -732,14 +732,14 @@ describe("Inicio: recorrido de sitio", () => {
     expect(JSON.parse(requestBody(mock.mock.calls[0])) as object).not.toHaveProperty("maxPages");
   });
 
-  it("con el recorrido activo envía el número de páginas acotado entre 1 y 10", async () => {
+  it("con el recorrido activo envía el número de páginas acotado entre 1 y 50", async () => {
     const mock = stubFetch(() => ({ status: 202, body: makeAnalysis({ id: ANALYSIS_ID }) }));
     render(<App />);
 
     fireEvent.click(screen.getByLabelText("Revisar también otras páginas"));
     const pages = screen.getByLabelText<HTMLInputElement>(/Número máximo de páginas/);
     fireEvent.change(pages, { target: { value: "99" } });
-    expect(pages.value).toBe("10");
+    expect(pages.value).toBe("50");
     fireEvent.change(pages, { target: { value: "0" } });
     expect(pages.value).toBe("1");
 

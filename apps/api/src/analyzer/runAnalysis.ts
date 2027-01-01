@@ -9,6 +9,7 @@ import {
   type Page,
   type Request,
   type Route,
+  type BrowserContextOptions,
 } from "playwright";
 import type { AnalysisErrorCode, AnalysisStage } from "@pink-bridge/shared";
 import {
@@ -25,6 +26,7 @@ import {
   type MutationGuard,
   type PageObservations,
 } from "./probes.js";
+import { runExtendedChecks } from "./extended.js";
 import { CAPTURE_MS, capturePage, type PageCapture } from "./capture.js";
 import { WALK_MS, walkKeyboard, type KeyboardWalk } from "./keyboard.js";
 import type { RawAxeResults } from "./normalize.js";
@@ -61,6 +63,8 @@ export type RunSource =
       readonly siteRoot?: string;
     };
 
+export type StorageState = Exclude<BrowserContextOptions["storageState"], string | undefined>;
+
 /** Opciones que definen la red y el navegador; se comparten entre las páginas de una sesión. */
 export interface SessionOptions {
   readonly resolve?: Resolver;
@@ -71,6 +75,8 @@ export interface SessionOptions {
    * un servidor local. No se expone desde la API ni desde la configuración.
    */
   readonly testOnlyTrustedHosts?: readonly string[];
+  /** Cookies y almacenamiento de una sesión que la persona ya inició por su cuenta. */
+  readonly storageState?: StorageState;
 }
 
 /**
@@ -81,6 +87,7 @@ export interface BrowserSession {
   readonly proxy: EgressProxy;
   readonly browser: Browser;
   readonly limits: RunLimits;
+  readonly storageState?: StorageState;
   close(): Promise<void>;
 }
 
@@ -308,6 +315,7 @@ export async function openSession(options: SessionOptions): Promise<BrowserSessi
     proxy,
     browser,
     limits,
+    ...(options.storageState !== undefined ? { storageState: options.storageState } : {}),
     close: async () => {
       await closeQuietly(browser);
       await proxy.close();
@@ -378,6 +386,7 @@ async function runPage(options: RunOptions, session: BrowserSession): Promise<Ru
 
   try {
     browserContext = await browser.newContext({
+      ...(session.storageState !== undefined ? { storageState: session.storageState } : {}),
       serviceWorkers: "block",
       acceptDownloads: false,
       permissions: [],
@@ -473,6 +482,29 @@ async function runPage(options: RunOptions, session: BrowserSession): Promise<Ru
     if (options.probe && options.source.kind === "demo") {
       forms = await probeForms(page, startUrl, guard, limits.navigationMs).catch(() => []);
     }
+
+    // Después de la captura: estas pruebas cambian la página.
+    const desktop = (options.viewport?.width ?? KEYBOARD_MIN_WIDTH) >= KEYBOARD_MIN_WIDTH;
+    const extended = await runExtendedChecks({
+      page,
+      initial: raw,
+      adaptation: desktop,
+      remaining,
+      reload: async () => {
+        guard.active = false;
+        guard.stay = false;
+        // Pasar por una página vacía obliga a recargar aunque la dirección lleve ancla.
+        await page.goto("about:blank");
+        await page.goto(startUrl, {
+          waitUntil: "load",
+          timeout: Math.max(1, Math.min(limits.navigationMs, remaining())),
+        });
+        await waitForAnimations(page);
+        guard.active = true;
+        guard.stay = true;
+      },
+    });
+    raw = { ...raw, violations: [...raw.violations, ...extended] };
 
     return {
       raw,

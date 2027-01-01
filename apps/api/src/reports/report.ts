@@ -3,6 +3,7 @@ import {
   countCriteria,
   CRITERION_STATUSES,
   criterionResults,
+  screenReaderResults,
   DEFAULT_LANGUAGE,
   findingText,
   groupFindings,
@@ -100,6 +101,12 @@ export interface ReportModel {
   };
   readonly summary: AnalysisSummary | null;
   readonly findings: readonly ReportFinding[];
+  readonly screenReader: readonly {
+    readonly id: string;
+    readonly name: string;
+    readonly status: CriterionStatus;
+    readonly note: string | null;
+  }[];
   readonly criteria: {
     readonly counts: Readonly<Record<CriterionStatus, number>>;
     readonly items: readonly ReportCriterion[];
@@ -165,6 +172,12 @@ export function buildReport(
         })),
       };
     }),
+    screenReader: screenReaderResults(criterionReviews).map(({ criterion, status, review }) => ({
+      id: criterion.id,
+      name: criterion.text[language].name,
+      status,
+      note: review?.note ?? null,
+    })),
     criteria: {
       counts: countCriteria(criteria),
       items: criteria.map(({ criterion, status, source, review, failures, doubts }) => ({
@@ -335,6 +348,22 @@ function renderCriteria(
 </section>`;
 }
 
+function renderScreenReader({ screenReader, language }: ReportModel): string {
+  const texts = REPORT_TEXTS[language].criteria;
+  const heard = screenReader.some(({ status }) => status !== "not_checked");
+  const items = screenReader.map(
+    ({ name, status, note }) => `<li>
+      <p><strong>${escapeHtml(name)}</strong></p>
+      <p class="criterion-${status}">${texts.statuses[status]}</p>
+      ${note === null ? "" : `<p class="criterion-note">${escapeHtml(note)}</p>`}
+    </li>`,
+  );
+  return `<section>
+  <h2>${texts.screenReader}</h2>
+  ${heard ? `<ul class="criteria">${items.join("\n")}</ul>` : `<p>${texts.unheard}</p>`}
+</section>`;
+}
+
 export function renderReportHtml(
   model: ReportModel,
   findings: readonly Finding[],
@@ -397,6 +426,7 @@ ${renderImages(captures)}
   ${review === "" ? "" : `<section>\n  <h2>${shared.reviewTitle}</h2>\n  <ol class="problems">${review}</ol>\n</section>`}
 
   ${renderCriteria(model, groups)}
+  ${renderScreenReader(model)}
 
   <details><summary>${shared.technical}</summary><div class="technical">
     ${facts([

@@ -242,6 +242,36 @@ export const PLAIN_ES: Readonly<Partial<Record<string, PlainText>>> = {
     what: "Al pulsar el tabulador, el foco salta de un sitio a otro sin seguir la página.",
     fix: "Quita ese orden a mano y deja que siga el de la página.",
   },
+  "dialog-focus": {
+    title: "La ventana se abre pero no recibe el foco",
+    what: "Quien usa teclado o lector de pantalla no se entera de que se ha abierto algo.",
+    fix: "Lleva el foco a la ventana al abrirla.",
+  },
+  "dialog-escape": {
+    title: "La ventana no se cierra con Escape",
+    what: "Quien usa teclado puede quedarse atrapado dentro.",
+    fix: "Haz que Escape cierre la ventana.",
+  },
+  "form-error-silent": {
+    title: "Los errores del formulario no se anuncian",
+    what: "Quien no ve la pantalla no sabe qué ha fallado ni dónde.",
+    fix: "Di qué campo falla y anúncialo.",
+  },
+  "reflow-horizontal-scroll": {
+    title: "La página no cabe en una pantalla estrecha",
+    what: "Con el zoom alto o un móvil pequeño hay que arrastrar de lado para leer.",
+    fix: "Haz que el contenido se ajuste al ancho.",
+  },
+  "text-spacing-clipped": {
+    title: "El texto se corta al separarlo más",
+    what: "Quien necesita más espacio entre letras o líneas pierde texto.",
+    fix: "Deja que la caja crezca con el texto.",
+  },
+  "text-resize-clipped": {
+    title: "El texto se corta al agrandarlo",
+    what: "Quien necesita letra grande no puede leerlo entero.",
+    fix: "Deja que la caja crezca con el texto.",
+  },
   "keyboard-trap": {
     title: "El teclado se queda atascado",
     what: "Quien no usa ratón llega hasta aquí y no puede seguir ni usar el resto de la página.",

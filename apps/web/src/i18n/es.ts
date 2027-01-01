@@ -367,6 +367,10 @@ export const es = {
       "3": "3. Se entiende",
       "4": "4. Funciona con otras herramientas",
     },
+    screenReader: "Pruebas con lector de pantalla",
+    screenReaderLead:
+      "Esto no lo puede hacer un programa: escucha la página con VoiceOver o NVDA y apunta qué pasa.",
+    screenReaderSummary: "Pruebas guiadas",
     left: (left: number, total: number): string =>
       left === 0 ? "Todo comprobado" : `${String(left)} de ${String(total)} sin comprobar`,
     level: (level: string): string => `Nivel ${level}`,

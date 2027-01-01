@@ -6,7 +6,7 @@
 export const PUBLIC = import.meta.env.VITE_PUBLIC === "1";
 
 /** Páginas por revisión que admite el servicio (`PUBLIC_DEFAULTS.maxPages` en la API). */
-export const MAX_PAGES = PUBLIC ? 3 : 10;
+export const MAX_PAGES = PUBLIC ? 3 : 50;
 
 const KEY = "pink-bridge:mis-revisiones";
 /** Lo que admite la API en una sola consulta. */
