@@ -1,4 +1,9 @@
-import type { ComparisonEntry, Impact, Language } from "@pink-bridge/shared";
+import {
+  problemTitle,
+  type ComparisonEntry,
+  type Impact,
+  type Language,
+} from "@pink-bridge/shared";
 import type { AuditRun } from "./audit.js";
 import type { CiComparison } from "./gate.js";
 
@@ -24,6 +29,7 @@ const TEXTS = {
     persistent: "Persistentes",
     elements: "elem.",
     blocks: "(bloquea el CI)",
+    columns: "| Gravedad | Problema | Incidencias |",
     noBaseline: "Resultado: auditoría completada (sin línea base, nada que comparar).",
     fail: (count: number, severity: string) =>
       `Resultado: FALLO. ${String(count)} nueva(s) incidencia(s) con gravedad ${severity} o superior.`,
@@ -53,6 +59,7 @@ const TEXTS = {
     persistent: "Still present",
     elements: "elem.",
     blocks: "(blocks CI)",
+    columns: "| Severity | Problem | Issues |",
     noBaseline: "Result: audit completed (no baseline, nothing to compare).",
     fail: (count: number, severity: string) =>
       `Result: FAILED. ${String(count)} new issue(s) with severity ${severity} or higher.`,
@@ -117,16 +124,68 @@ export function formatAuditLines(
     }
   }
 
+  lines.push(resultLine(comparison, options));
+  return lines;
+}
+
+function resultLine(comparison: CiComparison | undefined, options: FormatOptions): string {
+  const texts = TEXTS[options.language];
   const threshold = texts.impacts[options.minImpact];
   const blocking = comparison?.blocking.length ?? 0;
   if (comparison === undefined) {
-    lines.push(texts.noBaseline);
-  } else if (blocking > 0 && options.failOnNew) {
-    lines.push(texts.fail(blocking, threshold));
-  } else if (blocking > 0) {
-    lines.push(texts.warn(blocking, threshold));
-  } else {
-    lines.push(texts.pass(threshold));
+    return texts.noBaseline;
   }
-  return lines;
+  if (blocking > 0) {
+    return options.failOnNew ? texts.fail(blocking, threshold) : texts.warn(blocking, threshold);
+  }
+  return texts.pass(threshold);
+}
+
+/** Tabla de Markdown con una fila por regla y gravedad, de más a menos grave. */
+function entryTable(entries: readonly ComparisonEntry[], language: Language): string[] {
+  const texts = TEXTS[language];
+  const rows = Object.entries(texts.impacts).flatMap(([impact, label]) => {
+    const counts = new Map<string, number>();
+    for (const entry of entries.filter((item) => item.impact === impact)) {
+      counts.set(entry.ruleId, (counts.get(entry.ruleId) ?? 0) + 1);
+    }
+    return [...counts].map(
+      ([ruleId, count]) =>
+        `| ${label} | ${problemTitle(ruleId, language)} (\`${ruleId}\`) | ${String(count)} |`,
+    );
+  });
+  return [texts.columns, "| --- | --- | ---: |", ...rows];
+}
+
+/**
+ * Comentario de pull request en Markdown. La primera línea, invisible en GitHub, identifica la
+ * dirección auditada: con ella la Action actualiza su comentario en vez de añadir otro.
+ */
+export function formatComment(
+  run: AuditRun,
+  comparison: CiComparison,
+  options: FormatOptions,
+): string {
+  const texts = TEXTS[options.language];
+  // Una URL normalizada aún puede llevar comillas invertidas o «>» en la consulta.
+  const address = run.analysis.normalizedUrl.replaceAll("`", "%60").replaceAll(">", "%3E");
+  const lines = [
+    `<!-- pink-bridge ${address} -->`,
+    `### Pink Bridge · ${texts.title[run.mode]}`,
+    "",
+    `${texts.address}: \`${address}\``,
+    "",
+    `**${resultLine(comparison, options)}**`,
+  ];
+  for (const [label, entries] of [
+    [texts.added, comparison.newFindings],
+    [texts.resolved, comparison.resolvedFindings],
+  ] as const) {
+    lines.push("", `#### ${label}: ${String(entries.length)}`);
+    if (entries.length > 0) {
+      lines.push("", ...entryTable(entries, options.language));
+    }
+  }
+  lines.push("", `${texts.persistent}: ${String(comparison.persistentFindings.length)}`, "");
+  return lines.join("\n");
 }

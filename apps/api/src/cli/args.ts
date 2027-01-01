@@ -31,6 +31,8 @@ export interface AuditCliOptions {
   readonly includeReview: boolean;
   /** Carpeta donde se escriben report.html y report.json. */
   readonly report?: string;
+  /** Archivo Markdown con lo nuevo y lo resuelto, listo para comentarlo en un pull request. */
+  readonly comment?: string;
   /** 1 audita una página; más de 1, recorre el mismo sitio (hasta 10). */
   readonly maxPages: number;
   /** Pausa entre lotes de páginas. Limita la tasa de peticiones al sitio auditado. */
@@ -57,6 +59,7 @@ Opciones:
   --min-impact <gravedad>         critical | serious | moderate | minor (por defecto: serious).
   --include-review                Incluye las comprobaciones de revisión manual.
   --report <carpeta>              Escribe report.html y report.json en la carpeta.
+  --comment <archivo.md>          Escribe lo nuevo y lo resuelto, para un pull request.
   --max-pages <1-10>              Páginas del mismo sitio a revisar (por defecto: 1).
   --pause-ms <0-10000>            Pausa entre páginas en milisegundos (por defecto: 500).
   --lang <es|en>                  Idioma de la salida y de los informes (por defecto: es).
@@ -76,6 +79,7 @@ Options:
   --min-impact <severity>         critical | serious | moderate | minor (default: serious).
   --include-review                Include the manual review checks.
   --report <folder>               Write report.html and report.json to the folder.
+  --comment <file.md>             Write what is new and resolved, for a pull request.
   --max-pages <1-10>              Pages of the same site to audit (default: 1).
   --pause-ms <0-10000>            Pause between pages in milliseconds (default: 500).
   --lang <es|en>                  Language of the output and the reports (default: es).
@@ -205,6 +209,12 @@ export function parseCliArgs(argv: readonly string[]): ParsedCommand {
       "--fail-on-new needs a baseline, set with --baseline.",
     );
   }
+  if (values.comment !== undefined && values.baseline === undefined) {
+    throw new UsageError(
+      "--comment necesita una línea base con --baseline.",
+      "--comment needs a baseline, set with --baseline.",
+    );
+  }
 
   return {
     kind: "audit",
@@ -218,6 +228,7 @@ export function parseCliArgs(argv: readonly string[]): ParsedCommand {
       minImpact,
       includeReview: values["include-review"] === true,
       ...(values.report !== undefined ? { report: values.report } : {}),
+      ...(values.comment !== undefined ? { comment: values.comment } : {}),
       maxPages,
       pauseMs,
       demoSite,
@@ -233,6 +244,7 @@ const OPTIONS = {
   "min-impact": { type: "string" },
   "include-review": { type: "boolean" },
   report: { type: "string" },
+  comment: { type: "string" },
   "max-pages": { type: "string" },
   "pause-ms": { type: "string" },
   lang: { type: "string" },

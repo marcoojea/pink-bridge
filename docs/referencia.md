@@ -198,6 +198,7 @@ La línea base es un JSON con las incidencias de una auditoría: regla, gravedad
 | `--min-impact <gravedad>`    | `critical`, `serious`, `moderate` o `minor`. Por defecto, `serious`.                       |
 | `--include-review`           | Incluye las comprobaciones de revisión manual. Por defecto, no.                            |
 | `--report <carpeta>`         | Escribe `report.html` y `report.json`.                                                     |
+| `--comment <archivo>`        | Escribe en Markdown lo nuevo y lo resuelto, para un pull request. Requiere `--baseline`.   |
 | `--max-pages <1-10>`         | Revisa varias páginas del mismo sitio. Por defecto, 1.                                     |
 | `--pause-ms <0-10000>`       | Pausa entre páginas. Por defecto, 500 ms.                                                  |
 | `--lang <es\|en>`            | Idioma de la salida y de los informes. Por defecto, `es`.                                  |

@@ -8,7 +8,7 @@ import { CLI_USAGE, parseCliArgs, requestedLanguage, UsageError } from "./args.j
 import { AuditFailedError, auditTarget, runAudit } from "./audit.js";
 import { readBaseline, toBaseline, writeBaseline } from "./baseline.js";
 import { assertComparable, compareWithBaseline } from "./gate.js";
-import { formatAuditLines } from "./format.js";
+import { formatAuditLines, formatComment } from "./format.js";
 import { LocalizedError } from "./localizedError.js";
 
 /** Códigos de salida estables: el pipeline puede distinguir fallo de la herramienta y fallo de calidad. */
@@ -101,6 +101,10 @@ export async function main(
       const model = buildReport(run.analysis, run.findings, [], new Date().toISOString(), language);
       await writeFile(join(folder, "report.html"), renderReportHtml(model, run.findings), "utf8");
       await writeFile(join(folder, "report.json"), renderReportJson(model), "utf8");
+    }
+
+    if (options.comment !== undefined && comparison !== undefined) {
+      await writeFile(resolve(options.comment), formatComment(run, comparison, options), "utf8");
     }
 
     for (const line of formatAuditLines(run, comparison, {

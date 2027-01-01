@@ -44,15 +44,18 @@ jobs:
 
 From then on, the job fails when a new serious or critical problem appears. The summary shows up in the run, and the full HTML report is in the artifact.
 
-| Input            | What it does                                                    | Default              |
-| ---------------- | --------------------------------------------------------------- | -------------------- |
-| `url`            | Public page to audit                                            |                      |
-| `baseline`       | Baseline to compare with. The job fails if there are new issues |                      |
-| `write-baseline` | Saves the current result as a baseline                          |                      |
-| `min-impact`     | Severity that fails: `critical`, `serious`, `moderate`, `minor` | `serious`            |
-| `max-pages`      | Pages of the same site to audit, 1 to 10                        | `1`                  |
-| `report`         | Folder for `report.html` and `report.json`                      | `pink-bridge-report` |
-| `language`       | `en` or `es`                                                    | `en`                 |
+| Input            | What it does                                                     | Default              |
+| ---------------- | ---------------------------------------------------------------- | -------------------- |
+| `url`            | Public page to audit                                             |                      |
+| `baseline`       | Baseline to compare with. The job fails if there are new issues  |                      |
+| `write-baseline` | Saves the current result as a baseline                           |                      |
+| `min-impact`     | Severity that fails: `critical`, `serious`, `moderate`, `minor`  | `serious`            |
+| `max-pages`      | Pages of the same site to audit, 1 to 10                         | `1`                  |
+| `report`         | Folder for `report.html` and `report.json`                       | `pink-bridge-report` |
+| `language`       | `en` or `es`                                                     | `en`                 |
+| `comment`        | `true` comments on the pull request (not in `v0.2.0` or earlier) | `false`              |
+
+With `comment: true` and a baseline, Pink Bridge leaves one comment on the pull request with the new problems and the ones that are gone, and updates it on every push. The job needs `pull-requests: write` under `permissions`. Pull requests from forks get no comment, because GitHub gives them a read-only token.
 
 ## Use it on your computer
 

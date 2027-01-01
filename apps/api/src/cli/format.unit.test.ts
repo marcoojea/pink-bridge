@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { analysisSchema, type ComparisonEntry } from "@pink-bridge/shared";
 import type { AuditRun } from "./audit.js";
-import { formatAuditLines } from "./format.js";
+import { formatAuditLines, formatComment } from "./format.js";
 import type { CiComparison } from "./gate.js";
 
 const ID = "11111111-1111-4111-8111-111111111111";
@@ -142,5 +142,43 @@ describe("formatAuditLines", () => {
       formatAuditLines(run(), comparison([], []), { ...options, failOnNew: true }),
     ];
     expect([...failed, ...others.flat()].join("\n")).not.toMatch(/[áéíóúñ]|Resultado/i);
+  });
+});
+
+describe("formatComment", () => {
+  const options = { failOnNew: true, minImpact: "serious", language: "es" } as const;
+
+  it("agrupa lo nuevo por regla, de más a menos grave, y separa lo resuelto", () => {
+    const added = [
+      entry("label", "minor"),
+      entry("image-alt", "critical"),
+      entry("image-alt", "critical"),
+    ];
+    const text = formatComment(
+      run(),
+      { ...comparison(added, added.slice(1)), resolvedFindings: [entry("button-name", "serious")] },
+      options,
+    );
+    const [marker] = text.split("\n");
+    expect(marker).toBe("<!-- pink-bridge https://ejemplo.com/ -->");
+    expect(text).toContain("**Resultado: FALLO. 2 nueva(s) incidencia(s)");
+    expect(text).toMatch(
+      /Nuevas: 3\n\n.*\n.*\n\| crítico \| .+ \(`image-alt`\) \| 2 \|\n\| menor \| .+ \(`label`\) \| 1 \|/,
+    );
+    expect(text).toMatch(/Resueltas \(sin comprobar\): 1\n\n.*\n.*\n\| grave \| .+`button-name`/);
+  });
+
+  it("sin cambios no pinta tablas, y en inglés no mezcla idiomas", () => {
+    const text = formatComment(run("site"), comparison([], []), { ...options, language: "en" });
+    expect(text).toContain("#### New: 0");
+    expect(text).not.toContain("|");
+    expect(text).not.toMatch(/[áéíóúñ]|Resultado/i);
+  });
+
+  it("la dirección no puede cerrar el marcador ni salirse del código", () => {
+    const odd = run();
+    const analysis = { ...odd.analysis, normalizedUrl: "https://ejemplo.com/?a=-->`x`" };
+    const text = formatComment({ ...odd, analysis }, comparison([], []), options);
+    expect(text.split("\n")[0]).toBe("<!-- pink-bridge https://ejemplo.com/?a=--%3E%60x%60 -->");
   });
 });
